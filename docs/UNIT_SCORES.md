@@ -35,7 +35,7 @@ Both steps use regression with regularization, from BA 810 Labs 2 and 4 to 7 and
 
 ## First version, 2026 weeks 1 to 15
 
-Prototype results from `prototypes/unit_scores.py`. Full table: `prototypes/unit_scores_2026.csv`.
+Built by `models/unit_scores/`, which gives the same results as the prototype. Saved weights: `models/unit_scores/weights/`. Test results: `models/unit_scores/validation.csv`.
 
 | Rank | Offensive line | Pass rush | Defensive front | Secondary | Overall defense |
 |---|---|---|---|---|---|
