@@ -9,7 +9,7 @@ import { pageMetadata } from "@/lib/metadata";
 import { nicknameOf } from "@/lib/nicknames";
 import { pageOf } from "@/lib/player-pages";
 import { splitName } from "@/lib/player-stats";
-import { answer, minimumWords, positionWords } from "@/lib/player-words";
+import { minimumWords, positionWords } from "@/lib/player-words";
 import { boardByKey, players, type Player } from "@/lib/players";
 import { count, listOf } from "@/lib/words";
 import { Career } from "./Career";
@@ -26,7 +26,7 @@ import { splitBoards, Splits } from "./Splits";
 import { Teammates } from "./Teammates";
 import { WeekByWeek } from "./WeekByWeek";
 import { choicesFor, earlierTeams, weeksOf } from "./weeks";
-import { standsOut } from "./words";
+import { finding } from "./words";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -42,13 +42,6 @@ async function findPlayer({ params }: Props): Promise<Player> {
   const player = players.find((one) => one.slug === slug);
   if (!player) throw new Error(`There is no player called ${slug}`);
   return player;
-}
-
-/** The one thing to know, after the player's name: a league lead, or how they compare. */
-function finding(player: Player): string {
-  const { compare } = pageOf(player);
-  const best = answer(player);
-  return compare && !/^(leads|shares)/.test(best) ? standsOut(compare) : best;
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {

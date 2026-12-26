@@ -1,13 +1,58 @@
-import { groups, type Compared } from "@/lib/player-pages";
 import { boardWith, GROUPS } from "@/lib/player-page-words";
-import { hasNone, PLAYER_STATS } from "@/lib/player-stats";
-import { listOf } from "@/lib/words";
+import { groups, pageOf, type Compared } from "@/lib/player-pages";
+import { formatStat, hasNone, PLAYER_STATS, rankedIn } from "@/lib/player-stats";
+import { boards, mainBoard, players, type Player } from "@/lib/players";
+import { listOf, ordinal } from "@/lib/words";
 
 /**
  * Fewer plays than this say little: one long touchdown or one interception decides the average.
  * Below it, a part of the field or a split is drawn as unsure, and a side job gets one line.
  */
 export const ENOUGH_PLAYS = 10;
+
+/** A place in the league worth opening a page with. */
+const TOP_TEN = 10;
+/** Beating this percent of the regulars at the position is something a player does well. */
+const TWO_IN_THREE = 67;
+
+/** What a player ranks best in across the league. Several numbers can share that rank. */
+function bestRank(player: Player) {
+  const listed = boards.filter((board) => board.players.includes(player)).map(({ key }) => key);
+  const ranked = (listed.length ? listed : [mainBoard(player)]).flatMap((board) =>
+    Object.entries(player.boards[board]!.stats)
+      // Being thrown to a lot is not something to be best at
+      .filter(([stat, { rank }]) => rank !== null && !PLAYER_STATS[board][stat].isWorkload)
+      .map(([stat, { value, rank }]) => ({ board, stat, value, rank: rank! })),
+  );
+  const rank = Math.min(...ranked.map((row) => row.rank));
+  return { rank, best: ranked.filter((row) => row.rank === rank) };
+}
+
+/** "ranks 3rd in the league in rushing touchdowns, with 13". */
+function rankWords(player: Player, { rank, best }: ReturnType<typeof bestRank>): string {
+  if (!best.length) return "has not played enough to be ranked";
+
+  const label = ({ board, stat }: (typeof best)[number]) => rankedIn(board, stat);
+  const [{ board, stat, value }] = best;
+  // "9 sacks" in a sentence, though a table says 9.0
+  const only =
+    best.length > 1 ? "" : `, with ${formatStat(board, stat, value).replace(/\.0$/, "")}`;
+  if (rank > 1) {
+    return `ranks ${ordinal(rank)} in the league in ${listOf(best.slice(0, 2).map(label))}${only}`;
+  }
+
+  const isShared = (one: (typeof best)[number]) =>
+    players.some(
+      (other) => other !== player && other.boards[one.board]?.stats[one.stat]?.rank === 1,
+    );
+  const alone = best.filter((one) => !isShared(one)).map(label);
+  const shared = best.filter(isShared).map(label);
+  const claims = [
+    alone.length && `leads the league in ${listOf(alone)}`,
+    shared.length && `shares the ${alone.length ? "" : "league "}lead in ${listOf(shared)}`,
+  ].filter(Boolean);
+  return `${claims.join(", and ")}${only}`;
+}
 
 /** What a player has done best and worst of the numbers their position is compared on. */
 function bestAndWorst({ group, stats }: Compared) {
@@ -32,15 +77,22 @@ function bestAndWorst({ group, stats }: Compared) {
 }
 
 /**
- * The one thing to know, after the player's name: whichever of best and worst is further from the
- * middle. "beats 96% of regular quarterbacks in completion rate".
+ * The one thing to know, after the player's name. What a player does well comes first: a league
+ * lead, the best of the position, a place in the league's top ten, or beating two in three at the
+ * position. With none of those it is whichever number is furthest from the middle, good or bad.
  */
-export function standsOut(compare: Compared): string {
+export function finding(player: Player): string {
+  const { compare } = pageOf(player);
+  const ranked = bestRank(player);
+  if (!compare || ranked.rank === 1) return rankWords(player, ranked);
+
   const { best, worst } = bestAndWorst(compare);
-  const people = GROUPS[compare.group].people;
+  if (best.percentile < 100 && ranked.rank <= TOP_TEN) return rankWords(player, ranked);
+
+  const { people } = GROUPS[compare.group];
   const all = `all ${groups[compare.group].size} regular ${people}`;
   // To lead in sack rate could mean the most sacks, so there the words are lowest and highest
-  if (best.percentile - 50 >= 50 - worst.percentile) {
+  if (best.percentile >= TWO_IN_THREE || best.percentile - 50 >= 50 - worst.percentile) {
     if (best.percentile < 100) {
       return `beats ${best.percentile}% of regular ${people} in ${best.what}`;
     }

@@ -2,22 +2,19 @@ import {
   formatStat,
   hasNone,
   PLAYER_STATS,
-  rankedIn,
   splitName,
   wholeNumber,
   type BoardKey,
 } from "./player-stats";
 import {
-  boards,
   mainBoard,
-  players,
   type Leader,
   type LeaderList,
   type Minimum,
   type Player,
   type PlayerGame,
 } from "./players";
-import { listOf, ordinal } from "./words";
+import { listOf } from "./words";
 
 const POSITIONS: Record<string, string> = {
   QB: "Quarterback",
@@ -114,40 +111,6 @@ export function leadSentence(list: LeaderList, named?: Player): string {
   if (top.length === 1) return `${top[0].player.name} leads with ${what}.`;
   // A list stops at five players, so with more than two level there may be others
   return `${top.length === 2 ? listOf(names(top)) : "Several players"} share the lead with ${what} each.`;
-}
-
-/** What a player ranks best in, after their name: "ranks best in tackles, 3rd in the league with 139". */
-export function answer(player: Player): string {
-  const listed = boards.filter((board) => board.players.includes(player)).map(({ key }) => key);
-  const ranked = (listed.length ? listed : [mainBoard(player)]).flatMap((board) =>
-    Object.entries(player.boards[board]!.stats)
-      // Being thrown to a lot is not something to be best at
-      .filter(([stat, { rank }]) => rank !== null && !PLAYER_STATS[board][stat].isWorkload)
-      .map(([stat, { value, rank }]) => ({ board, stat, value, rank: rank! })),
-  );
-  if (!ranked.length) return "has not played enough to be ranked";
-
-  const top = Math.min(...ranked.map(({ rank }) => rank));
-  const best = ranked.filter(({ rank }) => rank === top);
-  const label = ({ board, stat }: (typeof best)[number]) => rankedIn(board, stat);
-  // "9 sacks" in a sentence, though a table says 9.0
-  const only =
-    best.length === 1 && formatStat(best[0].board, best[0].stat, best[0].value).replace(/\.0$/, "");
-
-  if (top > 1) {
-    const what = listOf(best.slice(0, 2).map(label));
-    const where = `${ordinal(top)} in the league`;
-    return `ranks best in ${what}, ${where}${only ? ` with ${only}` : " in both"}`;
-  }
-  const isShared = ({ board, stat }: (typeof best)[number]) =>
-    players.some((other) => other !== player && other.boards[board]?.stats[stat]?.rank === 1);
-  const alone = best.filter((one) => !isShared(one)).map(label);
-  const shared = best.filter(isShared).map(label);
-  const claims = [
-    alone.length && `leads the league in ${listOf(alone)}`,
-    shared.length && `shares the ${alone.length ? "" : "league "}lead in ${listOf(shared)}`,
-  ].filter(Boolean);
-  return `${claims.join(", and ")}${only ? `, with ${only}` : ""}`;
 }
 
 /** "Won 27–13", from the player's side. */
