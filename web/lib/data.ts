@@ -20,7 +20,16 @@ export type RankedTeam = {
   trend: number[];
 };
 
-type UnitData = { key: UnitKey; parts: string[]; stats: string[]; teams: RankedTeam[] };
+/** Nobody charted it, so pressures, hits and yards before contact go without it (D-018). */
+export type UnchartedGame = { week: number; away: string; home: string };
+
+type UnitData = {
+  key: UnitKey;
+  parts: string[];
+  stats: string[];
+  games_left_out: UnchartedGame[];
+  teams: RankedTeam[];
+};
 type Rankings = {
   season: number;
   through_week: number;
@@ -138,6 +147,13 @@ export function teamByCode(code: string): Team {
   const team = byCode.get(code);
   if (!team) stop(TEAMS_FILE, `has no team called ${code}`);
   return team;
+}
+
+/** The games one team played that nobody charted. */
+export function unchartedGames(team: string): UnchartedGame[] {
+  // The offensive line uses every charted number, so its list is the full one
+  const all = rankings.find(({ key }) => key === "offensive_line")!.games_left_out;
+  return all.filter(({ away, home }) => away === team || home === team);
 }
 
 /** Only what a client component needs, so each page stays small. */
