@@ -272,14 +272,18 @@ main {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  min-height: 60px;
   color: var(--brand);
   font:
     700 28px/1 var(--font-display),
     sans-serif;
   text-decoration: none;
   white-space: nowrap;
+}
+
+.brand img {
+  width: auto;
+  height: 54px;
+  filter: drop-shadow(0 1px 1.5px rgb(17 17 17 / 0.22));
 }
 
 .tabs {
@@ -337,7 +341,11 @@ main {
   }
 
   .brand {
-    min-height: 52px;
+    min-height: 58px;
+  }
+
+  .brand img {
+    height: 44px;
   }
 
   .tabs {

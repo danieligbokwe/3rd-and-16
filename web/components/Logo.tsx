@@ -1,30 +1,20 @@
-/** The site's mark: a football with three laces, for third down. Matches app/icon.svg. */
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { site } from "@/lib/site";
+
+const drawing = readFileSync(path.join(process.cwd(), "public/logo/header.svg"), "utf8");
+
+/**
+ * The site's name as a drawing (D-022). A drawing cannot follow a rename, so its title says which
+ * name it spells. Any other name shows as plain type until it has a drawing of its own.
+ */
 export function Logo() {
+  if (!drawing.includes(`<title>${site.name}</title>`)) return site.name;
   return (
-    <svg viewBox="0 0 32 32" width="40" height="40" aria-hidden="true">
-      <g
-        transform="rotate(-34 16 16)"
-        strokeWidth="1.2"
-        strokeLinejoin="round"
-        strokeLinecap="round"
-      >
-        <path
-          d="M-1.4 16C4.6 9.1 7.3 5.8 16 5.8S27.4 9.1 33.4 16C27.4 22.9 24.7 26.2 16 26.2S4.6 22.9-1.4 16z"
-          fill="#2e2e2e"
-          stroke="#2e2e2e"
-        />
-        <path
-          d="M-1.4 16C5 20.4 10 21.5 16 21.5S27 20.4 33.4 16C27.4 22.9 24.7 26.2 16 26.2S4.6 22.9-1.4 16z"
-          fill="#111111"
-          stroke="#111111"
-        />
-        <path
-          d="M8.6 14.2h14.8M11.5 10.5v7.4M16 10.5v7.4M20.5 10.5v7.4"
-          fill="none"
-          stroke="#fff"
-          strokeWidth="2.4"
-        />
-      </g>
-    </svg>
+    <picture>
+      {/* The small letters are bolder here, so they stay readable on a phone */}
+      <source media="(width < 560px)" srcSet="/logo/phone.svg" />
+      <img src="/logo/header.svg" alt={site.name} width="158" height="54" />
+    </picture>
   );
 }

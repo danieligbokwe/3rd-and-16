@@ -35,7 +35,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="wrap">
             <PageLink className="brand" href="/">
               <Logo />
-              {site.name}
             </PageLink>
             <SiteTabs />
           </div>
