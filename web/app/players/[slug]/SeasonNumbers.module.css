@@ -117,6 +117,19 @@
   font-family: var(--font-text), sans-serif;
 }
 
+/* The smallest phones have no room for a rank beside its label, so it goes under the number */
+@media (width < 360px) {
+  .card {
+    grid-template: auto auto auto auto 1fr / minmax(0, 1fr);
+  }
+
+  .card dd > :first-child:not(strong) {
+    grid-row: 3;
+    justify-self: start;
+    margin-top: 6px;
+  }
+}
+
 /* Frosted glass where a card lies over the band */
 @media (width < 1000px) {
   .card:nth-child(-n + 2) {
