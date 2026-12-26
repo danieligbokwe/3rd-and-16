@@ -11,3 +11,12 @@ RELEASES_URL = "https://github.com/nflverse/nflverse-data/releases/download"
 # Games called off for good. Without this, their week would never count as complete.
 # Add the schedule's game_id, for example "2022_17_BUF_CIN".
 CANCELLED_GAMES: frozenset[str] = frozenset()
+
+SQL_DIR = ROOT / "sql"
+BUILD_DIR = ROOT / "data" / "build"
+
+# Relocated teams appear under their current code in every season
+TEAMS = frozenset(
+    "ARI ATL BAL BUF CAR CHI CIN CLE DAL DEN DET GB HOU IND JAX KC "
+    "LA LAC LV MIA MIN NE NO NYG NYJ PHI PIT SEA SF TB TEN WAS".split()
+)

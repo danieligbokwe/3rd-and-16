@@ -4,7 +4,7 @@ The current season is the site. Every page opens on it. Older seasons, back to 2
 
 ## No year is ever typed in
 
-`prototypes/season.py` reads the schedule and works out what to feature: **the latest season with a finished game.** Replayed on past dates, it gave:
+`pipeline/season.py` reads the schedule and works out what to feature: **the latest season with a finished game.** Replayed on past dates, it gave:
 
 | Day | Season shown | Weeks complete |
 |---|---|---|

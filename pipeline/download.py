@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from pipeline.config import RAW_DIR, SCHEDULE_URL
+from pipeline.config import RAW_DIR, RELEASES_URL, SCHEDULE_URL
 
 
 def download(url: str, path: Path) -> Path:
@@ -24,3 +24,9 @@ def download(url: str, path: Path) -> Path:
 def load_schedule() -> pd.DataFrame:
     """Download the latest schedule: one row per game, every season since 1999."""
     return pd.read_csv(download(SCHEDULE_URL, RAW_DIR / "games.csv"), low_memory=False)
+
+
+def download_plays(season: int) -> Path:
+    """Download the full play-by-play file for one season."""
+    name = f"play_by_play_{season}.parquet"
+    return download(f"{RELEASES_URL}/pbp/{name}", RAW_DIR / name)
