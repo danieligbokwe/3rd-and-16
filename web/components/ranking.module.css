@@ -151,6 +151,9 @@
   width: 76px;
   text-align: right;
 }
+.table .longTitle {
+  width: 124px;
+}
 
 .table .measure button {
   padding-left: 12px;

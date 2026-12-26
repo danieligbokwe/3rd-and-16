@@ -9,7 +9,7 @@ export function Results({ team: { games, uncounted_games: uncounted } }: { team:
   return (
     <table className={styles.results}>
       <caption>
-        {season} regular season, through week {throughWeek}. Weeks off are left out.
+        {season} regular season, through week {throughWeek}. Bye weeks are left out.
       </caption>
       <thead>
         <tr>
