@@ -1,0 +1,26 @@
+# 3rd and 16
+
+NFL analytics with our own unit ratings and predictions, built by Daniel Igbokwe.
+
+**Status:** in development. The data pipeline comes first; the site is not live yet.
+
+## What it will do
+
+- Rate each part of a team, such as the offensive line and pass rush, adjusted for opponents.
+- Open on the current season and update itself every week.
+- Make predictions before kickoff and keep a public score of how they did.
+
+## Read more
+
+- [Project brief](docs/PROJECT_BRIEF.md): features, data, models and build order
+- [Unit scores](docs/UNIT_SCORES.md): how the ratings work, and how well they test
+- [Season engine](docs/SEASON_ENGINE.md): how updates run without a year in the code
+- [Decision log](docs/DECISIONS.md)
+
+## Data and credit
+
+Data from [nflverse](https://github.com/nflverse) (CC-BY 4.0), including its expected points, win
+probability and completion probability models. Pressure figures from Pro Football Reference, through
+nflverse. The code is under the MIT license; the data keeps its own licenses.
+
+This is an independent fan project, not affiliated with the NFL or its teams.
