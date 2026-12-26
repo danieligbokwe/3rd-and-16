@@ -1,5 +1,6 @@
 import { PageLink } from "@/components/PageLink";
 import { openView, searchFor, type View } from "./address";
+import { Chevron } from "./Chevron";
 import styles from "./page.module.css";
 import { weeksOf, type Schedule } from "./schedule";
 import { weekName } from "./words";
@@ -9,6 +10,7 @@ export function ViewPicker({ schedule, view }: { schedule: Schedule; view: View 
   const weeks = weeksOf(schedule.games);
   const teams = Object.values(schedule.teams).sort((a, b) => a.name.localeCompare(b.name));
   const week = view.name === "week" ? view.week : null;
+  const picked = weeks.find((game) => game.week === week);
   const team = view.name === "team" ? view.team : null;
   return (
     <nav className={`wrap ${styles.views}`} aria-label="Games">
@@ -21,7 +23,7 @@ export function ViewPicker({ schedule, view }: { schedule: Schedule; view: View 
         </ViewLink>
         <Picker
           label="Pick a week"
-          shown={week === null ? "Any week" : weekName(weeks.find((game) => game.week === week)!)}
+          shown={picked ? weekName(picked, { short: true }) : "Any week"}
           value={week === null ? "" : String(week)}
           options={weeks.map((game) => [String(game.week), weekName(game)])}
           onPick={(value) =>
@@ -72,9 +74,7 @@ function Picker({ label, shown, value, options, onPick }: PickerProps) {
   return (
     <span className={styles.picker} data-current={value !== ""}>
       {shown}
-      <svg viewBox="0 0 12 12" aria-hidden="true">
-        <path d="M2 4l4 4 4-4" />
-      </svg>
+      <Chevron to="down" />
       <select aria-label={label} value={value} onChange={(event) => onPick(event.target.value)}>
         <option value="" disabled>
           {label}

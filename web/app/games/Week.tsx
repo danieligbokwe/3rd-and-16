@@ -1,4 +1,5 @@
 import { TeamLink } from "@/components/TeamLink";
+import { Chevron } from "./Chevron";
 import { Days } from "./Days";
 import styles from "./page.module.css";
 import { weeksOf, type Schedule } from "./schedule";
@@ -17,7 +18,7 @@ export function Week({ schedule, week }: { schedule: Schedule; week: number }) {
         <h1>{weekName(games[0])}</h1>
         <WeekLinks schedule={schedule} week={week} />
       </section>
-      <Days games={games} schedule={schedule} />
+      <Days games={games} schedule={schedule} week={week} />
       {games[0].round === "REG" && off.length > 0 && (
         <section className={styles.day}>
           <h2>Week off</h2>
@@ -35,15 +36,28 @@ export function Week({ schedule, week }: { schedule: Schedule; week: number }) {
   );
 }
 
-/** The weeks on either side. */
+/** The weeks on either side, the earlier one on the left. */
 function WeekLinks({ schedule, week }: { schedule: Schedule; week: number }) {
   const weeks = weeksOf(schedule.games);
   const here = weeks.findIndex((game) => game.week === week);
   const [before, after] = [weeks[here - 1], weeks[here + 1]];
   return (
     <p className={styles.weekLinks}>
-      {before && <ViewLink to={{ name: "week", week: before.week }}>{weekName(before)}</ViewLink>}
-      {after && <ViewLink to={{ name: "week", week: after.week }}>{weekName(after)}</ViewLink>}
+      {/* Each keeps its side when there is nothing on the other */}
+      <span>
+        {before && (
+          <ViewLink to={{ name: "week", week: before.week }}>
+            <Chevron to="left" /> {weekName(before)}
+          </ViewLink>
+        )}
+      </span>
+      <span>
+        {after && (
+          <ViewLink to={{ name: "week", week: after.week }}>
+            {weekName(after)} <Chevron to="right" />
+          </ViewLink>
+        )}
+      </span>
     </p>
   );
 }

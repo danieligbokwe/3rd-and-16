@@ -25,7 +25,7 @@ export function TeamSchedule({ schedule, code }: { schedule: Schedule; code: str
         <h2 id="season-title">Every {team.nickname} game</h2>
         <table>
           <caption>
-            {schedule.season} season. The blue line is where it stands now.{" "}
+            {schedule.season} season. {next && "Games under the blue line are still to come. "}
             <PageLink href={teamPath(team.slug)}>All {team.nickname} stats</PageLink>
           </caption>
           <thead>
@@ -33,6 +33,7 @@ export function TeamSchedule({ schedule, code }: { schedule: Schedule; code: str
               <th scope="col">Week</th>
               <th scope="col">Opponent</th>
               <th scope="col">Result</th>
+              <th scope="col">Stadium</th>
             </tr>
           </thead>
           <tbody>
@@ -53,7 +54,7 @@ export function TeamSchedule({ schedule, code }: { schedule: Schedule; code: str
               return anyGame.round === "REG" ? (
                 <tr key={anyGame.week}>
                   <td>{anyGame.week}</td>
-                  <td colSpan={2}>Week off</td>
+                  <td colSpan={3}>Week off</td>
                 </tr>
               ) : null;
             })}
@@ -66,33 +67,37 @@ export function TeamSchedule({ schedule, code }: { schedule: Schedule; code: str
 
 type RowProps = { game: ScheduledGame; code: string; schedule: Schedule; isNext: boolean };
 
+/** On a phone the stadium is left out, and the date sits under the week. */
 function Row({ game, code, schedule, isNext }: RowProps) {
-  const { round, week, date, kickoff, neutral, overtime } = game;
   const isHome = game.home === code;
   const [mine, theirs] = isHome
-    ? [game.home_points, game.away_points]
-    : [game.away_points, game.home_points];
+    ? [game.home_points!, game.away_points!]
+    : [game.away_points!, game.home_points!];
   const status = statusOf(game, schedule.now);
+  const outcome = mine > theirs ? "Won" : mine < theirs ? "Lost" : "Tied";
   return (
-    <tr data-next={isNext}>
+    <tr data-next={isNext} data-outcome={status === "final" ? outcome : undefined}>
       <td>
-        {round === "REG" ? week : weekName(game)}
-        <span>{shortDate(date)}</span>
+        {game.round === "REG" ? game.week : weekName(game, { short: true })}
+        <small>{shortDate(game.date)}</small>
       </td>
       <th scope="row">
-        <span>{neutral || isHome ? "vs" : "at"}</span>
-        <TeamLink team={schedule.teams[isHome ? game.away : game.home]} />
+        <div>
+          <span>{game.neutral || isHome ? "vs" : "at"}</span>
+          <TeamLink team={schedule.teams[isHome ? game.away : game.home]} />
+        </div>
       </th>
       <td>
-        {status === "upcoming" && kickoffTime(kickoff)}
+        {status === "upcoming" && kickoffTime(game.kickoff)}
         {status === "kicked off" && "Score to come"}
         {status === "final" && (
           <>
-            {mine! > theirs! ? "Won" : mine! < theirs! ? "Lost" : "Tied"} {mine}–{theirs}
-            {overtime && " in overtime"}
+            <span>{outcome}</span> {mine}–{theirs}
+            {game.overtime && <small>in overtime</small>}
           </>
         )}
       </td>
+      <td>{game.stadium}</td>
     </tr>
   );
 }

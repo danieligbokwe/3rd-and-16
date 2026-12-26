@@ -4,15 +4,16 @@ import { longDate, ordinal } from "@/lib/words";
 import { dayAfter } from "./schedule";
 
 const ROUNDS = {
-  WC: "Wild card",
-  DIV: "Divisional round",
-  CON: "Conference championships",
-  SB: "Super Bowl",
+  WC: { name: "Wild card", short: "Wild card" },
+  DIV: { name: "Divisional round", short: "Divisional" },
+  CON: { name: "Conference championships", short: "Conference" },
+  SB: { name: "Super Bowl", short: "Super Bowl" },
 };
 
-/** "Week 16", or the round in the playoffs. */
-export function weekName({ round, week }: ScheduledGame): string {
-  return round === "REG" ? `Week ${week}` : ROUNDS[round];
+/** "Week 16", or the round in the playoffs. The short name is for tight spaces. */
+export function weekName({ round, week }: ScheduledGame, { short = false } = {}): string {
+  if (round === "REG") return `Week ${week}`;
+  return short ? ROUNDS[round].short : ROUNDS[round].name;
 }
 
 /** "Today", "Tomorrow", "Yesterday" or "Sunday, December 27". Both dates are East Coast dates. */
@@ -74,15 +75,11 @@ const FACING_UNITS: Record<FacingUnit, { name: string; ranking: UnitKey }> = {
 
 type Side = NonNullable<ScheduledGame["mismatch"]>["strong"];
 
-/** One side of a mismatch: "Bengals run blocking", "7th", and a link to that ranking. */
-export function unitWords({ team, unit, rank }: Side, teams: Record<string, GameTeam>) {
+/** One side of a mismatch: "run blocking", "7th", and a link to that ranking. */
+export function unitWords({ team, unit, rank }: Side) {
   const { name, ranking } = FACING_UNITS[unit];
   const { slug } = UNITS.find(({ key }) => key === ranking)!;
-  return {
-    name: `${teams[team].nickname} ${name}`,
-    rank: ordinal(rank),
-    href: `${unitPath(slug)}?team=${team}`,
-  };
+  return { name, rank: ordinal(rank), href: `${unitPath(slug)}?team=${team}` };
 }
 
 /** How a finished game ended. Only a game that went to overtime can end in a tie. */

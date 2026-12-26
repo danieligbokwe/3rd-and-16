@@ -1,10 +1,10 @@
 import { FaceOff } from "@/components/FaceOff";
-import { PageLink } from "@/components/PageLink";
 import type { ScheduledGame } from "@/lib/games";
 import { GameRow } from "./Days";
+import { Mismatch } from "./Mismatch";
 import styles from "./page.module.css";
 import { easternDate, sidesOf, type Schedule } from "./schedule";
-import { dayName, favoriteWords, kickoffTime, timeLeft, unitWords, weekName } from "./words";
+import { dayName, favoriteWords, kickoffTime, timeLeft, weekName } from "./words";
 
 type Props = {
   /** One game, or all of those that kick off at the same moment. */
@@ -26,9 +26,12 @@ export function Kickoff({ games, schedule, title }: Props) {
             {schedule.season} · {weekName(game)}
           </p>
           <h1>
-            <span>{title} </span>
-            {day}
-            {game.kickoff && `, ${kickoffTime(game.kickoff)}`}
+            <small>{title} </small>
+            <span>
+              {day}
+              {game.kickoff && ","}
+            </span>{" "}
+            {game.kickoff && <span>{kickoffTime(game.kickoff)}</span>}
           </h1>
         </div>
         <Countdown kickoff={game.kickoff} schedule={schedule} />
@@ -68,36 +71,23 @@ function Countdown({ kickoff, schedule }: { kickoff: string | null; schedule: Sc
   );
 }
 
-/** What to know about one game: the betting line, the mismatch and the stadium. */
+/** The mismatch, the betting line and the stadium. */
 function Facts({ game, schedule }: { game: ScheduledGame; schedule: Schedule }) {
-  const { mismatch, stadium } = game;
-  const sides = mismatch && [mismatch.strong, mismatch.weak].map((s) => unitWords(s, schedule.teams));
   return (
-    <dl className={`wrap ${styles.facts}`}>
-      <div>
-        <dt>Betting line</dt>
-        <dd>{favoriteWords(game, schedule.teams) ?? "Not set yet"}</dd>
-      </div>
-      {sides && (
+    <div className={`wrap ${styles.facts}`}>
+      <Mismatch game={game} teams={schedule.teams} label="Biggest mismatch" />
+      <dl>
         <div>
-          <dt>Biggest mismatch</dt>
-          <dd>
-            <PageLink href={sides[0].href}>
-              {sides[0].name}, {sides[0].rank}
-            </PageLink>
-            , against the{" "}
-            <PageLink href={sides[1].href}>
-              {sides[1].name}, {sides[1].rank}
-            </PageLink>
-          </dd>
+          <dt>Betting line</dt>
+          <dd>{favoriteWords(game, schedule.teams) ?? "Not set yet"}</dd>
         </div>
-      )}
-      {stadium && (
-        <div>
-          <dt>Stadium</dt>
-          <dd>{stadium}</dd>
-        </div>
-      )}
-    </dl>
+        {game.stadium && (
+          <div>
+            <dt>Stadium</dt>
+            <dd>{game.stadium}</dd>
+          </div>
+        )}
+      </dl>
+    </div>
   );
 }

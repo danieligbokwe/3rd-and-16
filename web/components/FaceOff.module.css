@@ -1,7 +1,5 @@
-/* Without a color of its own, a half is pale: the team that lost */
 .faceOff {
   --seam: 3px;
-  position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
   min-height: var(--height);
@@ -10,34 +8,48 @@
   container-type: inline-size;
   border: 1px solid var(--edge);
   border-radius: 3px;
-  background: var(--shade);
-  color: var(--muted);
-}
-
-/* The home team's color runs from the seam to the right edge. The seam is white, because some
-   teams share a main color */
-.homeColor {
-  position: absolute;
-  z-index: -1;
-  inset: 0 -100% 0 50%;
-  border-left: var(--seam) solid var(--bg);
-  background: var(--shade);
-  transform: skewX(var(--slash-lean));
-  transform-origin: left;
+  /* Shows through at the seam, because some teams share a main color */
+  background: var(--bg);
 }
 
 .half {
-  --slash-right: var(--gap);
   position: relative;
+  color: var(--muted);
   text-decoration: none;
 }
 
 .half[data-side="home"] {
-  --slash-right: calc(100% - var(--slash-width) - var(--gap) - var(--seam));
   text-align: right;
 }
 
-/* The halves fill their box, so the focus ring goes inside it */
+/* A half's color runs from the seam out past the edge of the block. It is pale for a team that lost */
+.color {
+  --slash-right: var(--gap);
+  /* The box already leans, and so does everything in it */
+  --slash-lean: 0deg;
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(var(--seam) / 2) 0 -100%;
+  overflow: hidden;
+  background: var(--shade);
+  transform: skewX(var(--lean));
+}
+
+/* The same thing in a mirror, so both teams' stripes meet at the seam */
+.half[data-side="home"] .color {
+  inset: 0 -100% 0 calc(var(--seam) / 2);
+  transform: skewX(var(--lean)) scaleX(-1);
+}
+
+/* All of a team's colors, for a half that has lost its own */
+.stripe {
+  position: absolute;
+  inset: 0 var(--slash-right) 0 auto;
+  width: var(--slash-width);
+  box-shadow: 0 0 0 1px var(--edge);
+}
+
+/* The halves fill the block, so the focus ring goes inside them */
 .half:focus-visible {
   outline-offset: -3px;
   box-shadow: inset 0 0 0 5px var(--text);
@@ -46,7 +58,6 @@
 .name,
 .record,
 .points {
-  position: relative;
   font-family: var(--font-display), sans-serif;
   line-height: 1;
 }
@@ -65,6 +76,7 @@
 .record {
   font-size: var(--record);
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .points {
@@ -85,25 +97,32 @@
 
 .faceOff[data-size="small"] {
   --height: 52px;
-  --name: 20px;
   --record: 16px;
   --points: 28px;
-  --slash-lean: -18deg;
+  --lean: -18deg;
   --slash-width: 12px;
   --gap: 7px;
+  --pattern-width: 46px;
 }
 
 [data-size="small"] .half {
+  /* What the stripe takes, with a little more for its slant */
+  --stripe-room: calc(var(--slash-width) + 2 * var(--gap) + 9px);
+  /* The longest names give a little, to leave room for a record */
+  --name: min(20px, calc((50cqi - 86px) / (var(--letters) * 0.48)));
   display: flex;
   align-items: center;
   justify-content: space-between;
-  /* The last part leaves room for the slant */
-  padding: 0 calc(var(--slash-width) + 2 * var(--gap) + 10px) 0 12px;
+  padding: 0 var(--stripe-room) 0 12px;
+}
+
+[data-size="small"] .half[data-pattern] {
+  --stripe-room: calc(var(--pattern-width) + 9px);
 }
 
 [data-size="small"] .half[data-side="home"] {
   flex-direction: row-reverse;
-  padding: 0 12px 0 calc(var(--slash-width) + 2 * var(--gap) + 12px);
+  padding: 0 12px 0 var(--stripe-room);
 }
 
 /* Medium: for several games that kick off together */
@@ -112,9 +131,10 @@
   --height: 84px;
   --record: 18px;
   --points: 32px;
-  --slash-lean: -18deg;
+  --lean: -18deg;
   --slash-width: 14px;
   --gap: 7px;
+  --pattern-width: 46px;
 }
 
 [data-size="medium"] .half {
@@ -133,7 +153,7 @@
   --height: 236px;
   --record: 24px;
   --points: 56px;
-  --slash-lean: -36deg;
+  --lean: -36deg;
   --slash-width: 24px;
   --gap: 12px;
   border-width: 0 0 1px;
@@ -174,16 +194,15 @@
 @media (width >= 760px) {
   .faceOff[data-size="small"] {
     --height: 56px;
-    --name: 26px;
     --record: 18px;
     --points: 32px;
     --slash-width: 20px;
     --gap: 10px;
+    --pattern-width: 84px;
   }
 
-  [data-size="small"] .half,
-  [data-size="small"] .half[data-side="home"] {
-    --inset: 16px;
+  [data-size="small"] .half {
+    --name: 26px;
   }
 
   .faceOff[data-size="medium"] {
@@ -192,6 +211,7 @@
     --points: 48px;
     --slash-width: 28px;
     --gap: 14px;
+    --pattern-width: 110px;
   }
 
   [data-size="medium"] .half {
@@ -203,7 +223,7 @@
     --height: 340px;
     --record: 36px;
     --points: 120px;
-    --slash-lean: -28deg;
+    --lean: -28deg;
     --slash-width: 72px;
     --gap: 28px;
     --seam: 4px;

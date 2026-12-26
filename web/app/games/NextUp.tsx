@@ -32,7 +32,7 @@ export function NextUp({ schedule }: { schedule: Schedule }) {
       />
       <div className="wrap">
         <KickedOff games={kickedOff} schedule={schedule} />
-        <Days games={shown} schedule={schedule} />
+        <Days games={shown} schedule={schedule} week={next[0].week} />
         {following && (
           <button type="button" className={styles.more} onClick={() => setWeeksAhead(weeksAhead + 1)}>
             Show {weekName(following).toLowerCase()}
