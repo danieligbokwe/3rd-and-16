@@ -3,16 +3,23 @@
 import duckdb
 import pandas as pd
 
-from pipeline.config import CANCELLED_GAMES, TEAMS
+from pipeline.config import CANCELLED_GAMES, ROOT, TEAMS
 from pipeline.season import SeasonState
+from pipeline.tables import run_sql
+
+# What past seasons looked like after each week, saved by pipeline/expected_ranges.py
+EXPECTED_RANGES = ROOT / "pipeline" / "expected_ranges.csv"
+AVERAGES = ("plays_per_game", "epa_per_play", "yards_per_play", "completion_rate")
+# Some game will be the shortest yet one day, so allow a little less than the record
+SHORTEST_GAME_SHARE = 0.9
 
 
 def find_problems(
     con: duckdb.DuckDBPyConnection, games: pd.DataFrame, state: SeasonState
 ) -> list[str]:
-    """List missing games, duplicate plays and unknown team codes. An empty list means none.
+    """List missing or cut-off games, duplicate plays and unknown team codes. Empty means none.
 
-    Unfinished weeks are not checked for missing games, since the site does not show them.
+    Games in unfinished weeks are not checked, since the site does not count them.
     """
     problems = []
 
@@ -25,6 +32,12 @@ def find_problems(
     missing = sorted(set(expected["game_id"]) - found)
     if missing:
         problems.append(f"Finished games with no plays: {missing}")
+
+    # The last row of a complete game says so. Every game since 2019 has one; six in 2018 do not.
+    ended = con.sql("select distinct game_id from plays where \"desc\" = 'END GAME'").fetchall()
+    cut_off = sorted((set(expected["game_id"]) & found) - {row[0] for row in ended})
+    if cut_off:
+        problems.append(f"Games that stop before the end: {cut_off}")
 
     duplicates = con.sql(
         "select count(*) - count(distinct (game_id, play_id)) from plays"
@@ -40,4 +53,41 @@ def find_problems(
     if unknown:
         problems.append(f"Unknown team codes: {unknown}")
 
+    return problems
+
+
+def find_unusual_numbers(con: duckdb.DuckDBPyConnection) -> list[str]:
+    """List half-loaded games and league averages unlike any past season's at the same week.
+
+    An average may pass the lowest or highest past season by the width of that range. Leaving
+    out each season since 2018 in turn, that rule wrongly stopped 1 of 628 checks. With no extra
+    room it was 152.
+
+    Args:
+        con: Holds `plays`, and `team_games` for the finished weeks only.
+    """
+    now = run_sql(con, "season_averages").iloc[-1]
+    past = pd.read_csv(EXPECTED_RANGES, index_col="through_week")
+    # If a season ever runs longer, compare its extra weeks with the last one on record
+    past = past.loc[min(now["week"], past.index.max())]
+    problems = []
+
+    fewest = SHORTEST_GAME_SHARE * past["fewest_plays_in_a_game"]
+    short_games = con.execute(
+        "select game_id, count(*) from plays where season_type = 'REG' and week <= $1 "
+        "group by game_id having count(*) < $2 order by game_id",
+        [int(now["week"]), float(fewest)],
+    ).fetchall()
+    if short_games:
+        found = ", ".join(f"{game} has {plays}" for game, plays in short_games)
+        problems.append(f"Games with fewer than {fewest:.0f} plays: {found}")
+
+    for name in AVERAGES:
+        low, high = past[f"{name}_low"], past[f"{name}_high"]
+        width = high - low
+        # Written so that a missing average counts as a problem too
+        if not low - width <= now[name] <= high + width:
+            problems.append(
+                f"{name} is {now[name]:.3f}, outside {low - width:.3f} to {high + width:.3f}"
+            )
     return problems

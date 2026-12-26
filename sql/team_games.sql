@@ -1,7 +1,10 @@
--- team_games: the counts behind every unit score.
+-- team_games: the counts behind every unit score and team stat.
 -- Grain: one row per offense per game (game_id + off), regular season.
 -- Reads: plays, Pro Football Reference weekly passing and rushing. Variables: pass_path, rush_path.
 -- The defense in each row is graded on the same counts, seen from the other side.
+-- Plays are passes and runs with an EPA value, so kneels, spikes, kicks and plays wiped out by a
+-- penalty are left out of every count except turnovers.
+-- Passes include sacks and scrambles. Runs are designed runs only.
 with scored_plays as (
     select *,
            qb_dropback = 1 as is_dropback,
@@ -17,6 +20,16 @@ offense as (
            count(*) as plays,
            sum(epa) as epa_sum,
            sum(is_dropback::int) as dropbacks,
+           sum(case when is_dropback then epa else 0 end) as pass_epa,
+           sum(case when is_run then epa else 0 end) as run_epa,
+           sum(success) as successes,
+           -- Two-point tries have no down and their yards are not official
+           sum((two_point_attempt = 0)::int) as yardage_plays,
+           sum(case when two_point_attempt = 0 then yards_gained else 0 end) as yards,
+           sum(third_down_converted) as third_downs_converted,
+           sum(third_down_converted + third_down_failed) as third_downs,
+           sum((pass_attempt = 1 and sack = 0 and two_point_attempt = 0)::int) as throws,
+           sum(case when two_point_attempt = 0 then complete_pass else 0 end) as completions,
            sum(sack) as sacks,
            sum(is_run::int) as carries,
            sum((is_run and yards_gained <= 0)::int) as stuffs,
@@ -34,6 +47,31 @@ offense as (
     from scored_plays
     group by all
 ),
+-- Turnovers are interceptions thrown plus fumbles lost, on every kind of play, kicks included.
+-- Each is charged to the team that lost the ball, so a defender who fumbles an interception back
+-- counts too. Two-point tries do not count.
+lost_balls as (
+    select game_id, posteam as team
+    from plays
+    where season_type = 'REG' and interception = 1 and two_point_attempt = 0
+    union all
+    -- No recovering team means the ball went out of the end zone, which is also a turnover
+    select game_id, fumbled_1_team
+    from plays
+    where season_type = 'REG' and fumble_lost = 1 and two_point_attempt = 0
+      and fumble_recovery_1_team is distinct from fumbled_1_team
+    union all
+    -- The second fumble was lost if the other team got it, or if the first one was not lost
+    select game_id, fumbled_2_team
+    from plays
+    where season_type = 'REG' and fumble_lost = 1 and two_point_attempt = 0
+      and (fumble_recovery_2_team <> fumbled_2_team or fumble_recovery_1_team = fumbled_1_team)
+),
+giveaways as (
+    select game_id, team, count(*) as turnovers
+    from lost_balls
+    group by all
+),
 -- Pro Football Reference keeps the Raiders as OAK before 2020; play-by-play uses LV
 passing as (
     select game_id, if(team = 'OAK', 'LV', team) as team,
@@ -47,8 +85,11 @@ rushing as (
     from read_parquet(getvariable('rush_path'))
     group by all
 )
-select offense.*, pressures, hits, pfr_carries, yards_before_contact
+select offense.*, pressures, hits, pfr_carries, yards_before_contact,
+       -- A true zero: the game's plays are here and none was a turnover
+       coalesce(turnovers, 0) as turnovers
 from offense
+left join giveaways on offense.game_id = giveaways.game_id and offense.off = giveaways.team
 left join passing on offense.game_id = passing.game_id and offense.off = passing.team
 left join rushing on offense.game_id = rushing.game_id and offense.off = rushing.team
 order by week, game_id, off

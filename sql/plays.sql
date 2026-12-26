@@ -16,6 +16,9 @@ select
     "desc", play_type, yards_gained, epa, success, wp, wpa, first_down, touchdown, td_team,
     penalty, penalty_team, penalty_type, penalty_yards,
     interception, fumble, fumble_lost,
+    -- Who fumbled and who recovered, for the first two fumbles on a play
+    fumbled_1_team, fumble_recovery_1_team, fumbled_2_team, fumble_recovery_2_team,
+    third_down_converted, third_down_failed, two_point_attempt,
 
     -- Passing
     qb_dropback, qb_scramble, qb_kneel, qb_spike, pass_attempt, complete_pass,

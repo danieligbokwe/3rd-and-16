@@ -1,0 +1,143 @@
+"""Rank all 32 teams on each unit score, for the rankings pages.
+
+Decisions: D-002 (the five units), D-003 (current season first), D-007 (how scores are made),
+D-008 (they describe how a team has played, not how it will play).
+
+Reads: team_games and the saved unit score weights.
+"""
+
+from dataclasses import dataclass
+
+import pandas as pd
+
+from models.unit_scores.definitions import COMBINED, UNITS
+from models.unit_scores.ratings import plain_rate
+from models.unit_scores.scores import unit_scores
+from pipeline.config import TEAMS
+
+# Scores from fewer games than this jump around too much to draw
+FIRST_TREND_WEEK = 5
+
+# The five ranked units in the order the site shows them. Each has the plain stats to print
+# beside its score, and the measure from definitions.py behind each stat.
+RANKED_UNITS = {
+    "offensive_line": {"pressure_rate_allowed": "pressure", "run_success_rate": "rush_success"},
+    "pass_rush": {"pressure_rate": "pressure", "sack_rate": "sack"},
+    "defensive_front": {"pressure_rate": "pressure", "run_success_rate_allowed": "rush_success"},
+    "secondary": {
+        "clean_epa_allowed": "clean_epa",
+        "explosive_pass_rate_allowed": "explosive_pass",
+    },
+    "defense": {"epa_per_play_allowed": "epa"},
+}
+# Expected points are shown as they are. Every other measure is a share, shown out of 100.
+EPA_MEASURES = ("clean_epa", "epa")
+
+
+@dataclass(frozen=True)
+class WeeklyScores:
+    """Every unit score as it stood after each recent week of one season."""
+
+    season: int
+    last_week: int
+    first_trend_week: int
+    # One row per team, one column per unit
+    by_week: dict[int, pd.DataFrame]
+
+    @property
+    def now(self) -> pd.DataFrame:
+        """The latest scores."""
+        return self.by_week[self.last_week]
+
+
+def weekly_scores(games: pd.DataFrame, season: int) -> WeeklyScores:
+    """Score every unit after each week the site shows.
+
+    Args:
+        games: team_games for the finished weeks of one season.
+        season: Which saved weights to use.
+
+    Raises:
+        ValueError: A team has no score.
+    """
+    last_week = int(games["week"].max())
+    first_trend_week = min(FIRST_TREND_WEEK, last_week)
+    # Movement needs last week's scores, even when that is too early to draw
+    first_week = max(1, min(first_trend_week, last_week - 1))
+    by_week = {
+        week: unit_scores(games[games["week"] <= week], season)
+        for week in range(first_week, last_week + 1)
+    }
+    unscored = sorted(TEAMS - set(by_week[last_week].dropna().index))
+    if unscored:
+        raise ValueError(f"No score for {unscored}")
+    return WeeklyScores(season, last_week, first_trend_week, by_week)
+
+
+def rank(scores: pd.Series) -> pd.Series:
+    """1 for the highest score. Use unrounded scores, so teams shown as equal keep their order."""
+    return scores.rank(ascending=False, method="first").astype(int)
+
+
+def places_moved(before: pd.Series, now: pd.Series) -> pd.Series:
+    """Places gained since the earlier scores: positive is up, negative is down."""
+    return rank(before) - rank(now)
+
+
+def round_for_site(value: float, decimals: int) -> float:
+    """Round a number for display. Adding 0.0 turns -0.0 into 0.0."""
+    return round(float(value), decimals) + 0.0
+
+
+def rankings(games: pd.DataFrame, scores: WeeklyScores) -> dict:
+    """The contents of rankings.json.
+
+    Args:
+        games: The same team_games the scores were made from.
+        scores: Unit scores by week.
+    """
+    return {
+        "season": scores.season,
+        "through_week": scores.last_week,
+        "trend_from_week": scores.first_trend_week,
+        "units": [unit_ranking(games, scores, unit) for unit in RANKED_UNITS],
+    }
+
+
+def unit_ranking(games: pd.DataFrame, scores: WeeklyScores, unit: str) -> dict:
+    """One unit's ranking, with the plain stats behind it and a weekly trend."""
+    now = scores.now
+    ranks = rank(now[unit])
+    before = scores.by_week.get(scores.last_week - 1)
+    # A team with no earlier score is left out here, so the site gets null and not 0
+    moved = {} if before is None else places_moved(before[unit], now[unit]).dropna().to_dict()
+
+    parts = COMBINED.get(unit, ())
+    side = UNITS[parts[0] if parts else unit].side
+    stats = {}
+    for name, measure in RANKED_UNITS[unit].items():
+        values = plain_rate(games, side, measure)
+        is_epa = measure in EPA_MEASURES
+        stats[name] = {
+            team: round_for_site(value if is_epa else 100 * value, 3 if is_epa else 1)
+            for team, value in values.items()
+        }
+
+    trend_weeks = range(scores.first_trend_week, scores.last_week + 1)
+    return {
+        "key": unit,
+        "parts": list(parts),
+        "stats": list(stats),
+        "teams": [
+            {
+                "team": team,
+                "rank": int(ranks[team]),
+                "moved": int(moved[team]) if team in moved else None,
+                "score": round(now.loc[team, unit]),
+                "parts": {part: round(now.loc[team, part]) for part in parts},
+                "stats": {name: values[team] for name, values in stats.items()},
+                "trend": [round(scores.by_week[week].loc[team, unit]) for week in trend_weeks],
+            }
+            for team in ranks.sort_values().index
+        ],
+    }

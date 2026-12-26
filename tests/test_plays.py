@@ -4,7 +4,8 @@ import duckdb
 import pandas as pd
 import pytest
 
-from pipeline.checks import find_problems
+from pipeline.checks import AVERAGES, EXPECTED_RANGES, find_problems, find_unusual_numbers
+from pipeline.expected_ranges import expected_ranges
 from pipeline.season import SeasonState
 from pipeline.tables import run_sql
 
@@ -38,12 +39,126 @@ def test_checks_catch_bad_data(con_2026: duckdb.DuckDBPyConnection, schedule: pd
     plays = con_2026.sql("select * from plays").df()
     broken = pd.concat([plays[plays["game_id"] != "2026_15_NE_KC"], plays.head(1)])
     broken.loc[broken["home_team"] == "LV", "home_team"] = "OAK"
+    ending = (broken["game_id"] == "2026_15_DET_MIN") & (broken["desc"] == "END GAME")
+    broken = broken[~ending]
 
     con = duckdb.connect()
     con.register("plays", broken)
     problems = find_problems(con, schedule, WEEK_15)
     assert problems == [
         "Finished games with no plays: ['2026_15_NE_KC']",
+        "Games that stop before the end: ['2026_15_DET_MIN']",
         "Duplicate plays: 1",
         "Unknown team codes: ['OAK']",
     ]
+
+
+def database(plays: pd.DataFrame, team_games: pd.DataFrame) -> duckdb.DuckDBPyConnection:
+    con = duckdb.connect()
+    con.register("plays", plays)
+    con.register("team_games", team_games)
+    return con
+
+
+@pytest.fixture(scope="module")
+def plays_2026(con_2026: duckdb.DuckDBPyConnection) -> pd.DataFrame:
+    return con_2026.sql("select * from plays").df()
+
+
+@pytest.mark.parametrize("week", [1, 5, 10, 15])
+def test_real_weeks_look_like_past_seasons(
+    plays_2026: pd.DataFrame, games_2026: pd.DataFrame, week: int
+) -> None:
+    con = database(plays_2026, games_2026[games_2026["week"] <= week])
+    assert find_unusual_numbers(con) == []
+
+
+def test_a_missing_last_quarter_is_caught(
+    plays_2026: pd.DataFrame, games_2026: pd.DataFrame, schedule: pd.DataFrame
+) -> None:
+    last_quarter = (plays_2026["game_id"] == "2026_15_NE_KC") & (plays_2026["qtr"] >= 4)
+    con = database(plays_2026[~last_quarter], games_2026)
+    # Enough plays are left to look like a short game, so only the missing ending gives it away
+    assert find_unusual_numbers(con) == []
+    assert find_problems(con, schedule, WEEK_15) == [
+        "Games that stop before the end: ['2026_15_NE_KC']"
+    ]
+
+
+def test_a_hole_in_the_middle_of_a_game_is_caught(
+    plays_2026: pd.DataFrame, games_2026: pd.DataFrame, schedule: pd.DataFrame
+) -> None:
+    game = plays_2026[plays_2026["game_id"] == "2026_15_NE_KC"]
+    middle = game[game["qtr"].isin([2, 3]) & (game["desc"] != "END GAME")]
+    con = database(plays_2026.drop(middle.index), games_2026)
+    # The game is there and has its ending, so only the number of plays gives it away
+    assert find_problems(con, schedule, WEEK_15) == []
+    assert find_unusual_numbers(con) == [
+        f"Games with fewer than 122 plays: 2026_15_NE_KC has {len(game) - len(middle)}"
+    ]
+
+
+def test_a_game_in_progress_is_not_a_problem(
+    plays_2026: pd.DataFrame, games_2026: pd.DataFrame
+) -> None:
+    """Week 11 stands in for this week: it has started, but only 10 weeks are finished."""
+    started = plays_2026[plays_2026["week"] <= 11]
+    game = started[started["game_id"] == "2026_11_BAL_CAR"]
+    con = database(started.drop(game.index[20:]), games_2026[games_2026["week"] <= 10])
+    assert find_unusual_numbers(con) == []
+
+
+def test_a_longer_season_uses_the_last_week_on_record(
+    plays_2026: pd.DataFrame, games_2026: pd.DataFrame
+) -> None:
+    """Moved four weeks later, week 15 becomes week 19, which no season has had yet."""
+    con = database(
+        plays_2026.assign(week=plays_2026["week"] + 4),
+        games_2026.assign(week=games_2026["week"] + 4),
+    )
+    assert find_unusual_numbers(con) == []
+
+
+@pytest.mark.parametrize(
+    ("column", "change", "average"),
+    [
+        ("yards", lambda yards: yards * 1.2, "yards_per_play"),
+        ("completions", lambda completions: completions * 0, "completion_rate"),
+        ("epa_sum", lambda epa: epa + 10, "epa_per_play"),
+        ("epa_sum", lambda epa: epa * float("nan"), "epa_per_play"),
+    ],
+)
+def test_a_broken_column_is_caught(
+    plays_2026: pd.DataFrame, games_2026: pd.DataFrame, column: str, change, average: str
+) -> None:
+    con = database(plays_2026, games_2026.assign(**{column: change(games_2026[column])}))
+    problems = find_unusual_numbers(con)
+    assert len(problems) == 1 and problems[0].startswith(f"{average} is ")
+
+
+def test_plays_missing_from_every_game_are_caught(
+    plays_2026: pd.DataFrame, games_2026: pd.DataFrame
+) -> None:
+    """Losing a tenth of each game leaves every game long enough, but not the average."""
+    con = database(plays_2026[plays_2026["play_id"] % 10 != 0], games_2026)
+    assert any(problem.startswith("plays_per_game is ") for problem in find_unusual_numbers(con))
+
+
+def test_ranges_hold_the_lowest_and_highest_past_season() -> None:
+    seasons = [
+        {"week": week, "fewest_plays_in_a_game": fewest, **dict.fromkeys(AVERAGES, average)}
+        for week, fewest, average in [(1, 150, 5.0), (2, 140, 6.0), (1, 145, 5.5)]
+    ]
+    table = expected_ranges(pd.DataFrame(seasons))
+    assert list(table["seasons"]) == [2, 1]
+    assert list(table["fewest_plays_in_a_game"]) == [145, 140]
+    assert list(table["yards_per_play_low"]) == [5.0, 6.0]
+    assert list(table["yards_per_play_high"]) == [5.5, 6.0]
+
+
+def test_saved_ranges_cover_a_full_season() -> None:
+    saved = pd.read_csv(EXPECTED_RANGES, index_col="through_week")
+    assert list(saved.index) == list(range(1, 19))
+    assert saved.notna().all().all()
+    for name in AVERAGES:
+        assert (saved[f"{name}_low"] < saved[f"{name}_high"]).all()

@@ -2,7 +2,7 @@
 
 The current season is the site. Every page opens on it. Older seasons, back to 2013, sit behind a season picker as an archive.
 
-**Built so far:** finding the season and week, downloading and trimming play-by-play, and checks for missing games, duplicate plays and team codes. The rest of this page is the plan.
+**Built so far:** finding the season and week, downloading and trimming play-by-play, the checks marked "built" below, and writing the site's data files. The rest of this page is the plan.
 
 ## No year is ever typed in
 
@@ -43,9 +43,13 @@ predictions/season=2026/week=15 saved before kickoff, never edited
 
 ## Checks before publishing
 
-- Every game in a complete week appears in play-by-play.
-- No duplicate plays. Every team code is one of the 32 (older Pro Football Reference files use OAK for the Raiders).
-- Row counts and key averages stay within the range of past seasons (not built yet; needed before the first publish).
+- Every game in a complete week appears in play-by-play. **Built.**
+- No duplicate plays. Every team code is one of the 32 (older Pro Football Reference files use OAK for the Raiders). **Built.**
+- Row counts and key averages stay within the range of past seasons. **Built:**
+  - Plays per game, expected points per play, yards per play and completion rate are compared with every season since 2018 at the same week. Each may pass the lowest or highest season by the width of that range.
+  - Every game needs at least 90% as many plays as the shortest game on record, which catches a game with a hole in it.
+- Every game has its end-of-game marker, which catches one that was cut off. Every regular-season game since 2019 has the marker; six from 2018 do not, so building that season will need an exception. **Built.**
+- Each team's plays and its schedule cover the same games. **Built.**
 - Unit scores average 100 in each season.
 - Known answers still match, such as the QB leaderboard in section 2 of `PROJECT_BRIEF.md`.
 
@@ -54,6 +58,7 @@ predictions/season=2026/week=15 saved before kickoff, never edited
 - `make build SEASON=2025 THROUGH_WEEK=9` rebuilds the site as it stood then. This is also how models get tested without seeing the future.
 - Pinned packages, fixed random seeds, and the source manifest saved with each build. Sources can revise old files, so the manifest shows why a number moved.
 - Model weights retrain once each summer and stay frozen in season, with a version number on every score.
+- The ranges behind the checks are in `pipeline/expected_ranges.csv`. Rebuild them each summer too, with `uv run python -m pipeline.expected_ranges`.
 
 ## Season start, handled ahead of time
 
