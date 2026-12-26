@@ -1,0 +1,86 @@
+/* Like the menu on the rankings page */
+.views > div {
+  display: flex;
+  gap: 0 24px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.views a,
+.picker {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  border-bottom: 4px solid transparent;
+  font: 600 19px/1 var(--font-display), sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.views a:hover,
+.picker:hover {
+  border-color: var(--rule);
+}
+
+.views a[aria-current],
+.picker[data-current="true"] {
+  border-color: var(--line);
+  color: var(--brand);
+}
+
+.picker {
+  position: relative;
+  gap: 6px;
+}
+
+.picker select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font: 500 16px/1.5 var(--font-text), sans-serif;
+}
+
+/* The select cannot be seen, so its focus ring goes around the words */
+.picker:has(:focus-visible) {
+  outline: 3px solid var(--line);
+  box-shadow: 0 0 0 5px var(--text);
+}
+
+.chevron {
+  flex: none;
+  width: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+@media (width < 760px) {
+  .views > div {
+    justify-content: space-between;
+    gap: 0 10px;
+  }
+
+  .views a,
+  .picker {
+    font-size: 18px;
+  }
+}
+
+@media (width < 350px) {
+  .views > div {
+    gap: 0 8px;
+  }
+
+  .views a,
+  .picker {
+    font-size: 16px;
+  }
+}
+
+/* None of it works without scripts */
+@media (scripting: none) {
+  .views {
+    display: none;
+  }
+}

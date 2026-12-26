@@ -1,0 +1,17 @@
+/* Out of date, so out of sight until the live page takes over. If that never comes, an old page is
+   still better than none */
+.asWritten[data-out-of-date] {
+  visibility: hidden;
+  animation: give-up 0s 4s forwards;
+}
+
+.writtenOn {
+  padding-top: 20px;
+  color: var(--muted);
+}
+
+@keyframes give-up {
+  to {
+    visibility: visible;
+  }
+}
