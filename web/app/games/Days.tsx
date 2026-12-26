@@ -1,7 +1,7 @@
 import { FaceOff } from "@/components/FaceOff";
 import type { ScheduledGame } from "@/lib/games";
 import { Mismatch } from "./Mismatch";
-import styles from "./page.module.css";
+import styles from "./Days.module.css";
 import { easternDate, groupBy, sidesOf, statusOf, type Schedule } from "./schedule";
 import { dayName, endingWords, favoriteWords, kickoffTime, weekName } from "./words";
 

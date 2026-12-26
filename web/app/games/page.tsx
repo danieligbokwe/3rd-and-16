@@ -85,6 +85,10 @@ function AsWritten() {
   return (
     <div id={WRITTEN} className={styles.asWritten}>
       <script dangerouslySetInnerHTML={{ __html: hideIfOutOfDate }} />
+      {/* Without scripts nothing can move "Today" along, so say which day it means */}
+      <noscript>
+        <p className={`wrap ${styles.writtenOn}`}>As of the morning of {longDate(scoresBefore)}</p>
+      </noscript>
       <GamesView schedule={{ ...data, now: writtenAt, isLive: false }} view={{ name: "next" }} />
     </div>
   );

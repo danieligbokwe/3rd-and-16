@@ -1,0 +1,126 @@
+.season {
+  padding-top: 52px;
+}
+
+.season h2 {
+  margin-bottom: 8px;
+  font-size: 34px;
+  line-height: 1;
+}
+
+.season table {
+  width: 100%;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.season caption {
+  padding-bottom: 8px;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: left;
+}
+
+/* 44px tall to tap, without pushing the lines of text apart */
+.season caption a {
+  display: inline-block;
+  margin: -12px 0;
+  padding: 12px 0;
+}
+
+.season td,
+.season tbody th {
+  height: 56px;
+  padding: 0 8px 0 0;
+  border-bottom: 1px solid var(--rule);
+  font-weight: 500;
+  text-align: left;
+}
+
+.season thead th {
+  padding: 0 0 6px;
+  border-bottom: 2px solid var(--text);
+  font: 600 16px/1.1 var(--font-display), sans-serif;
+  text-align: left;
+}
+
+.season small {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+/* A date or a score stays in one piece */
+.season small,
+.season tr[data-outcome] > :nth-child(3) {
+  white-space: nowrap;
+}
+
+.season tbody th > div {
+  display: flex;
+  align-items: center;
+}
+
+.season tbody th > div > span {
+  width: 28px;
+  color: var(--muted);
+}
+
+.season td > span {
+  display: inline-block;
+  width: 42px;
+}
+
+.season tr[data-outcome="Won"] > :nth-child(3) {
+  font-weight: 600;
+}
+
+.season tr[data-outcome="Lost"] > :nth-child(3),
+.season tbody tr > :nth-child(4) {
+  color: var(--muted);
+}
+
+/* A phone has nothing to spare here */
+.season tbody tr > :nth-child(3) {
+  padding-right: 0;
+}
+
+/* The season so far ends at a band in the team's colors */
+.season .ahead th {
+  --slash-right: 20px;
+  --slash-width: 28px;
+  position: relative;
+  height: 44px;
+  overflow: hidden;
+  padding-inline: 14px;
+  border: 1px solid var(--edge);
+  font: 700 22px/1 var(--font-display), sans-serif;
+}
+
+@media (width < 760px) {
+  /* No room for the stadium */
+  .season tr > :nth-child(4) {
+    display: none;
+  }
+}
+
+@media (width < 360px) {
+  .season td,
+  .season tbody th {
+    padding-right: 3px;
+    font-size: 15px;
+  }
+
+  .season tbody th a {
+    gap: 6px;
+  }
+
+  .season tbody th > div > span {
+    width: 20px;
+  }
+
+  .season td > span {
+    width: 33px;
+  }
+}

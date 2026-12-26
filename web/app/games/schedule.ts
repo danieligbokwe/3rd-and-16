@@ -50,7 +50,7 @@ export function groupBy<T>(items: T[], key: (item: T) => string | null): T[][] {
   return groups;
 }
 
-/** One game from each week on the schedule, to name the weeks by. */
+/** One game to stand for each week, in order: the last of that week on the list. */
 export function weeksOf(games: ScheduledGame[]): ScheduledGame[] {
   const byWeek = new Map(games.map((game) => [game.week, game]));
   return [...byWeek.values()].sort((a, b) => a.week - b.week);

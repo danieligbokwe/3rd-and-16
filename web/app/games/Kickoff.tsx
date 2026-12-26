@@ -2,7 +2,7 @@ import { FaceOff } from "@/components/FaceOff";
 import type { ScheduledGame } from "@/lib/games";
 import { GameRow } from "./Days";
 import { Mismatch } from "./Mismatch";
-import styles from "./page.module.css";
+import styles from "./Kickoff.module.css";
 import { easternDate, sidesOf, type Schedule } from "./schedule";
 import { dayName, favoriteWords, kickoffTime, timeLeft, weekName } from "./words";
 
@@ -20,7 +20,7 @@ export function Kickoff({ games, schedule, title }: Props) {
   const day = dayName(game.date, easternDate(schedule.now));
   return (
     <section>
-      <header className={`wrap ${styles.kickoffHead}`}>
+      <header className={`wrap ${styles.head}`}>
         <div>
           <p className="when">
             {schedule.season} · {weekName(game)}
@@ -34,7 +34,7 @@ export function Kickoff({ games, schedule, title }: Props) {
             {game.kickoff && <span>{kickoffTime(game.kickoff)}</span>}
           </h1>
         </div>
-        <Countdown kickoff={game.kickoff} schedule={schedule} />
+        <Countdown games={games} schedule={schedule} />
       </header>
       {games.length === 1 ? (
         <>
@@ -53,8 +53,15 @@ export function Kickoff({ games, schedule, title }: Props) {
 }
 
 /** Only a live page knows how much time is left. The space is held for it so nothing moves. */
-function Countdown({ kickoff, schedule }: { kickoff: string | null; schedule: Schedule }) {
-  if (!kickoff) return <p className={styles.countdown}>Kickoff time not set yet</p>;
+function Countdown({ games, schedule }: { games: ScheduledGame[]; schedule: Schedule }) {
+  const [{ kickoff }] = games;
+  if (!kickoff) {
+    return (
+      <p className={styles.countdown}>
+        Kickoff {games.length === 1 ? "time" : "times"} not set yet
+      </p>
+    );
+  }
   return (
     <p className={styles.countdown} role="timer">
       {schedule.isLive && (

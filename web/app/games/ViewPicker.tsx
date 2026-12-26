@@ -1,9 +1,9 @@
 import { PageLink } from "@/components/PageLink";
 import { openView, searchFor, type View } from "./address";
 import { Chevron } from "./Chevron";
-import styles from "./page.module.css";
+import styles from "./ViewPicker.module.css";
 import { weeksOf, type Schedule } from "./schedule";
-import { weekName } from "./words";
+import { shortWeekName, weekName } from "./words";
 
 /** What is next, the latest results, any week or any team. */
 export function ViewPicker({ schedule, view }: { schedule: Schedule; view: View }) {
@@ -23,7 +23,7 @@ export function ViewPicker({ schedule, view }: { schedule: Schedule; view: View 
         </ViewLink>
         <Picker
           label="Pick a week"
-          shown={picked ? weekName(picked, { short: true }) : "Any week"}
+          shown={picked ? shortWeekName(picked) : "Any week"}
           value={week === null ? "" : String(week)}
           options={weeks.map((game) => [String(game.week), weekName(game)])}
           onPick={(value) =>

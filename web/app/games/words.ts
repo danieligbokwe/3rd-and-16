@@ -4,16 +4,32 @@ import { longDate, ordinal } from "@/lib/words";
 import { dayAfter } from "./schedule";
 
 const ROUNDS = {
-  WC: { name: "Wild card", short: "Wild card" },
-  DIV: { name: "Divisional round", short: "Divisional" },
-  CON: { name: "Conference championships", short: "Conference" },
+  WC: { name: "wild card round", short: "Wild card" },
+  DIV: { name: "divisional round", short: "Divisional" },
+  CON: { name: "conference championships", short: "Conference" },
   SB: { name: "Super Bowl", short: "Super Bowl" },
 };
 
-/** "Week 16", or the round in the playoffs. The short name is for tight spaces. */
-export function weekName({ round, week }: ScheduledGame, { short = false } = {}): string {
-  if (round === "REG") return `Week ${week}`;
-  return short ? ROUNDS[round].short : ROUNDS[round].name;
+/** "week 16" or "wild card round", as it reads inside a sentence. */
+export function weekWords({ round, week }: ScheduledGame): string {
+  return round === "REG" ? `week ${week}` : ROUNDS[round].name;
+}
+
+/** The same as a title: "Week 16" or "Wild card round". */
+export function weekName(game: ScheduledGame): string {
+  const words = weekWords(game);
+  return words[0].toUpperCase() + words.slice(1);
+}
+
+/** The same where there is little room: "Week 16" or "Wild card". */
+export function shortWeekName(game: ScheduledGame): string {
+  return game.round === "REG" ? weekName(game) : ROUNDS[game.round].short;
+}
+
+/** The round that follows a game's own. Null after the Super Bowl. */
+export function roundAfter({ round }: ScheduledGame): string | null {
+  const following = { REG: ROUNDS.WC, WC: ROUNDS.DIV, DIV: ROUNDS.CON, CON: ROUNDS.SB, SB: null };
+  return following[round]?.name ?? null;
 }
 
 /** "Today", "Tomorrow", "Yesterday" or "Sunday, December 27". Both dates are East Coast dates. */
@@ -32,6 +48,14 @@ export function shortDate(date: string): string {
     day: "numeric",
     timeZone: "UTC",
   });
+}
+
+/** The line above the day and time of whatever is next. */
+export function nextWords(games: ScheduledGame[]): string {
+  const count = games.length;
+  // Without a time, all we know is that they are on the same day
+  if (!games[0].kickoff) return count === 1 ? "Next game" : `Next ${count} games`;
+  return count === 1 ? "Next kickoff" : `Next kickoff, ${count} games at once`;
 }
 
 /** "4:30 PM ET", read straight off the file's Eastern time so no visitor's clock can change it. */

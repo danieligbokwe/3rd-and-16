@@ -1,4 +1,4 @@
-import styles from "./page.module.css";
+import styles from "./ViewPicker.module.css";
 
 const PATHS = { down: "M2 4l4 4 4-4", left: "M8 2L4 6l4 4", right: "M4 2l4 4-4 4" };
 

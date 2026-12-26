@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Days } from "./Days";
-import styles from "./page.module.css";
+import styles from "./Days.module.css";
 import { statusOf, weeksOf, type Schedule } from "./schedule";
-import { weekName } from "./words";
+import { weekWords } from "./words";
 
 type Props = {
   schedule: Schedule;
@@ -33,7 +33,7 @@ export function LatestResults({ schedule, isPartOfPage = false }: Props) {
       <Days games={results.filter(({ week }) => week >= firstWeek)} schedule={schedule} />
       {earlier && (
         <button type="button" className={styles.more} onClick={() => setWeeksBack(weeksBack + 1)}>
-          Show {weekName(earlier).toLowerCase()}
+          Show {weekWords(earlier)}
         </button>
       )}
     </div>

@@ -1,7 +1,7 @@
 import { TeamLink } from "@/components/TeamLink";
 import { Chevron } from "./Chevron";
 import { Days } from "./Days";
-import styles from "./page.module.css";
+import styles from "./Days.module.css";
 import { weeksOf, type Schedule } from "./schedule";
 import { ViewLink } from "./ViewPicker";
 import { weekName } from "./words";

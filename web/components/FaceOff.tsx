@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { sideBySide, teamBlock } from "@/lib/colors";
+import { sideBySide, stripeScale, teamBlock } from "@/lib/colors";
 import type { TeamIdentity } from "@/lib/data";
 import styles from "./FaceOff.module.css";
 import { PageLink } from "./PageLink";
@@ -22,15 +22,23 @@ type Props = {
   size: "big" | "medium" | "small";
 };
 
+/** About how long a name runs, counted in letters of the usual width. */
+function lengthOf(name: string): number {
+  const width = (letter: string) =>
+    /[mw]/.test(letter) ? 1.6 : /[ijlrt]/.test(letter) ? 0.7 : 1;
+  return [...name].reduce((length, letter) => length + width(letter), 0);
+}
+
 /** Two teams meeting at a slanted seam, away on the left, each half linked to the team's page. */
 export function FaceOff({ away, home, neutral, size }: Props) {
-  // Both names shrink together until the longer one fits its half
-  const letters = Math.max(away.team.nickname.length, home.team.nickname.length);
+  // Both names shrink together until the longer one fits beside the wider stripe
+  const longest = Math.max(lengthOf(away.team.nickname), lengthOf(home.team.nickname));
+  const widest = Math.max(stripeScale(away.team.colors), stripeScale(home.team.colors));
   return (
     <div
       className={styles.faceOff}
       data-size={size}
-      style={{ "--letters": letters } as CSSProperties}
+      style={{ "--longest": longest.toFixed(1), "--widest": widest } as CSSProperties}
     >
       <Half side={away} other={home} />
       <Half side={home} other={away} joiner={neutral ? "vs" : "at"} />
@@ -55,7 +63,6 @@ function Half({ side: { team, record, points }, other, joiner }: HalfProps) {
       href={teamPath(team.slug)}
       className={styles.half}
       data-side={joiner ? "home" : "away"}
-      data-pattern={hasLost ? undefined : team.colors[0].pattern}
       style={{ color }}
     >
       <span className={styles.color} style={{ backgroundColor }}>

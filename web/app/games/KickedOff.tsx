@@ -1,6 +1,6 @@
 import { TeamLink } from "@/components/TeamLink";
 import type { ScheduledGame } from "@/lib/games";
-import styles from "./page.module.css";
+import styles from "./Days.module.css";
 import { easternDate, groupBy, type Schedule } from "./schedule";
 import { dayName, kickoffTime } from "./words";
 

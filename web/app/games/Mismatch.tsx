@@ -1,6 +1,6 @@
 import { PageLink } from "@/components/PageLink";
 import type { ScheduledGame } from "@/lib/games";
-import styles from "./page.module.css";
+import styles from "./Kickoff.module.css";
 import type { Schedule } from "./schedule";
 import { unitWords } from "./words";
 

@@ -1,5 +1,11 @@
 .faceOff {
   --seam: 3px;
+  /* The longer name in ems: a usual letter is 0.445em wide */
+  --ems: calc(var(--longest) * 0.445);
+  /* Room for "at" or "vs", in ems of the name */
+  --joiner: 0.65;
+  /* What the wider stripe takes beyond a usual one */
+  --extra: calc(var(--slash-width) * (var(--widest) - 1));
   display: grid;
   grid-template-columns: 1fr 1fr;
   min-height: var(--height);
@@ -65,6 +71,7 @@
 .name {
   font-size: var(--name);
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .half:hover .name {
@@ -76,7 +83,6 @@
 .record {
   font-size: var(--record);
   font-weight: 600;
-  white-space: nowrap;
 }
 
 .points {
@@ -85,7 +91,7 @@
 }
 
 .city {
-  font-size: 0.65em;
+  font-size: max(14px, 0.65em);
   font-weight: 600;
 }
 
@@ -93,36 +99,57 @@
   display: none;
 }
 
-/* Small: one line, with the two records or scores facing each other across the seam */
+/* In every size a name shrinks to fit between the edge of the block and the stripe. The pixels taken
+   off half the width are the padding, the stripe with its slant, and some air */
+
+/* Small: a line in a list */
 
 .faceOff[data-size="small"] {
-  --height: 52px;
-  --record: 16px;
-  --points: 28px;
+  --height: 56px;
+  --record: 15px;
+  --points: 24px;
   --lean: -18deg;
   --slash-width: 12px;
   --gap: 7px;
-  --pattern-width: 46px;
 }
 
 [data-size="small"] .half {
-  /* What the stripe takes, with a little more for its slant */
-  --stripe-room: calc(var(--slash-width) + 2 * var(--gap) + 9px);
-  /* The longest names give a little, to leave room for a record */
-  --name: min(20px, calc((50cqi - 86px) / (var(--letters) * 0.48)));
+  /* The stripe, with a little more for its slant */
+  --stripe: calc(var(--slash-width) + var(--extra) + 2 * var(--gap) + 9px);
+  --name: min(20px, calc((50cqi - 14px - var(--stripe)) / (var(--ems) + var(--joiner))));
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 var(--stripe-room) 0 12px;
-}
-
-[data-size="small"] .half[data-pattern] {
-  --stripe-room: calc(var(--pattern-width) + 9px);
+  flex-direction: column;
+  align-items: start;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 var(--stripe) 0 12px;
 }
 
 [data-size="small"] .half[data-side="home"] {
-  flex-direction: row-reverse;
-  padding: 0 12px 0 var(--stripe-room);
+  align-items: end;
+  padding: 0 12px 0 var(--stripe);
+}
+
+/* Two scores face each other across the seam. On the narrowest phones they stay under the names */
+@media (width >= 350px) {
+  .faceOff[data-size="small"] {
+    --points: 28px;
+  }
+
+  [data-size="small"] .half:has(.points) {
+    --name: clamp(
+      14px,
+      calc((50cqi - 48px - var(--stripe)) / (var(--ems) + var(--joiner))),
+      20px
+    );
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  [data-size="small"] .half[data-side="home"]:has(.points) {
+    flex-direction: row-reverse;
+  }
 }
 
 /* Medium: for several games that kick off together */
@@ -130,24 +157,21 @@
 .faceOff[data-size="medium"] {
   --height: 84px;
   --record: 18px;
-  --points: 32px;
   --lean: -18deg;
   --slash-width: 14px;
   --gap: 7px;
-  --pattern-width: 46px;
 }
 
 [data-size="medium"] .half {
-  /* What is left of a half after the edge, the stripe and the slant, shared by the letters */
-  --name: min(34px, calc((50cqi - 56px) / (var(--letters) * 0.48)));
+  --name: min(34px, calc((50cqi - 48px - var(--extra)) / (var(--ems) + var(--joiner))));
   display: grid;
   align-content: center;
   gap: 6px;
   padding-inline: 14px;
 }
 
-/* Big: the next game, edge to edge. The names take opposite corners, where a steep seam leaves
-   them the most room */
+/* Big: the next game, edge to edge. The names take opposite corners, where a steep seam leaves them
+   the most room. The half em added to a name is what the seam leans into it */
 
 .faceOff[data-size="big"] {
   --height: 236px;
@@ -163,7 +187,7 @@
 [data-size="big"] .half {
   /* In line with the rest of the page */
   --inset: max(var(--gutter), calc((100cqi - 1168px) / 2 + var(--gutter)));
-  --name: min(54px, calc((50cqi - 10px) / (var(--letters) * 0.48)));
+  --name: min(54px, calc((50cqi - 11px - var(--extra)) / (var(--ems) + 0.6)));
   display: grid;
   align-content: start;
   gap: 8px;
@@ -174,6 +198,11 @@
   align-content: end;
 }
 
+/* The narrow end of a half has room for a score but not for a name */
+[data-size="big"] .half[data-side="home"] .points {
+  order: -1;
+}
+
 [data-size="big"] .name {
   line-height: 0.9;
   letter-spacing: -0.01em;
@@ -182,7 +211,7 @@
 [data-size="big"] .city {
   display: block;
   margin-bottom: 6px;
-  font-size: 18px;
+  font-size: min(18px, 5cqi);
   line-height: 1;
   letter-spacing: 0;
 }
@@ -193,30 +222,23 @@
 
 @media (width >= 760px) {
   .faceOff[data-size="small"] {
-    --height: 56px;
     --record: 18px;
     --points: 32px;
     --slash-width: 20px;
     --gap: 10px;
-    --pattern-width: 84px;
   }
 
-  [data-size="small"] .half {
+  /* There is room for a record beside the name, where the score will be */
+  [data-size="small"] .half,
+  [data-size="small"] .half:has(.points) {
     --name: 26px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
   }
 
-  .faceOff[data-size="medium"] {
-    --height: 120px;
-    --record: 22px;
-    --points: 48px;
-    --slash-width: 28px;
-    --gap: 14px;
-    --pattern-width: 110px;
-  }
-
-  [data-size="medium"] .half {
-    --name: min(46px, calc((50cqi - 96px) / (var(--letters) * 0.48)));
-    padding-inline: 20px;
+  [data-size="small"] .half[data-side="home"] {
+    flex-direction: row-reverse;
   }
 
   .faceOff[data-size="big"] {
@@ -230,12 +252,30 @@
   }
 
   [data-size="big"] .half {
-    --name: min(132px, calc((50cqi - var(--inset) - 100px) / (var(--letters) * 0.48)));
+    --name: min(
+      132px,
+      calc((50cqi - var(--inset) - 66px - var(--extra)) / (var(--ems) + 0.46))
+    );
     padding-block: 28px;
   }
 
   [data-size="big"] .city {
     margin-bottom: 10px;
     font-size: 32px;
+  }
+}
+
+/* Two of these fit side by side from 760px, but they are no wider than on a phone until here */
+@media (width >= 1000px) {
+  .faceOff[data-size="medium"] {
+    --height: 120px;
+    --record: 22px;
+    --slash-width: 28px;
+    --gap: 14px;
+  }
+
+  [data-size="medium"] .half {
+    --name: min(46px, calc((50cqi - 78px - var(--extra)) / (var(--ems) + var(--joiner))));
+    padding-inline: 20px;
   }
 }
