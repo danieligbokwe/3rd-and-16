@@ -19,5 +19,7 @@ Choices Daniel approved. Cite the ID in code. Open questions are in section 9 of
 | D-013 | 2026-12-26 | Design | The brand colors are the two lines a TV broadcast draws on the field: the blue line of scrimmage and the yellow first-down line | Daniel: brown does not suit an advanced stats site |
 | D-014 | 2026-12-26 | Product | The front page is about players: who leads in passing, rushing, receiving and defense. The tabs are Players, Teams, Rankings and Games, in that order | Daniel's layout for the site |
 | D-015 | 2026-12-26 | Product | A Games tab lists every game by date, opening on whichever is next on the day you visit. Moves up from stage 3 | Daniel: fans want to know which game is next |
+| D-016 | 2026-12-26 | Design | The Bengals are neon orange with black tiger stripes. The Broncos are a softer orange with a large navy side and a white line. Color guides list the same orange for both, Pantone 1655 C, so the codes alone cannot tell them apart | Daniel: they do not look the same on TV |
+| D-017 | 2026-12-26 | Product | Teams are listed by division in standings order, with the league's tiebreakers | Daniel: sort the teams by how they rank |
 
 Next for the scores: improve run blocking.

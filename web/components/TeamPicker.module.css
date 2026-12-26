@@ -24,6 +24,7 @@
   }
 
   .teams a {
+    --pattern-width: 30%;
     padding-right: 34px;
   }
 }
