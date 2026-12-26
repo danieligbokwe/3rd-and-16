@@ -97,7 +97,9 @@ export default async function TeamPage(props: Props) {
       <header className={styles.band} style={teamBlock(colors)}>
         <HelmetSlash colors={colors} />
         <div className={`wrap ${styles.bandWords}`}>
-          <p className={styles.division}>{division}</p>
+          <p className={styles.division}>
+            {ordinal(team.division_rank)} in the {division}
+          </p>
           <h1>
             <span>{city} </span>
             {nickname}
