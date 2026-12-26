@@ -18,7 +18,7 @@ Pressure comes from Pro Football Reference's weekly counts, which are current, s
 | Pass rush | Pressure, sack and hit rate created | Yes |
 | Run front | Line yards, stuffs and yards before contact allowed | Yes |
 | **Defensive front** | Pass rush and run front, in equal halves | Yes |
-| **Secondary** | Expected points, completion rate over expected and 20+ yard plays allowed when the passer was not sacked or hit | Yes, but weak; see below |
+| **Secondary** | Expected points and 20+ yard plays allowed when the passer was not sacked or hit, and completion rate over expected on every throw | Yes, but weak; see below |
 | **Overall defense** | All nine defensive measures | Yes |
 
 Adjusted line yards: losses count 120%, yards 0 to 4 count in full, 5 to 10 count half, and nothing past 10.

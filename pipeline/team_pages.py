@@ -11,17 +11,18 @@ from pipeline.config import CANCELLED_GAMES
 from pipeline.rankings import WeeklyScores, rank, round_for_site
 from pipeline.teams import load_colors, slug
 
-# The stats in the order the site shows them, and the decimals each one keeps.
+# The stats in the order the site shows them, with the decimals it shows for each. Keeping more
+# here would round a number twice: 5.446 to 5.45, then to 5.5.
 # Definitions are in sql/team_stats.sql.
 STATS = {
     "points_per_game": 1,
-    "yards_per_play": 2,
-    "epa_per_play": 3,
-    "epa_per_pass": 3,
-    "epa_per_run": 3,
+    "yards_per_play": 1,
+    "epa_per_play": 2,
+    "epa_per_pass": 2,
+    "epa_per_run": 2,
     "success_rate": 1,
     "third_down_rate": 1,
-    "turnovers_per_game": 2,
+    "turnovers_per_game": 1,
 }
 
 
