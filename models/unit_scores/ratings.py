@@ -5,7 +5,8 @@ from sklearn.linear_model import Ridge
 
 from models.unit_scores.definitions import MEASURES, Side
 
-# How strongly ratings are pulled toward average, in games' worth of evidence
+# How strongly ratings are pulled toward average, in games' worth of evidence.
+# Set by hand in version 1 (D-007), not tuned.
 OPPONENT_ALPHA = 4.0
 
 
@@ -30,7 +31,7 @@ def adjusted_ratings(games: pd.DataFrame, measure: str) -> dict[Side, pd.Series]
     top, bottom = MEASURES[measure]
     rows = games[games[top].notna() & (games[bottom] > 0)]
     X = pd.get_dummies(rows[["off", "def"]], prefix=["off", "def"], dtype=float)
-    X["home"] = rows["home"] - 0.5
+    X["home"] = rows["home"]
     fit = Ridge(alpha=OPPONENT_ALPHA).fit(
         X, rows[top] / rows[bottom], sample_weight=rows[bottom] / rows[bottom].mean()
     )

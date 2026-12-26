@@ -6,7 +6,7 @@ with scored_plays as (
     select *,
            qb_dropback = 1 as is_dropback,
            rush_attempt = 1 and qb_scramble = 0 and qb_kneel = 0 and qb_dropback = 0 as is_run,
-           -- The passer had time to throw, so the result says more about the secondary
+           -- Not sacked or hit, so the result says more about the secondary. Pressured throws count.
            qb_dropback = 1 and sack = 0 and qb_hit = 0 as is_clean
     from plays
     where season_type = 'REG' and play_type in ('pass', 'run') and epa is not null

@@ -22,7 +22,14 @@ def to_scale(values: pd.Series) -> pd.Series:
 
 
 def unit_scores(games: pd.DataFrame, season: int) -> pd.DataFrame:
-    """Score each unit from the games given: one row per team, one column per unit."""
+    """Score each unit from the games given: one row per team, one column per unit.
+
+    Raises:
+        ValueError: A game has no pressure counts yet, since those arrive later than plays.
+    """
+    waiting = games.loc[games["pressures"].isna() | games["pfr_carries"].isna(), "game_id"]
+    if len(waiting):
+        raise ValueError(f"No pressure counts yet for {sorted(set(waiting))}")
     weights = json.loads((WEIGHTS_DIR / f"{season}.json").read_text(encoding="utf-8"))
     features = team_features(games)
     scores = pd.DataFrame(
@@ -41,5 +48,6 @@ if __name__ == "__main__":
     team_games = load_team_games(state.season)
     complete = team_games[team_games["week"] <= state.last_complete_week]
     table = unit_scores(complete, state.season).sort_values("offensive_line", ascending=False)
-    print(f"{state.season}, through week {state.last_complete_week}")
+    # Scores cover the regular season only, so the label stops there too
+    print(f"{state.season}, through week {complete['week'].max()}")
     print(table.round(0).astype(int).to_string())

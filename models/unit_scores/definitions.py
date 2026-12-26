@@ -5,7 +5,9 @@ from typing import Literal
 
 Side = Literal["off", "def"]
 
-# Each measure is a rate: the first column of team_games divided by the second
+# Each measure is a rate: the first column of team_games divided by the second.
+# stuff = run for no gain or a loss; clean = passer not sacked or hit;
+# epa = expected points added; cpoe = completion rate over expected (both from nflverse)
 MEASURES = {
     "pressure": ("pressures", "dropbacks"),
     "sack": ("sacks", "dropbacks"),

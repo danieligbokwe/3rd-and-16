@@ -8,7 +8,9 @@ import pytest
 from models.unit_scores.definitions import COMBINED, UNITS
 from models.unit_scores.ratings import adjusted_ratings, plain_rate
 from models.unit_scores.scores import unit_scores
+from models.unit_scores.training import season_halves, season_to_prepare
 from pipeline.config import ROOT
+from pipeline.season import SeasonState
 from pipeline.tables import load_team_games
 
 
@@ -42,7 +44,7 @@ def test_every_game_has_pressure_counts(games_2026: pd.DataFrame) -> None:
     assert not games_2026.duplicated(["game_id", "off"]).any()
 
 
-def test_a_hard_schedule_is_allowed_for() -> None:
+def test_ratings_adjust_for_a_hard_schedule() -> None:
     """A and B allow the same pressure, but only A faces the fierce pass rush."""
     rows = [
         {"off": off, "def": rush, "home": week % 2, "dropbacks": 40, "pressures": pressures}
@@ -58,3 +60,22 @@ def test_a_hard_schedule_is_allowed_for() -> None:
     assert plain["A"] == plain["B"]
     adjusted = adjusted_ratings(games, "pressure")["off"]
     assert adjusted["A"] < adjusted["B"]
+
+
+def test_summer_training_prepares_the_next_season() -> None:
+    assert season_to_prepare(SeasonState(2026, 15, "in_season")) == 2026
+    assert season_to_prepare(SeasonState(2026, 22, "offseason")) == 2027
+
+
+def test_scoring_waits_for_late_pressure_counts(games_2026: pd.DataFrame) -> None:
+    late = games_2026.assign(pressures=games_2026["pressures"].where(games_2026["week"] < 15))
+    with pytest.raises(ValueError, match="No pressure counts yet"):
+        unit_scores(late, 2026)
+
+
+def test_later_weeks_never_reach_the_inputs(games_2026: pd.DataFrame) -> None:
+    changed = games_2026.copy()
+    changed.loc[changed["week"] > 9, ["pressures", "sacks", "epa_sum"]] *= 3
+    before, after = season_halves(games_2026), season_halves(changed)
+    inputs = [c for c in before.columns if not c.startswith("late_")]
+    pd.testing.assert_frame_equal(before[inputs], after[inputs])

@@ -2,10 +2,11 @@
 
 Reads:  team_games for every finished season since 2018.
 Writes: models/unit_scores/weights/{season}.json and models/unit_scores/validation.csv.
-Run:    uv run python -m models.unit_scores.training   (once each summer)
+Run:    uv run python -m models.unit_scores.training   (once each summer, after the Super Bowl)
 """
 
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -18,7 +19,7 @@ from models.unit_scores.definitions import MEASURES, UNITS, Unit
 from models.unit_scores.ratings import plain_rate, team_features, zscore
 from pipeline.config import FIRST_PRESSURE_SEASON
 from pipeline.download import load_schedule
-from pipeline.season import season_state, today_eastern
+from pipeline.season import SeasonState, season_state, today_eastern
 from pipeline.tables import load_team_games
 
 FOLDER = Path(__file__).parent
@@ -74,20 +75,22 @@ def validate(halves: pd.DataFrame, unit: Unit) -> dict[str, float]:
     tested = pd.concat(parts)
 
     rng = np.random.default_rng(SEED)
-    draws = []
+    score_draws, lead_draws = [], []
     for _ in range(2000):
         sample = tested.iloc[rng.integers(0, len(tested), len(tested))]
         score_r = correlation(sample["predicted"], sample[actual])
-        draws.append((score_r, score_r - correlation(sample[plain], sample[actual])))
-    (low, gap_low), (high, gap_high) = np.percentile(draws, [2.5, 97.5], axis=0)
+        score_draws.append(score_r)
+        lead_draws.append(score_r - correlation(sample[plain], sample[actual]))
+    score_low, score_high = np.percentile(score_draws, [2.5, 97.5])
+    lead_low, lead_high = np.percentile(lead_draws, [2.5, 97.5])
     return {
         "team_seasons": len(tested),
         "score_r": correlation(tested["predicted"], tested[actual]),
-        "low": low,
-        "high": high,
+        "score_r_low": score_low,
+        "score_r_high": score_high,
         "plain_stat_r": correlation(tested[plain], tested[actual]),
-        "gap_low": gap_low,
-        "gap_high": gap_high,
+        "lead_over_plain_low": lead_low,
+        "lead_over_plain_high": lead_high,
     }
 
 
@@ -99,22 +102,34 @@ def odd_even_agreement(seasons: list[pd.DataFrame], unit: Unit, weights: pd.Seri
     agreement = []
     for games in seasons:
         odd, even = (
-            team_features(games[games["week"] % 2 == half])[weights.index] @ weights
-            for half in (1, 0)
+            team_features(games[games["week"] % 2 == remainder])[weights.index] @ weights
+            for remainder in (1, 0)
         )
         agreement.append(correlation(odd, even.loc[odd.index]))
     return float(np.mean(agreement))
 
 
-def main() -> None:
-    """Fit and test every unit on the seasons before the current one."""
-    current = season_state(load_schedule(), today_eastern()).season
-    seasons = [load_team_games(season) for season in range(FIRST_PRESSURE_SEASON, current)]
+def season_to_prepare(state: SeasonState) -> int:
+    """The season that needs weights: the next one once the Super Bowl is over (D-004)."""
+    return state.season + 1 if state.phase == "offseason" else state.season
+
+
+def main(replace: bool = False) -> None:
+    """Fit and test every unit on all seasons before the one being prepared.
+
+    Weights stay frozen in season, so an existing file is kept unless `replace` is set.
+    """
+    target = season_to_prepare(season_state(load_schedule(), today_eastern()))
+    weights_path = WEIGHTS_DIR / f"{target}.json"
+    if weights_path.exists() and not replace:
+        sys.exit(f"Weights for {target} already exist. Add --replace to fit them again.")
+
+    seasons = [load_team_games(season) for season in range(FIRST_PRESSURE_SEASON, target)]
     halves = pd.concat(season_halves(games) for games in seasons)
     weights = {name: fit(halves, unit) for name, unit in UNITS.items()}
-    WEIGHTS_DIR.mkdir(exist_ok=True)
     saved = {name: values.round(4).to_dict() for name, values in weights.items()}
-    (WEIGHTS_DIR / f"{current}.json").write_text(json.dumps(saved, indent=2) + "\n", newline="\n")
+    WEIGHTS_DIR.mkdir(exist_ok=True)
+    weights_path.write_text(json.dumps(saved, indent=2) + "\n", newline="\n")
 
     results = pd.DataFrame(
         {
@@ -122,10 +137,10 @@ def main() -> None:
             | {"odd_even_r": odd_even_agreement(seasons, unit, weights[name])}
             for name, unit in UNITS.items()
         }
-    ).T
+    ).T.astype({"team_seasons": int})
     results.round(3).rename_axis("unit").to_csv(FOLDER / "validation.csv", lineterminator="\n")
     print(results.round(2).to_string())
 
 
 if __name__ == "__main__":
-    main()
+    main(replace="--replace" in sys.argv)
