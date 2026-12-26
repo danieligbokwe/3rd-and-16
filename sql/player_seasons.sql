@@ -5,7 +5,8 @@
 --   Variables: season, and past_stats and past_snaps, which are lists of files.
 --
 -- Columns mean the same as in player_games, and a board is blank for the same reasons. So these are
--- complete official totals, with a quarterback's one touchdown after a lateral.
+-- complete official totals, down to a quarterback's one touchdown after a lateral. The source is a
+-- little off in a few old games: Matthew Stafford's 2011 has 53 passing yards too many.
 --   team: the last one of that season, under its present code.
 --   games: the season stats leave out games in which a player did not make the box score. Snap
 --     counts have those, so the higher of the two is used. Snap counts start in 2013.
