@@ -18,9 +18,14 @@ def run_sql(con: duckdb.DuckDBPyConnection, name: str, **variables: object) -> p
     return con.sql(_set_variables_and_read_sql(con, name, variables)).df()
 
 
+def plays_path(season: int) -> Path:
+    """Where a season's trimmed plays are kept."""
+    return BUILD_DIR / f"season={season}" / "plays.parquet"
+
+
 def build_plays(pbp_path: Path, season: int) -> Path:
     """Trim one season of play-by-play and save it as a small Parquet file."""
-    out = BUILD_DIR / f"season={season}" / "plays.parquet"
+    out = plays_path(season)
     out.parent.mkdir(parents=True, exist_ok=True)
     with duckdb.connect() as con:
         query = _set_variables_and_read_sql(con, "plays", {"pbp_path": pbp_path.as_posix()})

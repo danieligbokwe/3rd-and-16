@@ -11,13 +11,6 @@ from models.unit_scores.scores import unit_scores
 from models.unit_scores.training import season_halves, season_to_prepare
 from pipeline.config import ROOT
 from pipeline.season import SeasonState
-from pipeline.tables import load_team_games
-
-
-@pytest.fixture(scope="module")
-def games_2026() -> pd.DataFrame:
-    games = load_team_games(2026)
-    return games[games["week"] <= 15]
 
 
 @pytest.fixture(scope="module")

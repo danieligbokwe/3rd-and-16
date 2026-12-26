@@ -17,6 +17,8 @@ Needs [uv](https://docs.astral.sh/uv/).
 - `uv sync` installs everything.
 - `uv run python -m pipeline.season` prints the current season and week.
 - `uv run pytest` downloads the data, builds the plays table and checks it.
+- `uv run python -m pipeline.site_data` writes the data the site reads.
+- `cd web`, `npm ci`, then `npm run dev` opens the site at http://localhost:3000 (needs Node 24).
 
 Start with `pipeline/season.py`, then `sql/plays.sql`.
 
