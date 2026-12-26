@@ -1,20 +1,20 @@
-/* Light only (D-010). The two brand colors are the lines a TV broadcast draws on the field: the blue
-   line of scrimmage and the yellow first-down line (D-013) */
+/* Light only (D-010). The site itself is black, white and gray, so the team colors stand out. Its one
+   color is the yellow of the first-down line, for the average on every chart (D-013) */
 :root {
   --bg: #ffffff;
-  --shade: #f1f5fb;
-  --chosen: #dfeaff;
-  --text: #0c1626;
-  --muted: #536079;
-  --rule: #d2dae6;
-  --grid: #e3e9f2;
-  --control: #76839a;
-  --brand: #0b57f0;
+  --shade: #f4f4f4;
+  --chosen: #e6e6e6;
+  --text: #111111;
+  --muted: #595959;
+  --rule: #d9d9d9;
+  --grid: #e8e8e8;
+  --control: #808080;
+  --brand: #111111;
   --line: #ffc20e;
-  --up: #0b57f0;
-  --down: #d02f2a;
+  --up: #111111;
+  --down: #8c8c8c;
   /* Around team colors, so white and pale ones still show */
-  --edge: rgb(12 22 38 / 0.28);
+  --edge: rgb(17 17 17 / 0.28);
   --gutter: 16px;
 }
 
