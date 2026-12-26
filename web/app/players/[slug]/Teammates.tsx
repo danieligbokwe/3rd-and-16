@@ -32,7 +32,7 @@ export function Teammates({ player }: { player: Player }) {
     <>
       <ul className={styles.teammates}>
         {[...same, ...rest].map((one) => (
-          <li key={one.id} data-same={same.includes(one)}>
+          <li key={one.id}>
             <PlayerLink player={one} colors={team.colors} />
             <span>{positionWords(one.position)}</span>
           </li>

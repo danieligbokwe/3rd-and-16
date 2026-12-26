@@ -200,9 +200,10 @@
   display: block;
 }
 
+/* Narrow letters, so "tackle" and "Middle" fit a seventh of a phone */
 .under b {
-  min-height: 2.5em;
-  font-weight: 600;
+  min-height: 2.4em;
+  font: 600 16px/1.2 var(--font-display), sans-serif;
 }
 
 @media (width >= 760px) {
@@ -258,6 +259,8 @@
 
   .under b {
     min-height: 0;
+    font: inherit;
+    font-weight: 600;
   }
 
   .under > .roomy {
