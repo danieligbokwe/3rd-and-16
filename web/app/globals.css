@@ -1,34 +1,20 @@
-/* Chalk: the light theme */
+/* Light only (D-010): white and chalk, with football leather for the brand */
 :root {
-  --bg: #f7f4ec;
-  --raised: #e6e0d0;
-  --text: #141a17;
-  --muted: #525a55;
-  --rule: #d8d2c3;
-  --grid: #e9e4d7;
-  --control: #7d847f;
-  --line: #f5b700;
-  --good: #1c5fd1;
-  --bad: #c8322a;
-  --middle: #8b918d;
+  --bg: #ffffff;
+  --chalk: #f5f1ea;
+  --chosen: #f3e6d8;
+  --text: #211a16;
+  --muted: #655b54;
+  --rule: #ddd5cb;
+  --grid: #e8e2d9;
+  --control: #8b8078;
+  --leather: #8a4620;
+  --line: #ffc20e;
+  --up: #1c5fd1;
+  --down: #c8322a;
+  /* Around team colors, so white and pale ones still show */
+  --edge: rgb(33 26 22 / 0.3);
   --gutter: 16px;
-}
-
-/* Night game: the dark theme */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0b110f;
-    --raised: #24302b;
-    --text: #f4f1e8;
-    --muted: #a5aea8;
-    --rule: #26302c;
-    --grid: #1a2320;
-    --control: #717b75;
-    --line: #ffd21f;
-    --good: #5a9bff;
-    --bad: #ff6a5c;
-    --middle: #828b86;
-  }
 }
 
 @media (width >= 760px) {
@@ -44,6 +30,9 @@
 }
 
 html {
+  /* Keeps a focused row clear of the ranking table's sticky header. That is 64px tall, or 78px if
+     a column label ever takes four lines */
+  scroll-padding-top: 88px;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -60,7 +49,8 @@ h3,
 p,
 dl,
 dd,
-ol {
+ol,
+ul {
   margin: 0;
   padding: 0;
 }
@@ -91,7 +81,7 @@ button {
   cursor: pointer;
 }
 
-/* Yellow alone is too faint on chalk, so the ring also has an edge in the text color */
+/* Yellow alone is too faint on white, so the ring also has an edge in the text color */
 :focus-visible {
   outline: 3px solid var(--line);
   outline-offset: 0;
@@ -107,93 +97,128 @@ button {
   white-space: nowrap;
 }
 
-.masthead,
-main,
-.footer {
+.wrap {
   max-width: 1168px;
   margin-inline: auto;
   padding-inline: var(--gutter);
 }
 
+.skip {
+  position: absolute;
+  z-index: 3;
+  padding: 12px 16px;
+  background: var(--bg);
+}
+
+.skip:not(:focus) {
+  clip-path: inset(50%);
+}
+
+/* Header */
+
 .masthead {
-  padding-block: 16px;
+  border-bottom: 4px solid var(--leather);
+}
+
+.masthead .wrap {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font: 700 24px/1 var(--font-display), sans-serif;
+  min-height: 60px;
+  color: var(--leather);
+  font: 700 28px/1 var(--font-display), sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
 }
 
-.hero {
-  padding-block: 20px 32px;
+.tabs {
+  display: flex;
 }
 
-.down {
-  color: var(--muted);
+.tabs a {
+  display: flex;
+  align-items: center;
+  padding-inline: 18px;
   font: 600 20px/1 var(--font-display), sans-serif;
+  text-decoration: none;
 }
 
-.hero h1 {
-  margin-block: 12px 16px;
-  font-size: clamp(42px, 6.2vw, 72px);
+.tabs a:hover {
+  background: var(--chalk);
+}
+
+.tabs a[aria-current] {
+  background: var(--leather);
+  color: #fff;
+}
+
+@media (width < 480px) {
+  .brand {
+    gap: 6px;
+    font-size: 22px;
+  }
+
+  .tabs a {
+    padding-inline: 10px;
+    font-size: 18px;
+  }
+
+  .tabs a:last-child {
+    margin-right: calc(-1 * var(--gutter));
+    padding-right: var(--gutter);
+  }
+}
+
+/* Page openings */
+
+.opening {
+  padding-block: 28px;
+}
+
+.when {
+  color: var(--muted);
+  font: 600 20px/1.1 var(--font-display), sans-serif;
+}
+
+.opening h1 {
+  margin-block: 10px 14px;
+  font-size: clamp(40px, 6vw, 68px);
   line-height: 0.96;
   letter-spacing: -0.01em;
 }
 
 .lede {
-  max-width: 84ch;
+  max-width: 78ch;
   font-size: 18px;
   text-wrap: pretty;
 }
 
-.notes {
-  padding-block: 56px 48px;
-}
-
-.notes h2 {
-  margin-bottom: 20px;
-  font-size: 36px;
-  line-height: 1;
-}
-
-.notes dl {
-  display: grid;
-  gap: 20px 40px;
-  margin-bottom: 24px;
-}
-
-.notes dt {
+.early {
+  width: fit-content;
+  margin-top: 14px;
+  padding: 8px 12px;
+  border: 1px solid var(--edge);
+  background: var(--line);
+  color: var(--text);
   font-weight: 600;
 }
 
-.notes dd {
-  color: var(--muted);
-}
-
-.notes > p {
-  max-width: 68ch;
-}
+/* Footer */
 
 .footer {
-  padding-block: 20px 40px;
+  margin-top: 72px;
+  padding-block: 28px 40px;
+  background: var(--chalk);
   color: var(--muted);
   font-size: 14px;
 }
 
-@media (width >= 760px) {
-  .hero {
-    padding-block: 20px 28px;
-  }
-
-  .notes dl {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (width >= 1080px) {
-  .notes dl {
-    grid-template-columns: repeat(3, 1fr);
-  }
+.footer p + p {
+  margin-top: 8px;
 }

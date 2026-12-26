@@ -113,11 +113,11 @@
 }
 
 .row:hover {
-  background: var(--grid);
+  background: var(--chalk);
 }
 
 .table [data-mine="true"] {
-  background: var(--raised);
+  background: var(--chosen);
 }
 
 .table .rank {
@@ -126,151 +126,28 @@
   font-weight: 600;
 }
 
-.moved {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
+.rank > * + * {
   margin-left: 8px;
-  color: var(--muted);
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.moved svg {
-  width: 9px;
-  height: 9px;
-  fill: var(--bad);
-  transform: rotate(180deg);
-}
-
-.moved svg[data-up="true"] {
-  fill: var(--good);
-  transform: none;
 }
 
 .table .name {
-  width: 212px;
+  width: 240px;
+}
+
+.name a {
+  vertical-align: middle;
 }
 
 .table [data-mine="true"] .name {
   font-weight: 600;
 }
 
-/* The outline keeps a black or navy swatch visible on the dark theme */
-.swatch {
-  display: inline-block;
-  width: 6px;
-  height: 20px;
-  margin-right: 10px;
-  outline: 1px solid var(--control);
-  vertical-align: -4px;
-}
-
-.nickname {
-  display: none;
-}
-
-/* Score: the number, then a bar running left or right of the yellow line */
-
-.scoreCell {
-  display: flex;
-  align-items: center;
-}
-
-.scoreNumber {
-  flex: none;
-  width: var(--number);
-  font-size: 18px;
-  font-weight: 600;
-}
-
-.track {
-  position: relative;
-  flex: 1;
-  height: var(--row);
-}
-
-.mark {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  background: var(--rule);
-}
-
-/* Drawn over the row rules so it runs unbroken down the table */
-.mark[data-average="true"] {
-  bottom: -1px;
-  z-index: 1;
-  width: 4px;
-  margin-left: -2px;
-  background: var(--line);
-}
-
-.bar {
-  position: absolute;
-  top: 7px;
-  bottom: 7px;
-  transform-origin: left;
-}
-
-.bar[data-side="left"] {
-  transform-origin: right;
-}
-
-.table [data-tone="good"] {
-  background: var(--good);
-  fill: var(--good);
-}
-
-.table [data-tone="bad"] {
-  background: var(--bad);
-  fill: var(--bad);
-}
-
-.table [data-tone="middle"] {
-  background: var(--middle);
-  fill: var(--middle);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  [data-intro="true"] .bar {
-    animation: grow 450ms cubic-bezier(0.2, 0.7, 0.2, 1);
-  }
-
-  @keyframes grow {
-    from {
-      transform: scaleX(0);
-    }
-  }
-}
-
-.labels {
-  position: absolute;
-  right: 0;
-  bottom: 6px;
-  left: var(--number);
-  color: var(--muted);
-  font: 500 14px/1 var(--font-text), sans-serif;
-}
-
-.labels span {
-  position: absolute;
-  bottom: 0;
-  transform: translateX(-50%);
-}
-
-.labels [data-average="true"] {
-  color: var(--text);
-  font-weight: 600;
-}
-
-.table .number {
+.table .measure {
   width: 76px;
   text-align: right;
 }
 
-.table .number button {
+.table .measure button {
   padding-left: 12px;
   justify-content: end;
 }
@@ -286,7 +163,7 @@
 
 .sparkAverage {
   stroke: var(--line);
-  stroke-width: 1.5;
+  stroke-width: 2;
 }
 
 .sparkLine {
@@ -294,6 +171,20 @@
   stroke: var(--text);
   stroke-width: 2;
   stroke-linejoin: round;
+}
+
+.sparkDot {
+  stroke: var(--bg);
+  stroke-width: 1.5;
+}
+
+.missing {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.2;
+  white-space: normal;
 }
 
 .table .more {
@@ -329,7 +220,7 @@
   padding: 12px 8px 20px;
 }
 
-.detailBox h3 {
+.detailBox h2 {
   margin-bottom: 8px;
   font-size: 18px;
   font-weight: 600;
@@ -350,8 +241,18 @@
   font-weight: 400;
 }
 
+.teamPage {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 8px;
+  color: var(--leather);
+  font-weight: 600;
+}
+
 .phoneSort,
 .phoneStats,
+.phoneMeanings,
 .detailTrend {
   display: none;
 }
@@ -364,18 +265,6 @@
 
   .table .name {
     width: 128px;
-  }
-
-  .fullName {
-    display: none;
-  }
-
-  .nickname {
-    display: inline;
-  }
-
-  .table .number {
-    width: 66px;
   }
 
   .table .trend {
@@ -399,6 +288,11 @@
     display: grid;
   }
 
+  .phoneMeanings {
+    display: inline;
+    color: var(--leather);
+  }
+
   .tools {
     gap: 12px;
   }
@@ -420,19 +314,15 @@
     display: none;
   }
 
-  .labels span:not([data-average="true"]) {
-    display: none;
-  }
-
   .table[data-phone-extra="true"] .score {
     display: none;
   }
 
-  .table .number {
+  .table .measure {
     width: auto;
   }
 
-  .table tbody .number {
+  .table tbody .measure {
     font-size: 18px;
     font-weight: 600;
   }
@@ -441,12 +331,12 @@
     width: 58px;
   }
 
-  .moved {
+  .rank > * + * {
     margin-left: 5px;
   }
 
   .table .name {
-    width: 124px;
+    width: 128px;
   }
 
   .table .more {

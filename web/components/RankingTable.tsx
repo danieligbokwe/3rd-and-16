@@ -1,62 +1,71 @@
 "use client";
 
-import { Fragment, useState } from "react";
-import type { LineTeam, OffensiveLine } from "@/lib/offensive-line";
-import { AVERAGE, MIDDLE, scoreScale, tone, type Scale } from "@/lib/scale";
+import { Fragment, useState, type ReactNode } from "react";
+import type { RankedTeam, TeamIdentity } from "@/lib/data";
+import { scoreScale, type Scale } from "@/lib/scale";
+import { definitionId, formatValue, MEASURES, type Direction } from "@/lib/units";
 import { count, ordinal } from "@/lib/words";
+import { Moved } from "./Moved";
+import { PageLink } from "./PageLink";
 import styles from "./ranking.module.css";
+import { ScaleLabels, ScoreBar } from "./ScoreBar";
+import { TeamLink, teamPath } from "./TeamLink";
 import { Trend } from "./Trend";
 import { useTeamParam } from "./useTeamParam";
 import { useVisibleColumns } from "./useVisibleColumns";
 
-type SortKey =
-  | "rank"
-  | "name"
-  | "score"
-  | "pass_block"
-  | "run_block"
-  | "pressure_rate"
-  | "run_success_rate";
-type Direction = "ascending" | "descending";
-/** On a phone, an `extra` column shows only while the table is sorted by it. */
-type Column = { key: SortKey; label: string; bestFirst: Direction; extra?: boolean };
+type RankingRow = RankedTeam & TeamIdentity;
 
-const COLUMNS: Column[] = [
+/** On a phone, an `extra` column shows only while the table is sorted by it. */
+type Column = { key: string; label: string; bestFirst: Direction; extra?: boolean };
+
+const BASE_COLUMNS: Column[] = [
   { key: "rank", label: "Rank", bestFirst: "ascending" },
   { key: "name", label: "Team", bestFirst: "ascending" },
   { key: "score", label: "Score", bestFirst: "descending" },
-  { key: "pass_block", label: "Pass block", bestFirst: "descending", extra: true },
-  { key: "run_block", label: "Run block", bestFirst: "descending", extra: true },
-  { key: "pressure_rate", label: "Pressure allowed", bestFirst: "ascending", extra: true },
-  { key: "run_success_rate", label: "Run success", bestFirst: "descending", extra: true },
 ];
-const EXTRAS = COLUMNS.filter((column) => column.extra);
 
-function show(team: LineTeam, key: SortKey) {
-  return key === "pressure_rate" || key === "run_success_rate"
-    ? `${team[key].toFixed(1)}%`
-    : team[key];
-}
+const measure = (row: RankingRow, key: string) => row.parts[key] ?? row.stats[key] ?? null;
 
-function sortTeams(teams: LineTeam[], key: SortKey, direction: Direction) {
+function sortRows(rows: RankingRow[], key: string, direction: Direction) {
   const sign = direction === "ascending" ? 1 : -1;
-  return [...teams].sort((a, b) => {
-    const order = key === "name" ? a.name.localeCompare(b.name) : a[key] - b[key];
-    return sign * order || a.rank - b.rank;
+  return [...rows].sort((a, b) => {
+    if (key === "name") return sign * a.name.localeCompare(b.name);
+    if (key === "rank") return sign * (a.rank - b.rank);
+    const [x, y] = key === "score" ? [a.score, b.score] : [measure(a, key), measure(b, key)];
+    // Missing numbers go last whichever way the table is sorted
+    if (x === null || y === null) return Number(x === null) - Number(y === null) || a.rank - b.rank;
+    return sign * (x - y) || a.rank - b.rank;
   });
 }
 
-export function RankingTable({ line }: { line: OffensiveLine }) {
-  const { teams } = line;
-  const visibleColumns = useVisibleColumns();
+type Props = {
+  label: string;
+  rows: RankingRow[];
+  /** Keys of the parts and stats this ranking shows beside its score. */
+  measures: string[];
+  season: number;
+  throughWeek: number;
+  trendFromWeek: number;
+  /** Shown just above the table. */
+  children?: ReactNode;
+};
+
+export function RankingTable(props: Props) {
+  const { label, rows, measures, season, throughWeek, trendFromWeek, children } = props;
+  const extras: Column[] = measures.map((key) => ({ key, extra: true, ...MEASURES[key] }));
+  const columns = [...BASE_COLUMNS, ...extras];
+  // Early in a season there is only one weekly score, which is a dot rather than a trend
+  const hasTrend = rows.every((row) => row.trend.length > 1);
+  const visibleColumns = useVisibleColumns(extras.length, hasTrend);
   const [param, setTeam] = useTeamParam();
-  const mine = teams.find((team) => team.team === param);
-  const [sortKey, setSortKey] = useState<SortKey>("rank");
+  const mine = rows.find((row) => row.team === param);
+  const [sortKey, setSortKey] = useState("rank");
   const [direction, setDirection] = useState<Direction>("ascending");
   // The bars grow out from the line once, on load, and not again after a sort
   const [intro, setIntro] = useState(true);
   const [open, setOpen] = useState<string[]>([]);
-  const scale = scoreScale(teams.flatMap((team) => [team.score, ...team.trend]));
+  const scale = scoreScale(rows.flatMap((row) => [row.score, ...row.trend]));
 
   function sortBy(column: Column) {
     const flipped = direction === "ascending" ? "descending" : "ascending";
@@ -71,19 +80,19 @@ export function RankingTable({ line }: { line: OffensiveLine }) {
 
   function columnClass({ key, extra }: Column) {
     if (!extra) return styles[key];
-    return key === sortKey ? styles.number : `${styles.number} ${styles.wide}`;
+    return key === sortKey ? styles.measure : `${styles.measure} ${styles.wide}`;
   }
 
   return (
-    <section aria-label="Offensive line ranking">
+    <section aria-label={`${label} ranking`}>
       <div className={styles.tools}>
         <label className={styles.field}>
           Find my team
           <select value={mine?.team ?? ""} onChange={(event) => setTeam(event.target.value)}>
             <option value="">All teams</option>
-            {sortTeams(teams, "name", "ascending").map((team) => (
-              <option key={team.team} value={team.team}>
-                {team.name}
+            {sortRows(rows, "name", "ascending").map((row) => (
+              <option key={row.team} value={row.team}>
+                {row.name}
               </option>
             ))}
           </select>
@@ -93,35 +102,42 @@ export function RankingTable({ line }: { line: OffensiveLine }) {
           <select
             value={sortKey}
             onChange={(event) => {
-              const column = COLUMNS.find(({ key }) => key === event.target.value);
+              const column = columns.find(({ key }) => key === event.target.value);
               if (column) sortBy(column);
             }}
           >
-            {COLUMNS.map(({ key, label }) => (
-              <option key={key} value={key}>
-                {label}
+            {columns.map((column) => (
+              <option key={column.key} value={column.key}>
+                {column.label}
               </option>
             ))}
           </select>
         </label>
         <div className={styles.answer} aria-live="polite">
-          {mine && <MyTeam team={mine} teams={teams} />}
+          {mine && <MyTeam row={mine} size={rows.length} throughWeek={throughWeek} />}
         </div>
       </div>
+
+      {children}
 
       <table
         className={styles.table}
         data-intro={intro}
-        data-phone-extra={EXTRAS.some(({ key }) => key === sortKey)}
+        data-phone-extra={extras.some(({ key }) => key === sortKey)}
       >
         <caption>
-          {line.season} regular season, through week {line.through_week}. All {teams.length} teams,
-          no minimum. Yellow line: average. Blue: better. Red: worse. Grey: within {MIDDLE} points of
-          average. <a href="#numbers">What the numbers mean</a>
+          {season} regular season, through week {throughWeek}. All {rows.length} teams, no minimum
+          plays. Right of the yellow line is better than average, left is worse.
+          {rows.some(({ moved }) => moved !== null) &&
+            ` Arrows show places moved since week ${throughWeek - 1}.`}
+          {!hasTrend && " A weekly trend starts once there are more weeks to compare."}{" "}
+          <a className={styles.phoneMeanings} href="#numbers">
+            What the numbers mean
+          </a>
         </caption>
         <thead>
           <tr>
-            {COLUMNS.map((column) => (
+            {columns.map((column) => (
               <th
                 key={column.key}
                 scope="col"
@@ -137,50 +153,66 @@ export function RankingTable({ line }: { line: OffensiveLine }) {
                 {column.key === "score" && <ScaleLabels scale={scale} />}
               </th>
             ))}
-            <th scope="col" className={styles.trend}>
-              Weekly trend
-            </th>
+            {hasTrend && (
+              <th scope="col" className={styles.trend}>
+                Weekly trend
+              </th>
+            )}
             <th scope="col" className={styles.more}>
               <span className="sr-only">Details</span>
             </th>
           </tr>
         </thead>
         <tbody>
-          {sortTeams(teams, sortKey, direction).map((team) => {
-            const isOpen = open.includes(team.team);
+          {sortRows(rows, sortKey, direction).map((row) => {
+            const isOpen = open.includes(row.team);
+            const detailsId = `details-${row.team}`;
             return (
-              <Fragment key={team.team}>
-                {/* The row takes the click so a thumb can land anywhere on it. The button inside
-                    makes it work from a keyboard, and its click reaches the row. */}
+              <Fragment key={row.team}>
+                {/* The team's name is a link to its page. Anywhere else on the row opens the
+                    details, so a thumb cannot miss. For keyboards and screen readers the button
+                    at the end does the same job, and its click reaches the row. */}
                 <tr
-                  id={`team-${team.team}`}
+                  id={`team-${row.team}`}
                   className={styles.row}
-                  data-mine={team === mine}
-                  onClick={() => toggle(team.team)}
+                  data-mine={row === mine}
+                  onClick={(event) => {
+                    if (!(event.target as Element).closest("a")) toggle(row.team);
+                  }}
                 >
                   <td className={styles.rank}>
-                    {team.rank}
-                    <Moved places={team.moved} />
+                    <span>{row.rank}</span>
+                    <Moved places={row.moved} />
                   </td>
                   <th scope="row" className={styles.name}>
-                    <span className={styles.swatch} style={{ background: team.color }} />
-                    <span className={styles.fullName}>{team.name}</span>
-                    <span className={styles.nickname}>{team.nickname}</span>
+                    <TeamLink team={row} name="responsive" />
                   </th>
                   <td className={styles.score}>
-                    <ScoreBar score={team.score} scale={scale} />
+                    <ScoreBar score={row.score} scale={scale} colors={row.colors} />
                   </td>
-                  {EXTRAS.map((column) => (
+                  {extras.map((column) => (
                     <td key={column.key} className={columnClass(column)}>
-                      {show(team, column.key)}
+                      <Value row={row} measureKey={column.key} />
                     </td>
                   ))}
-                  <td className={styles.trend}>
-                    <Trend scores={team.trend} scale={scale} width={80} height={36} />
-                  </td>
+                  {hasTrend && (
+                    <td className={styles.trend}>
+                      <Trend
+                        scores={row.trend}
+                        scale={scale}
+                        colors={row.colors}
+                        width={80}
+                        height={36}
+                      />
+                    </td>
+                  )}
                   <td className={styles.more}>
-                    <button type="button" aria-expanded={isOpen}>
-                      <span className="sr-only">{team.nickname} details</span>
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      aria-controls={isOpen ? detailsId : undefined}
+                    >
+                      <span className="sr-only">{row.nickname} details</span>
                       <svg viewBox="0 0 12 12" aria-hidden="true">
                         <path d="M2 4l4 4 4-4" />
                       </svg>
@@ -188,9 +220,15 @@ export function RankingTable({ line }: { line: OffensiveLine }) {
                   </td>
                 </tr>
                 {isOpen && (
-                  <tr className={styles.details} data-mine={team === mine}>
+                  <tr id={detailsId} className={styles.details} data-mine={row === mine}>
                     <td colSpan={visibleColumns}>
-                      <Details team={team} firstWeek={line.trend_from_week} scale={scale} />
+                      <Details
+                        row={row}
+                        measures={measures}
+                        firstWeek={trendFromWeek}
+                        hasTrend={hasTrend}
+                        scale={scale}
+                      />
                     </td>
                   </tr>
                 )}
@@ -203,22 +241,34 @@ export function RankingTable({ line }: { line: OffensiveLine }) {
   );
 }
 
-function MyTeam({ team, teams }: { team: LineTeam; teams: LineTeam[] }) {
-  const places = count(Math.abs(team.moved), "place");
-  const move =
-    team.moved === 0 ? "same as last week" : `${team.moved > 0 ? "up" : "down"} ${places} this week`;
+function Value({ row, measureKey }: { row: RankingRow; measureKey: string }) {
+  const value = measure(row, measureKey);
+  if (value !== null) return formatValue(measureKey, value);
+  return <span className={styles.missing}>{formatValue(measureKey, null)}</span>;
+}
 
+type MyTeamProps = { row: RankingRow; size: number; throughWeek: number };
+
+function MyTeam({ row, size, throughWeek }: MyTeamProps) {
   function goToRow() {
-    const row = document.getElementById(`team-${team.team}`);
-    row?.scrollIntoView({ block: "center" });
-    row?.querySelector("button")?.focus({ preventScroll: true });
+    const element = document.getElementById(`team-${row.team}`);
+    element?.scrollIntoView({ block: "center" });
+    element?.querySelector("button")?.focus({ preventScroll: true });
+  }
+
+  let move = "";
+  if (row.moved === 0) move = ", same rank as last week";
+  else if (row.moved !== null) {
+    const places = count(Math.abs(row.moved), "place");
+    move = `, ${row.moved > 0 ? "up" : "down"} ${places} since week ${throughWeek - 1}`;
   }
 
   return (
     <>
       <p>
-        The {team.nickname} are <strong>{ordinal(team.rank)}</strong> of {teams.length} with a score
-        of <strong>{team.score}</strong>, {move}.
+        The {row.nickname} are <strong>{ordinal(row.rank)}</strong> of {size} with a score of{" "}
+        <strong>{row.score}</strong>
+        {move}.
       </p>
       <button type="button" onClick={goToRow}>
         Go to their row
@@ -227,82 +277,43 @@ function MyTeam({ team, teams }: { team: LineTeam; teams: LineTeam[] }) {
   );
 }
 
-function ScaleLabels({ scale }: { scale: Scale }) {
-  return (
-    <span className={styles.labels} aria-hidden="true">
-      {scale.marks.map((mark) => (
-        <span key={mark} data-average={mark === AVERAGE} style={{ left: `${scale.at(mark)}%` }}>
-          {mark}
-        </span>
-      ))}
-    </span>
-  );
-}
+type DetailsProps = {
+  row: RankingRow;
+  measures: string[];
+  firstWeek: number;
+  hasTrend: boolean;
+  scale: Scale;
+};
 
-function ScoreBar({ score, scale }: { score: number; scale: Scale }) {
-  const from = scale.at(Math.min(score, AVERAGE));
-  const to = scale.at(Math.max(score, AVERAGE));
-  return (
-    <span className={styles.scoreCell}>
-      <span className={styles.scoreNumber}>{score}</span>
-      <span className={styles.track} aria-hidden="true">
-        {scale.marks.map((mark) => (
-          <span
-            key={mark}
-            className={styles.mark}
-            data-average={mark === AVERAGE}
-            style={{ left: `${scale.at(mark)}%` }}
-          />
-        ))}
-        <span
-          className={styles.bar}
-          data-tone={tone(score)}
-          data-side={score < AVERAGE ? "left" : "right"}
-          style={{ left: `${from}%`, width: `${to - from}%` }}
-        />
-      </span>
-    </span>
-  );
-}
-
-function Moved({ places }: { places: number }) {
-  if (places === 0) return null;
-  const up = places > 0;
-  return (
-    <span className={styles.moved}>
-      <svg viewBox="0 0 10 10" aria-hidden="true" data-up={up}>
-        <path d="M1 8l4-6 4 6z" />
-      </svg>
-      <span className="sr-only">{up ? "up" : "down"} </span>
-      {Math.abs(places)}
-    </span>
-  );
-}
-
-type DetailsProps = { team: LineTeam; firstWeek: number; scale: Scale };
-
-function Details({ team, firstWeek, scale }: DetailsProps) {
+function Details({ row, measures, firstWeek, hasTrend, scale }: DetailsProps) {
   return (
     <div className={styles.detailBox}>
       <dl className={styles.phoneStats}>
-        {EXTRAS.map(({ key, label }) => (
+        {measures.map((key) => (
           <div key={key}>
-            <dt>{label}</dt>
-            <dd>{show(team, key)}</dd>
+            <dt>
+              <a href={`#${definitionId(key)}`}>{MEASURES[key].label}</a>
+            </dt>
+            <dd>{formatValue(key, measure(row, key))}</dd>
           </div>
         ))}
       </dl>
-      <h3>{team.nickname} score after each week</h3>
-      <div className={styles.detailTrend}>
-        <Trend scores={team.trend} scale={scale} width={300} height={72} />
-      </div>
+      <h2>{row.nickname} score after each week</h2>
+      {hasTrend && (
+        <div className={styles.detailTrend}>
+          <Trend scores={row.trend} scale={scale} colors={row.colors} width={300} height={72} />
+        </div>
+      )}
       <ol className={styles.weeks}>
-        {team.trend.map((score, i) => (
+        {row.trend.map((score, i) => (
           <li key={i}>
             <span>Wk {firstWeek + i}</span> {score}
           </li>
         ))}
       </ol>
+      <PageLink className={styles.teamPage} href={teamPath(row.slug)}>
+        See all {row.nickname} stats
+      </PageLink>
     </div>
   );
 }

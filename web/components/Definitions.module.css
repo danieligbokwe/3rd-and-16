@@ -1,0 +1,67 @@
+.section {
+  padding-top: 64px;
+}
+
+.section h2 {
+  margin-bottom: 20px;
+  font-size: 36px;
+  line-height: 1;
+}
+
+.section dl {
+  display: grid;
+  gap: 20px 40px;
+  margin-bottom: 24px;
+}
+
+.section dl > div {
+  scroll-margin-top: 16px;
+}
+
+/* Marks the definition a link brought the visitor to */
+.section dl > div:target {
+  box-shadow: -12px 0 0 var(--bg), -16px 0 0 var(--line);
+}
+
+.section dt {
+  font-weight: 600;
+}
+
+.section dd {
+  color: var(--muted);
+}
+
+.section > p {
+  max-width: 72ch;
+}
+
+.links {
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.links a {
+  display: inline-block;
+  padding-block: 4px;
+  color: var(--leather);
+}
+
+/* On a phone each row's details link to these instead */
+@media (width < 760px) {
+  .links {
+    display: none;
+  }
+}
+
+@media (width >= 760px) {
+  .section dl {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (width >= 1080px) {
+  .section dl {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

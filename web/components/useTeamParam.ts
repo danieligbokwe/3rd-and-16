@@ -2,6 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 
+// replaceState changes the address without telling anyone, and popstate only covers the back
+// button. This event tells the page to read the address again after we change it.
 const CHANGED = "teamparamchange";
 
 function subscribe(update: () => void) {

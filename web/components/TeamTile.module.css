@@ -1,0 +1,47 @@
+.tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  overflow: hidden;
+  padding: 8px 60px 8px 14px;
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+  text-decoration: none;
+}
+
+.words {
+  display: grid;
+  gap: 4px;
+}
+
+.name {
+  font: 700 var(--tile-name, 22px) / 1 var(--font-display), sans-serif;
+}
+
+.note {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.tile:hover .name {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* The block it sits in can set its size. Every team's stripe is the same width in total,
+   however many colors are in it */
+.slash {
+  position: absolute;
+  top: 0;
+  right: var(--slash-right, 18px);
+  bottom: 0;
+  display: flex;
+  width: var(--slash-width, 20px);
+  transform: skewX(var(--slash-lean, -18deg));
+}
+
+.slash span {
+  flex: 1;
+}
