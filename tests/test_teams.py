@@ -29,10 +29,13 @@ def test_every_team_has_two_to_four_colors_that_look_different() -> None:
 def test_the_two_orange_teams_do_not_look_alike() -> None:
     """On paper the Bengals and Broncos have the same orange (D-016)."""
     colors = load_colors()
-    bengals, broncos = colors["CIN"][0], colors["DEN"][0]
-    assert (bengals["pattern"], broncos["pattern"]) == ("tiger", "panel")
-    gap = sum((a - b) ** 2 for a, b in zip(rgb(bengals["hex"]), rgb(broncos["hex"]), strict=True))
-    assert gap**0.5 > 60
+    bengals, broncos = colors["CIN"], colors["DEN"]
+    pairs = zip(rgb(bengals[0]["hex"]), rgb(broncos[0]["hex"]), strict=True)
+    assert sum((a - b) ** 2 for a, b in pairs) ** 0.5 > 60
+    # The Bengals are mostly orange, the Broncos as much navy as orange
+    assert bengals[0]["share"] > 2 * bengals[1]["share"]
+    assert broncos[1]["share"] >= broncos[0]["share"]
+    assert {sum(color["share"] for color in team) for team in (bengals, broncos)} == {100}
 
 
 def test_colors_start_with_the_one_fans_know() -> None:
