@@ -16,7 +16,7 @@ import {
   throughWeek,
   type UnitRanking,
 } from "@/lib/data";
-import { pageMetadata } from "@/lib/metadata";
+import { homeMetadata } from "@/lib/metadata";
 import { leaderScale } from "@/lib/scale";
 import { unitPath } from "@/lib/units";
 import { ordinal } from "@/lib/words";
@@ -43,7 +43,7 @@ const climbers = rankings
 const topScores = rankings.flatMap((ranking) => ranking.teams.slice(0, TOP));
 const scale = leaderScale(topScores.map(({ score }) => score));
 
-export const metadata: Metadata = pageMetadata(
+export const metadata: Metadata = homeMetadata(
   `NFL unit rankings and team stats, ${season} week ${throughWeek}`,
   `${headline}. All ${teams.length} teams ranked on blocking, pass rush, coverage and defense.`,
 );
@@ -76,7 +76,7 @@ export default function Home() {
       <div className="wrap">
         <ScoreStrip ranking={story} />
         <section className={styles.section} aria-labelledby="best-title">
-          <h2 id="best-title">The best at every job</h2>
+          <h2 id="best-title">The best of each unit</h2>
           <p className={styles.intro}>
             Our scores for how each unit has played through week {throughWeek}, adjusted for
             opponents. The yellow line is average, 100. They are not a forecast.

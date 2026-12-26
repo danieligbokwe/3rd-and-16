@@ -26,12 +26,12 @@ export const TEAM_STATS: Record<string, StatWords> = {
   },
   epa_per_pass: {
     label: "Expected points per pass",
-    meaning: "The same, on passing plays only.",
+    meaning: "The same, on passing plays only. Sacks and quarterback scrambles count as passes.",
     format: points,
   },
   epa_per_run: {
     label: "Expected points per run",
-    meaning: "The same, on running plays only.",
+    meaning: "The same, on running plays only. Quarterback scrambles count as passes, not runs.",
     format: points,
   },
   success_rate: {

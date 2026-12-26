@@ -93,6 +93,12 @@ function checkLeague(file: string, what: string, teams: { team: string }[] | und
   }
 }
 
+/** A blank score or rank would print as "null" and could put a team in the wrong place. */
+function checkScores(file: string, what: string, rows: { score: number; rank: number }[]) {
+  const isComplete = rows.every((row) => Number.isFinite(row.score) && Number.isFinite(row.rank));
+  if (!isComplete) stop(file, `has a blank score or rank for ${what}`);
+}
+
 const RANKINGS_FILE = "rankings.json";
 const TEAMS_FILE = "teams.json";
 
@@ -100,6 +106,9 @@ const rankingsData = load<Rankings>(RANKINGS_FILE);
 const teamsData = load<Teams>(TEAMS_FILE);
 
 checkLeague(TEAMS_FILE, "it", teamsData.teams);
+teamsData.teams.forEach(({ name, scores }) =>
+  checkScores(TEAMS_FILE, `the ${name}`, Object.values(scores)),
+);
 if (
   rankingsData.season !== teamsData.season ||
   rankingsData.through_week !== teamsData.through_week
@@ -117,6 +126,7 @@ export const rankings: UnitRanking[] = UNITS.map((unit) => {
   const data = rankingsData.units?.find(({ key }) => key === unit.key);
   if (!data) stop(RANKINGS_FILE, `has no ${unit.key} ranking`);
   checkLeague(RANKINGS_FILE, unit.key, data.teams);
+  checkScores(RANKINGS_FILE, unit.key, data.teams);
   const unknown = [...data.parts, ...data.stats].find((key) => !MEASURES[key]);
   if (unknown) throw new Error(`lib/units.ts has no words for the ${unknown} column`);
   return { ...unit, ...data };
