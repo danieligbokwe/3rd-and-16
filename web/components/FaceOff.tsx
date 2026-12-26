@@ -24,8 +24,7 @@ type Props = {
 
 /** About how long a name runs, counted in letters of the usual width. */
 function lengthOf(name: string): number {
-  const width = (letter: string) =>
-    /[mw]/.test(letter) ? 1.6 : /[ijlrt]/.test(letter) ? 0.7 : 1;
+  const width = (letter: string) => (/[mw]/.test(letter) ? 1.6 : /[ijlrt]/.test(letter) ? 0.7 : 1);
   return [...name].reduce((length, letter) => length + width(letter), 0);
 }
 
@@ -56,7 +55,7 @@ type HalfProps = {
 /** After the game only the winner keeps its color, so a list of results can be read at a glance. */
 function Half({ side: { team, record, points }, other, joiner }: HalfProps) {
   const hasLost = (points ?? 0) < (other.points ?? 0);
-  const { backgroundColor, color } = hasLost ? {} : teamBlock(team.colors);
+  const { color, ...block } = hasLost ? {} : teamBlock(team.colors);
   const city = team.name.slice(0, team.name.length - team.nickname.length).trim();
   return (
     <PageLink
@@ -65,7 +64,7 @@ function Half({ side: { team, record, points }, other, joiner }: HalfProps) {
       data-side={joiner ? "home" : "away"}
       style={{ color }}
     >
-      <span className={styles.color} style={{ backgroundColor }}>
+      <span className={styles.color} data-lost={hasLost} style={block}>
         {hasLost ? (
           <span className={styles.stripe} style={{ background: sideBySide(team.colors) }} />
         ) : (

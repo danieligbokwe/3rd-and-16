@@ -1,5 +1,6 @@
 .patch {
   --slash-lean: -14deg;
+  --slash-shadow: 4px;
   --slash-right: 2px;
   --slash-width: 11px;
   position: relative;
@@ -9,13 +10,16 @@
   height: 34px;
   overflow: hidden;
   border: 1px solid var(--edge);
-  border-radius: 3px;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px -4px rgb(17 17 17 / 0.5);
 }
 
 .number {
   display: block;
   width: calc(29px - (var(--scale) - 1) * var(--slash-width));
-  font: 700 21px/32px var(--font-display), sans-serif;
+  font:
+    700 21px/32px var(--font-display),
+    sans-serif;
   text-align: center;
 }
 
@@ -27,7 +31,10 @@
 .big {
   position: absolute;
   display: grid;
-  font: 700 var(--big-number) / 0.74 var(--font-display), sans-serif;
+  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.34));
+  font:
+    700 var(--big-number) / 0.74 var(--font-display),
+    sans-serif;
 }
 
 .big span {

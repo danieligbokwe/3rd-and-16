@@ -93,6 +93,8 @@ function ThrowField({ board, zones }: { board: "passing" | "receiving"; zones: T
 const LENGTH = 13;
 /** The longest bar that leaves room for its number. */
 const LONGEST = 11;
+/** How many yards tall a number is in the picture. */
+const NUMBER = 1.9;
 const upField = (yards: number) => `${(Math.min(LONGEST, Math.max(0, yards)) / LENGTH) * 100}%`;
 
 /** Every run by the lane it went through, each bar as long as the average gain there. */
@@ -103,6 +105,8 @@ function RunField({ lanes }: { lanes: RunLane[] }) {
         {lanes.map((lane, i) => {
           const { plays, share, yards_per_carry: yards } = lane;
           const usual = league.rushing[i].yards_per_carry;
+          const end = Math.max(0, yards ?? 0);
+          const isCrossed = usual > end && usual - end < NUMBER;
           return (
             <li key={lane.lane}>
               <span className="sr-only">{laneWords(lane, usual)}</span>
@@ -110,11 +114,13 @@ function RunField({ lanes }: { lanes: RunLane[] }) {
                 <span
                   className={styles.run}
                   data-look={look(plays, yards, usual)}
-                  style={{ height: upField(yards ?? 0) }}
-                >
-                  <strong>{yards === null ? "–" : yards.toFixed(1).replace("-", "−")}</strong>
-                </span>
+                  style={{ height: upField(end) }}
+                />
                 <span className={styles.usual} style={{ bottom: upField(usual) }} />
+                {/* On its bar, or on the league's line where that would strike it through */}
+                <strong style={{ bottom: upField(isCrossed ? usual : end) }}>
+                  {yards === null ? "–" : yards.toFixed(1).replace("-", "−")}
+                </strong>
               </span>
               <span className={styles.under} aria-hidden="true">
                 <b>{LANES[i].label}</b>

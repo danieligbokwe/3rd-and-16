@@ -14,7 +14,7 @@ export function ViewPicker({ schedule, view }: { schedule: Schedule; view: View 
   const team = view.name === "team" ? view.team : null;
   return (
     <nav className={`wrap ${styles.views}`} aria-label="Games">
-      <div>
+      <div className="pills">
         <ViewLink to={{ name: "next" }} isCurrent={view.name === "next"}>
           Next up
         </ViewLink>

@@ -105,7 +105,7 @@ label.week {
 .week:has(:checked) .bar {
   box-shadow:
     0 12px 22px -8px color-mix(in srgb, var(--team) 70%, transparent),
-    inset 0 -5px 0 var(--trim);
+    inset 0 -5px 0 color-mix(in srgb, var(--trim), #000 14%);
 }
 
 .week:has(:focus-visible) {
@@ -134,10 +134,11 @@ label.week {
   z-index: 2;
   bottom: 10px;
   left: 50%;
-  padding-block: 4px;
+  padding-inline: 1px;
   background: rgb(255 255 255 / 0.86);
   color: var(--muted);
   font-size: 14px;
+  line-height: 1;
   white-space: nowrap;
   transform: translateX(-50%) rotate(180deg);
   writing-mode: vertical-rl;
@@ -166,21 +167,34 @@ label.week {
   font-size: 14px;
 }
 
-.yellow {
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 24px;
   margin-top: 12px;
   font-size: 15px;
   font-weight: 600;
 }
 
-.yellow::before {
+.key p::before {
   content: "";
   display: inline-block;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+.yellow::before {
   width: 26px;
   height: 4px;
-  margin-right: 8px;
   border-radius: 2px;
   background: var(--line);
-  vertical-align: middle;
+}
+
+.earlier::before {
+  width: 14px;
+  height: 18px;
+  border-radius: 4px 4px 1px 1px;
+  background: color-mix(in srgb, var(--team) 42%, #dfe2e7);
 }
 
 @media (width >= 760px) {

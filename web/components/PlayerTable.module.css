@@ -31,18 +31,7 @@ table.table {
 /* The rest of a long list */
 
 .rest {
-  display: block;
-  width: 100%;
-  min-height: 48px;
   margin-top: 16px;
-  border: 1px solid var(--control);
-  border-radius: 3px;
-  color: var(--brand);
-  font-weight: 600;
-}
-
-.rest:hover {
-  background: var(--shade);
 }
 
 /* Some stats have no room here, so the list needs another way to be sorted by them */

@@ -8,20 +8,26 @@
   padding-top: 0;
 }
 
-/* The day stays in sight for as long as its games do */
+/* The day stays in sight for as long as its games do, which slide under its glass */
 .day h2 {
   position: sticky;
   z-index: 1;
-  top: var(--header);
+  top: calc(var(--header) + 8px);
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: 4px 16px;
-  padding-block: 10px 8px;
-  border-bottom: 2px solid var(--text);
-  background: var(--bg);
-  font-size: 34px;
+  margin-inline: -8px;
+  padding: 10px 16px 11px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 16px;
+  background: var(--glass);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    var(--low);
+  backdrop-filter: var(--blur);
+  font-size: 30px;
   line-height: 1;
 }
 
@@ -74,7 +80,9 @@
 }
 
 .ending {
-  padding-top: 14px;
+  position: relative;
+  margin-top: -52px;
+  padding: 16px 20px;
   font-size: 18px;
 }
 
@@ -111,22 +119,14 @@
 /* What the end of a list leads to */
 
 .more {
-  display: block;
-  width: 100%;
-  min-height: 48px;
   margin-top: 36px;
-  border: 1px solid var(--control);
-  border-radius: 3px;
-  font-weight: 600;
-}
-
-.more:hover {
-  background: var(--shade);
 }
 
 .later {
   margin-top: 36px;
-  font: 600 22px/1.2 var(--font-display), sans-serif;
+  font:
+    600 22px/1.2 var(--font-display),
+    sans-serif;
   text-wrap: balance;
 }
 
@@ -153,21 +153,33 @@
   text-decoration: underline;
 }
 
-@media (width < 760px) {
+@media (prefers-reduced-transparency: reduce) {
   .day h2 {
-    font-size: 30px;
+    background: var(--bg);
+    backdrop-filter: none;
   }
 }
 
 @media (width >= 760px) {
+  .day h2 {
+    margin-inline: 0;
+    padding-inline: 20px;
+  }
+
+  .ending {
+    margin-top: -76px;
+    padding: 22px 28px;
+  }
+
   .slot {
     display: grid;
-    grid-template-columns: 112px 1fr;
+    grid-template-columns: 124px 1fr;
   }
 
   .slot h3 {
     position: sticky;
-    top: calc(var(--header) + 68px);
+    top: calc(var(--header) + 78px);
+    padding-left: 20px;
     align-self: start;
   }
 

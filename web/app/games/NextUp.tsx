@@ -32,7 +32,7 @@ export function NextUp({ schedule }: { schedule: Schedule }) {
         <KickedOff games={kickedOff} schedule={schedule} />
         <Days games={shown} schedule={schedule} week={next[0].week} />
         {following ? (
-          <button type="button" className={days.more} onClick={() => setWeeksAhead(weeksAhead + 1)}>
+          <button type="button" className={`wide-button ${days.more}`} onClick={() => setWeeksAhead(weeksAhead + 1)}>
             Show {weekWords(following)}
           </button>
         ) : (

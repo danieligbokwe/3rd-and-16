@@ -15,13 +15,14 @@ import {
   splitName,
 } from "@/lib/player-stats";
 import { minimumWords } from "@/lib/player-words";
-import { boardByKey, leadersOf, type LeaderList, type Minimum, type Player } from "@/lib/players";
+import { boardByKey, leadersOf, type LeaderList, type Player } from "@/lib/players";
 import styles from "./page.module.css";
 
 /** One part of the game: three lists of leaders, the main one first and biggest. */
 export function Leaders({ board }: { board: (typeof BOARDS)[number] }) {
   const { key, label, people } = board;
   const { players, minimum } = boardByKey(key);
+  const lists = leadersOf(key);
   return (
     <section className={styles.board} aria-labelledby={`${key}-title`}>
       <div className={styles.boardTop}>
@@ -31,22 +32,32 @@ export function Leaders({ board }: { board: (typeof BOARDS)[number] }) {
         </PageLink>
       </div>
       <div className={styles.lists}>
-        {leadersOf(key).map((list) => (
-          <TopFive key={list.stat} list={list} minimum={minimum} />
+        {lists.map((list) => (
+          <TopFive key={list.stat} list={list} />
         ))}
       </div>
+      {lists
+        .map(({ stat }) => PLAYER_STATS[key][stat])
+        .filter(({ format }) => format === "points")
+        .map(({ name, short }) => (
+          <p key={name} className={styles.note}>
+            <strong>{sentenceCase(name)}.</strong> {short}
+            {minimum && ` At least ${minimumWords(key, minimum)}.`}
+          </p>
+        ))}
     </section>
   );
 }
 
+const sentenceCase = (words: string) => words[0].toUpperCase() + words.slice(1);
+
 /** First place as a block of team color, then the next four with bars. */
-function TopFive({ list, minimum }: { list: LeaderList; minimum: Minimum | null }) {
+function TopFive({ list }: { list: LeaderList }) {
   const { board, stat, leaders } = list;
   const [first, ...others] = leaders;
-  const { name, short, format } = PLAYER_STATS[board][stat];
   return (
-    <div className={styles.list}>
-      <h3>{name[0].toUpperCase() + name.slice(1)}</h3>
+    <div className={`card ${styles.list}`}>
+      <h3>{sentenceCase(PLAYER_STATS[board][stat].name)}</h3>
       <First player={first.player} value={formatStat(board, stat, first.value)} />
       <ol className={styles.others}>
         {others.map(({ player, value, rank }) => {
@@ -69,12 +80,6 @@ function TopFive({ list, minimum }: { list: LeaderList; minimum: Minimum | null 
           );
         })}
       </ol>
-      {format === "points" && (
-        <p className={styles.note}>
-          {short}
-          {minimum && ` At least ${minimumWords(board, minimum)}.`}
-        </p>
-      )}
     </div>
   );
 }
@@ -83,7 +88,7 @@ function First({ player, value }: { player: Player; value: string }) {
   const team = teamByCode(player.team);
   const { first, last } = splitName(player.name);
   return (
-    <div className={styles.first} style={jerseyBlock(team.colors)}>
+    <div className={`lit ${styles.first}`} style={jerseyBlock(team.colors)}>
       <HelmetSlash colors={team.colors} />
       <BigNumber number={player.number} position={player.position} colors={team.colors} />
       <PageLink className={styles.firstName} href={playerPath(player.slug)}>

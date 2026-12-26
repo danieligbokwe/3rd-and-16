@@ -1,12 +1,8 @@
-import { teamBlock } from "@/lib/colors";
+import { Rank, STRONG_RANK } from "@/components/Rank";
 import { season, throughWeek, type Team, type TeamStat } from "@/lib/data";
 import { TEAM_STATS } from "@/lib/team-stats";
 import { definitionId } from "@/lib/units";
-import { ordinal } from "@/lib/words";
 import styles from "./page.module.css";
-
-/** Ranks this good are marked in the team's color. */
-const STRONG_RANK = 5;
 
 /** What the team did on offense and allowed on defense, with its league rank for each. */
 export function Stats({ team }: { team: Team }) {
@@ -16,17 +12,9 @@ export function Stats({ team }: { team: Team }) {
   function cell(key: string, group: TeamStat["group"]) {
     const stat = find(key, group);
     if (!stat || stat.value === null || stat.rank === null) return "Not available";
-    const isStrong = stat.rank <= STRONG_RANK;
     return (
       <>
-        {TEAM_STATS[key].format(stat.value)}{" "}
-        <span
-          className={styles.rank}
-          data-strong={isStrong}
-          style={isStrong ? teamBlock(team.colors) : undefined}
-        >
-          {ordinal(stat.rank)}
-        </span>
+        {TEAM_STATS[key].format(stat.value)} <Rank rank={stat.rank} colors={team.colors} />
       </>
     );
   }

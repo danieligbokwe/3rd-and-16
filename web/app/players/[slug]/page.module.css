@@ -1,8 +1,5 @@
-/* Light from the team's color falls on the top of the page and fades out. The negative margin takes
-   the page's gray down to the footer */
+/* Light in the team's colors falls on the top of the page and fades out */
 .page {
-  margin-bottom: -72px;
-  padding-bottom: 72px;
   background:
     radial-gradient(
       90% 900px at 12% 420px,
@@ -13,16 +10,15 @@
       70% 800px at 100% 700px,
       color-mix(in srgb, var(--trim) 12%, transparent),
       transparent 70%
-    ),
-    var(--page);
+    );
 }
 
-/* The site's card, until it is in globals.css */
-.page :global(.card) {
-  padding: 16px;
-  border-radius: var(--round);
-  background: var(--bg);
-  box-shadow: var(--low);
+/* On a phone the cards keep in line with the band's plate and the big numbers */
+@media (width < 760px) {
+  .page :global(.card) {
+    margin-inline: 0;
+    padding: var(--inset, 16px);
+  }
 }
 
 /* In the band */
@@ -145,10 +141,6 @@
 }
 
 @media (width >= 760px) {
-  .page :global(.card) {
-    padding: 24px;
-  }
-
   .team {
     font-size: 22px;
   }

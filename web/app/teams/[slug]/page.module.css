@@ -1,14 +1,55 @@
+/* The page starts in a soft light of the team's color */
+.page {
+  background:
+    radial-gradient(
+      90% 900px at 12% 420px,
+      color-mix(in srgb, var(--team) 15%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      70% 800px at 100% 700px,
+      color-mix(in srgb, var(--trim) 12%, transparent),
+      transparent 70%
+    );
+}
+
 .band {
   --slash-width: clamp(30px, 8vw, 104px);
   --slash-right: clamp(12px, 7vw, 110px);
+  --slash-shadow: 40px;
   position: relative;
   overflow: hidden;
-  border-bottom: 1px solid var(--edge);
 }
 
+/* Fine slanted lines, at the angle of the stripe */
+.band::before {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    108deg,
+    color-mix(in srgb, currentColor 13%, transparent) 0 1px,
+    transparent 1px 46px
+  );
+  content: "";
+}
+
+/* The team's letters, huge and see-through, behind the stripe */
+.letters {
+  position: absolute;
+  right: calc(var(--slash-right) + var(--slash-width) + 3vw);
+  bottom: 76px;
+  display: none;
+  color: color-mix(in srgb, currentColor 9%, transparent);
+  font:
+    700 clamp(200px, 27vw, 360px) / 0.74 var(--font-display),
+    sans-serif;
+  letter-spacing: -0.02em;
+}
+
+/* The cards below hang over the last part */
 .bandWords {
   position: relative;
-  padding-block: 28px 24px;
+  padding-block: 28px 92px;
 }
 
 .band h1 {
@@ -28,7 +69,9 @@
 
 .division {
   margin-bottom: 8px;
-  font: 600 20px/1.1 var(--font-display), sans-serif;
+  font:
+    600 20px/1.1 var(--font-display),
+    sans-serif;
 }
 
 .record {
@@ -37,15 +80,23 @@
   align-items: baseline;
   gap: 0 10px;
   margin-top: 16px;
-  font: 600 22px/1.1 var(--font-display), sans-serif;
+  font:
+    600 22px/1.1 var(--font-display),
+    sans-serif;
 }
 
 .record strong {
   font-size: 40px;
 }
 
+/* A pill of clear glass */
 .next {
-  margin-top: 14px;
+  width: fit-content;
+  margin-top: 16px;
+  padding: 9px 18px;
+  border: 1px solid color-mix(in srgb, currentColor 34%, transparent);
+  border-radius: 22px;
+  background: color-mix(in srgb, currentColor 15%, transparent);
 }
 
 /* 44px tall to tap, without pushing the lines of text apart */
@@ -61,12 +112,14 @@
 }
 
 .answer {
-  padding-top: 28px;
+  padding-top: 40px;
 }
 
 .finding {
   max-width: 26em;
-  font: 700 clamp(28px, 3.6vw, 42px)/1.06 var(--font-display), sans-serif;
+  font:
+    700 clamp(28px, 3.6vw, 42px)/1.06 var(--font-display),
+    sans-serif;
   text-wrap: balance;
 }
 .jobs {
@@ -79,14 +132,14 @@
 }
 
 .section h2 {
-  margin-bottom: 8px;
+  margin-bottom: 14px;
   font-size: 34px;
   line-height: 1;
 }
 
 .columns {
   display: grid;
-  gap: 0 64px;
+  gap: 0 28px;
 }
 
 .columns > * {
@@ -131,7 +184,9 @@
   height: 40px;
   padding: 0 0 6px;
   border-bottom: 2px solid var(--text);
-  font: 600 16px/1.1 var(--font-display), sans-serif;
+  font:
+    600 16px/1.1 var(--font-display),
+    sans-serif;
   text-align: left;
   vertical-align: bottom;
 }
@@ -177,18 +232,8 @@
   line-height: 1.2;
 }
 
-.rank {
-  display: inline-block;
-  min-width: 46px;
+.stats td > span {
   margin-left: 6px;
-  padding: 2px 0;
-  color: var(--muted);
-  text-align: center;
-}
-
-.rank[data-strong="true"] {
-  border-radius: 2px;
-  font-weight: 600;
 }
 
 .results tr > :first-child {
@@ -286,9 +331,8 @@
     width: 106px;
   }
 
-  .rank {
-    min-width: 38px;
-    margin-left: 6px;
+  .stats td > span {
+    min-width: 40px;
   }
 }
 
@@ -299,6 +343,16 @@
 
   .bandWords > * {
     max-width: calc(100% - 66px);
+  }
+}
+
+@media (width >= 760px) {
+  .letters {
+    display: block;
+  }
+
+  .bandWords {
+    padding-block: 40px 128px;
   }
 }
 

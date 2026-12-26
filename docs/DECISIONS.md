@@ -23,5 +23,6 @@ Choices Daniel approved. Cite the ID in code. Open questions are in section 9 of
 | D-017 | 2026-12-26 | Product | Teams are listed by division in standings order, with the league's tiebreakers | Daniel: sort the teams by how they rank |
 | D-018 | 2026-12-26 | Data | A game nobody charted is left out of pressures, hits and yards before contact, and the page names it. It still counts in everything else | The source shows zeros for five week 12 games. Counting them ranked the Bears' defense 24th instead of 16th |
 | D-019 | 2026-12-26 | Design | The site gets depth: frosted glass over team colors, soft shadows, rounded cards and pill buttons, on a pale gray page. Still light, and still black with the yellow line. The ranking table keeps its layout | Daniel: the site looked basically black and white, and should feel futuristic |
+| D-020 | 2026-12-26 | Design | A player's page shows a free photo (Creative Commons or public domain) with the photographer's name and the license. It is cropped, never altered. A photo in an old team's uniform or gear is not used. Playful ones come first: a pose, a celebration, a dance. Without a fitting photo, the big jersey number stays | Daniel: the site is for enthusiasts, so pictures need not be serious. A suit is fine, an old team is not. The league owns its headshots |
 
 Next for the scores: improve run blocking.

@@ -15,9 +15,9 @@
 
 .field select {
   height: 44px;
-  padding-inline: 10px;
+  padding-inline: 14px;
   border: 1px solid var(--control);
-  border-radius: 3px;
+  border-radius: 999px;
   background: var(--bg);
   font-size: 16px;
   font-weight: 500;
@@ -50,7 +50,7 @@
 }
 
 .table caption {
-  padding-bottom: 8px;
+  padding: 4px 0 8px;
   color: var(--muted);
   font-size: 14px;
   text-align: left;
@@ -79,7 +79,9 @@
   padding-bottom: 6px;
   border-bottom: 2px solid var(--text);
   background: var(--bg);
-  font: 600 16px/1.1 var(--font-display), sans-serif;
+  font:
+    600 16px/1.1 var(--font-display),
+    sans-serif;
   vertical-align: bottom;
   white-space: normal;
 }
@@ -119,6 +121,14 @@
 
 .row:hover {
   background: var(--shade);
+}
+
+.row:is(:hover, [data-mine="true"]) > :first-child {
+  border-radius: 10px 0 0 10px;
+}
+
+.row:is(:hover, [data-mine="true"]) > :last-child {
+  border-radius: 0 10px 10px 0;
 }
 
 .table [data-mine="true"] {

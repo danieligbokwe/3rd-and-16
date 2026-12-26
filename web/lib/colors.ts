@@ -89,23 +89,27 @@ export function striped(colors: TeamColor[], direction = "to bottom"): string {
 
 /**
  * Colors for a block of page in the team's main color. The text is white if that can be read, or
- * else the team's own dark color, or black.
+ * else the team's own dark color, or black. Shading on the block goes toward --away, the opposite
+ * of the text, so the words only get easier to read.
  */
 export function teamBlock(colors: TeamColor[]): CSSProperties {
   const main = colors[0].hex;
   const choices = ["#ffffff", ...colors.map(({ hex }) => hex), "#000000"];
-  return { backgroundColor: main, color: choices.find((hex) => isReadable(hex, main)) };
+  const color = choices.find((hex) => isReadable(hex, main))!;
+  const away = luminance(color) > luminance(main) ? "#000" : "#fff";
+  return { backgroundColor: main, color, "--away": away } as CSSProperties;
 }
 
 /**
- * What a page needs to be lit in a team's color (D-019), as settings for its styles. Shade falls
- * away from the words, darker under white ones and lighter under dark ones, so they stay readable.
+ * What a page needs to be lit in a team's color (D-019), as settings for its styles: the main color,
+ * the words on it, one that stands out, and clear glass that the words can still be read on.
  */
 export function teamLight(colors: TeamColor[]): CSSProperties {
-  const { backgroundColor: team, color: ink } = teamBlock(colors) as Record<string, string>;
+  const block = teamBlock(colors) as Record<string, string>;
+  const { backgroundColor: team, color: ink, "--away": away } = block;
   const trim = colors.find(({ hex }) => hex !== team && hex !== ink)?.hex ?? ink;
   const hasWhiteInk = ink === "#ffffff";
-  const [near, away] = hasWhiteInk ? ["#ffffff", "#000000"] : ["#000000", "#ffffff"];
+  const near = hasWhiteInk ? "#ffffff" : "#000000";
   // Clear glass takes a tint of the words' own color, or of the opposite if that is too close
   const strength = hasWhiteInk ? 0.16 : 0.1;
   const isClear = isReadable(ink, through(near, strength, team));

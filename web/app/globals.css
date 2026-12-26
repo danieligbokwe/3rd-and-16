@@ -24,6 +24,14 @@
   --low: 0 1px 2px rgb(17 17 17 / 0.05), 0 12px 32px -14px rgb(17 17 17 / 0.2);
   --high: 0 2px 6px rgb(17 17 17 / 0.08), 0 28px 56px -18px rgb(17 17 17 / 0.42);
   --round: 18px;
+  /* Light on things in team colors: across a stripe, along a bar, and under a block that stands off
+     the page */
+  --sheen: linear-gradient(100deg, rgb(255 255 255 / 0.4), transparent 46%, rgb(0 0 0 / 0.24));
+  --tube: linear-gradient(rgb(255 255 255 / 0.32), transparent 48%, rgb(0 0 0 / 0.2));
+  --raised:
+    inset 0 1px 0 rgb(255 255 255 / 0.32), 0 1px 2px rgb(17 17 17 / 0.16),
+    0 14px 24px -14px rgb(17 17 17 / 0.55);
+  --glow: 0 0 10px 1px rgb(255 194 14 / 0.65);
   /* How much of the window the site's header covers while scrolling */
   --header: 0px;
 }
@@ -49,9 +57,11 @@ html {
 
 body {
   margin: 0;
-  background: var(--bg);
+  background: var(--page);
   color: var(--text);
-  font: 400 16px/1.5 var(--font-text), sans-serif;
+  font:
+    400 16px/1.5 var(--font-text),
+    sans-serif;
 }
 
 h1,
@@ -114,9 +124,126 @@ button {
   padding-inline: var(--gutter);
 }
 
+/* White at the top of a page, going into its gray */
+main {
+  display: flow-root;
+  background: linear-gradient(var(--bg), transparent 440px);
+}
+
+/* What a page's content sits on. On a phone it reaches into the margin, so tables keep their width */
+.card {
+  margin-inline: -8px;
+  padding: 14px 8px;
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--round);
+  background: var(--bg);
+  box-shadow: var(--low);
+}
+
+@media (width >= 760px) {
+  .card {
+    margin-inline: 0;
+    padding: 22px 24px;
+  }
+}
+
+/* Frosted glass, for the few things that hang over team colors or a photo */
+.glass {
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--round);
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.92), rgb(255 255 255 / 0.72));
+  box-shadow:
+    inset 0 1px 0 #fff,
+    var(--high);
+  backdrop-filter: var(--blur);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .masthead {
+    background: var(--bg);
+    backdrop-filter: none;
+  }
+}
+
+/* A block of team color with light on it. The shade is on the side of the words */
+.lit {
+  background-image:
+    radial-gradient(70% 130% at 84% -10%, rgb(255 255 255 / 0.22), transparent 70%),
+    radial-gradient(
+      130% 170% at 0% 125%,
+      color-mix(in srgb, var(--away) 34%, transparent),
+      transparent 68%
+    );
+}
+
+/* Links of the same kind in one rounded bar, with the open one raised */
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 5px;
+  border-radius: 27px;
+  background: rgb(17 17 17 / 0.06);
+  box-shadow: inset 0 1px 3px rgb(17 17 17 / 0.12);
+}
+
+.wrap > .pills:first-child {
+  margin-top: 20px;
+}
+
+.pills > * {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 18px;
+  border-radius: 999px;
+  font:
+    600 19px/1 var(--font-display),
+    sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.pills > :hover {
+  background: rgb(17 17 17 / 0.07);
+}
+
+.pills > :is([aria-current], [data-current="true"]) {
+  background: var(--bg);
+  box-shadow:
+    0 1px 2px rgb(17 17 17 / 0.14),
+    0 8px 16px -8px rgb(17 17 17 / 0.34);
+}
+
+@media (width < 760px) {
+  .pills > * {
+    padding-inline: 13px;
+    font-size: 17px;
+  }
+}
+
+/* A button as wide as the list it belongs to */
+.wide-button {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid var(--control);
+  border-radius: 999px;
+  background: var(--bg);
+  box-shadow: var(--low);
+  font-weight: 600;
+}
+
+.wide-button:hover {
+  box-shadow: var(--high);
+}
+
 .skip {
   position: absolute;
-  z-index: 3;
+  z-index: 30;
   padding: 12px 16px;
   background: var(--bg);
 }
@@ -148,7 +275,9 @@ button {
   gap: 10px;
   min-height: 60px;
   color: var(--brand);
-  font: 700 28px/1 var(--font-display), sans-serif;
+  font:
+    700 28px/1 var(--font-display),
+    sans-serif;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -161,7 +290,9 @@ button {
   display: flex;
   align-items: center;
   padding-inline: 18px;
-  font: 600 20px/1 var(--font-display), sans-serif;
+  font:
+    600 20px/1 var(--font-display),
+    sans-serif;
   text-decoration: none;
 }
 
@@ -231,7 +362,9 @@ button {
 
 .when {
   color: var(--muted);
-  font: 600 20px/1.1 var(--font-display), sans-serif;
+  font:
+    600 20px/1.1 var(--font-display),
+    sans-serif;
 }
 
 .opening h1 {
@@ -250,8 +383,9 @@ button {
 .early {
   width: fit-content;
   margin-top: 14px;
-  padding: 8px 12px;
+  padding: 8px 16px;
   border: 1px solid var(--edge);
+  border-radius: 999px;
   background: var(--line);
   color: var(--text);
   font-weight: 600;
@@ -262,7 +396,7 @@ button {
 .footer {
   margin-top: 72px;
   padding-block: 28px 40px;
-  background: var(--shade);
+  border-top: 1px solid var(--rule);
   color: var(--muted);
   font-size: 14px;
 }

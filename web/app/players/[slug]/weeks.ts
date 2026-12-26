@@ -67,6 +67,18 @@ export function weeksOf(player: Player): Week[] {
   });
 }
 
+/** For someone traded this season: "Weeks 1 to 9 with the Raiders", in that team's colors. */
+export function earlierTeams({ weeks, team: now }: Player) {
+  const codes = [...new Set(weeks.map(({ team }) => team))].filter((code) => code !== now);
+  return codes.map((code) => {
+    const { nickname, colors } = teamByCode(code);
+    const games = weeks.filter(({ team }) => team === code).map(({ week }) => week);
+    const [first, last] = [games[0], games[games.length - 1]];
+    const when = first === last ? `Week ${first}` : `Weeks ${first} to ${last}`;
+    return { words: `${when} with the ${nickname}`, light: teamLight(colors) };
+  });
+}
+
 /** "Best of 14 games", "Tied for 3rd best of 14 games". */
 function placeWords(values: number[], value: number, board: BoardKey, stat: string): string {
   const { fewestIsBest, isWorkload } = PLAYER_STATS[board][stat];

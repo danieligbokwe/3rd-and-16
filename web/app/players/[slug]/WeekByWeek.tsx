@@ -32,10 +32,15 @@ export type Choice = {
   games: (false | { value: number; text: string; place: string })[];
 };
 
-type Props = { weeks: Week[]; choices: Choice[] };
+type Props = {
+  weeks: Week[];
+  choices: Choice[];
+  /** Which bars are from a team the player has left, in words and in that team's colors. */
+  earlier: { words: string; light: CSSProperties }[];
+};
 
 /** One stat, game by game, against the player's own average. Every bar opens its game. */
-export function WeekByWeek({ weeks, choices }: Props) {
+export function WeekByWeek({ weeks, choices, earlier }: Props) {
   const [key, setKey] = useChoiceParam(
     "stat",
     choices.map((choice) => choice.key),
@@ -147,7 +152,14 @@ export function WeekByWeek({ weeks, choices }: Props) {
           );
         })}
       </div>
-      {average && <p className={styles.yellow}>Season average: {average.text}</p>}
+      <div className={styles.key}>
+        {average && <p className={styles.yellow}>Season average: {average.text}</p>}
+        {earlier.map(({ words, light }) => (
+          <p key={words} className={styles.earlier} style={light}>
+            {words}
+          </p>
+        ))}
+      </div>
     </div>
   );
 }

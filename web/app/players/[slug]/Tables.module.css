@@ -1,7 +1,7 @@
-/* A table wider than the screen slides inside its card */
-.scroll:global(.card) {
+/* A table wider than the screen slides inside its card. --inset is the card's padding on a phone */
+.scroll {
+  --inset: 6px 8px;
   overflow-x: auto;
-  padding: 6px 8px;
 }
 
 .table {

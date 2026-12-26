@@ -32,7 +32,7 @@ export function LatestResults({ schedule, isPartOfPage = false }: Props) {
       )}
       <Days games={results.filter(({ week }) => week >= firstWeek)} schedule={schedule} />
       {earlier && (
-        <button type="button" className={styles.more} onClick={() => setWeeksBack(weeksBack + 1)}>
+        <button type="button" className={`wide-button ${styles.more}`} onClick={() => setWeeksBack(weeksBack + 1)}>
           Show {weekWords(earlier)}
         </button>
       )}

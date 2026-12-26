@@ -16,6 +16,8 @@
   width: 21px;
   height: 21px;
   border: 1px solid var(--edge);
+  border-radius: 5px;
+  box-shadow: 0 3px 6px -3px rgb(17 17 17 / 0.5);
 }
 
 .narrow {

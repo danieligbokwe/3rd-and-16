@@ -24,7 +24,7 @@ import { MainNumbers, OtherNumbers } from "./SeasonNumbers";
 import { splitBoards, Splits } from "./Splits";
 import { Teammates } from "./Teammates";
 import { WeekByWeek } from "./WeekByWeek";
-import { choicesFor, weeksOf } from "./weeks";
+import { choicesFor, earlierTeams, weeksOf } from "./weeks";
 import { standsOut } from "./words";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -112,7 +112,11 @@ export default async function PlayerPage(props: Props) {
         <JumpLinks links={parts} />
 
         <Section id="weeks" title="Week by week">
-          <WeekByWeek weeks={weeksOf(player)} choices={choicesFor(player)} />
+          <WeekByWeek
+            weeks={weeksOf(player)}
+            choices={choicesFor(player)}
+            earlier={earlierTeams(player)}
+          />
         </Section>
 
         <Fields player={player} zones={page.zones} />

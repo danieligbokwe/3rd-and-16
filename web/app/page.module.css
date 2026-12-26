@@ -1,7 +1,9 @@
 /* The standout player */
 
 .when {
-  font: 600 20px/1.1 var(--font-display), sans-serif;
+  font:
+    600 20px/1.1 var(--font-display),
+    sans-serif;
 }
 
 .story {
@@ -38,8 +40,7 @@
   align-items: end;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 18px;
-  border-bottom: 2px solid var(--text);
+  margin-bottom: 10px;
 }
 
 .boardTop h2 {
@@ -63,7 +64,12 @@
 
 .lists {
   display: grid;
-  gap: 30px 32px;
+  gap: 16px;
+}
+
+.board .lists > *,
+.week > * {
+  padding: 16px 14px;
 }
 
 .list h3,
@@ -87,9 +93,17 @@
   align-items: start;
   min-height: 136px;
   overflow: hidden;
-  padding: 12px 14px;
-  border: 1px solid var(--edge);
-  border-radius: 3px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  box-shadow: var(--raised);
+  transition:
+    transform 160ms,
+    box-shadow 160ms;
+}
+
+.first:hover {
+  box-shadow: var(--high);
+  transform: translateY(-2px);
 }
 
 /* The jersey number, in front of the stripe. A wider stripe moves it over */
@@ -100,7 +114,9 @@
 
 .firstName {
   position: relative;
-  font: 700 28px/0.95 var(--font-display), sans-serif;
+  font:
+    700 28px/0.95 var(--font-display),
+    sans-serif;
   text-decoration: none;
 }
 
@@ -133,7 +149,9 @@
 
 .first p {
   margin-top: auto;
-  font: 700 54px/0.84 var(--font-display), sans-serif;
+  font:
+    700 54px/0.84 var(--font-display),
+    sans-serif;
 }
 
 /* On a phone the number ends below the name, so the longest one fits above it */
@@ -175,7 +193,7 @@
 
 .others li > a > :first-child {
   height: 42px;
-  border-radius: 3px 0 0 3px;
+  border-radius: 9px 0 0 9px;
 }
 
 .others li > a > :last-child {
@@ -204,14 +222,26 @@
 }
 
 .bar span {
+  position: relative;
   display: block;
   height: 100%;
+  border-radius: 0 6px 6px 0;
   outline: 1px solid var(--edge);
   outline-offset: -1px;
+  box-shadow: 0 6px 10px -6px rgb(17 17 17 / 0.6);
+}
+
+/* Lit from above */
+.bar span::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--tube);
+  content: "";
 }
 
 .note {
-  margin-top: 10px;
+  margin-top: 14px;
   color: var(--muted);
   font-size: 14px;
   line-height: 1.4;
@@ -221,7 +251,7 @@
 
 .week {
   display: grid;
-  gap: 32px;
+  gap: 16px;
 }
 
 .week li {
@@ -233,7 +263,9 @@
 }
 
 .best {
-  font: 700 32px/1 var(--font-display), sans-serif;
+  font:
+    700 32px/1 var(--font-display),
+    sans-serif;
 }
 
 .best span {
@@ -276,7 +308,18 @@
     --big-number: 150px;
   }
 
-  .week {
-    column-gap: 64px;
+  .board .lists > *,
+  .week > * {
+    padding: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .first {
+    transition: none;
+  }
+
+  .first:hover {
+    transform: none;
   }
 }

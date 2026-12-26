@@ -3,7 +3,7 @@ import { Definitions, type Definition } from "@/components/Definitions";
 import { PageLink } from "@/components/PageLink";
 import { teamPath } from "@/components/TeamLink";
 import { HelmetSlash, TeamTile } from "@/components/TeamTile";
-import { teamBlock } from "@/lib/colors";
+import { teamBlock, teamLight } from "@/lib/colors";
 import {
   divisions,
   season,
@@ -17,6 +17,7 @@ import { pageMetadata } from "@/lib/metadata";
 import { TEAM_STATS } from "@/lib/team-stats";
 import { definitionId, MEASURES, SCALE_MEANING, type ScoreKey } from "@/lib/units";
 import { listOf, longDate, ordinal, record } from "@/lib/words";
+import { KeyNumbers } from "./KeyNumbers";
 import styles from "./page.module.css";
 import { Results } from "./Results";
 import { SCORE_ROWS, scoreLabel, Scores, unitWords } from "./Scores";
@@ -101,8 +102,11 @@ export default async function TeamPage(props: Props) {
     .teams.filter((one) => one.team !== team.team);
 
   return (
-    <>
-      <header className={styles.band} style={teamBlock(colors)}>
+    <div className={styles.page} style={teamLight(colors)}>
+      <header className={`lit ${styles.band}`} style={teamBlock(colors)}>
+        <span className={styles.letters} aria-hidden="true">
+          {team.team}
+        </span>
         <HelmetSlash colors={colors} />
         <div className={`wrap ${styles.bandWords}`}>
           <p className={styles.division}>
@@ -135,6 +139,8 @@ export default async function TeamPage(props: Props) {
       </header>
 
       <div className="wrap">
+        <KeyNumbers team={team} />
+
         <section className={styles.answer}>
           <p className={styles.finding}>{answer(team)}.</p>
           <p className={styles.jobs}>{JOBS_NOTE}</p>
@@ -143,20 +149,26 @@ export default async function TeamPage(props: Props) {
 
         <section className={styles.section} aria-labelledby="scores-title">
           <h2 id="scores-title">How each unit has played</h2>
-          <Scores team={team} />
+          <div className="card">
+            <Scores team={team} />
+          </div>
         </section>
 
         <div className={styles.columns}>
           <section className={styles.section} aria-labelledby="stats-title">
             <h2 id="stats-title">Overall stats</h2>
-            <Stats team={team} />
+            <div className="card">
+              <Stats team={team} />
+            </div>
           </section>
           <section
             className={`${styles.section} ${styles.resultsSection}`}
             aria-labelledby="results-title"
           >
             <h2 id="results-title">Results</h2>
-            <Results team={team} />
+            <div className="card">
+              <Results team={team} />
+            </div>
           </section>
           <section className={styles.section} aria-labelledby="rivals-title">
             <h2 id="rivals-title">The rest of the {division}</h2>
@@ -175,6 +187,6 @@ export default async function TeamPage(props: Props) {
           closing="Scores are adjusted for opponents; the overall stats are not. Both describe results so far, not what happens next."
         />
       </div>
-    </>
+    </div>
   );
 }
