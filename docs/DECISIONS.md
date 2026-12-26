@@ -12,5 +12,6 @@ Choices Daniel approved. Cite the ID in code. Open questions are in section 9 of
 | D-006 | 2026-12-25 | Engineering | The code is public on GitHub under the MIT license | Recruiters can see the work |
 | D-007 | 2026-12-25 | Analytics | Unit score method, version 1, as described in `UNIT_SCORES.md`. Pass and run count equally in the offensive line and defensive front (settles P-6) | One fair, opponent-adjusted number per unit |
 | D-008 | 2026-12-25 | Analytics | Every unit score is described as how a team has played, not as a forecast (settles P-7) | No score clearly beats its plain stat on later weeks yet |
+| D-009 | 2026-12-25 | Engineering | Host the site on Cloudflare's free plan, starting on its free web address | The site and its data sit in one place at $0 a month to start |
 
 Next for the scores: improve run blocking.
