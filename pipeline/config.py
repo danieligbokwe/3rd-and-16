@@ -3,7 +3,9 @@
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+SQL_DIR = ROOT / "sql"
 RAW_DIR = ROOT / "data" / "raw"
+BUILD_DIR = ROOT / "data" / "build"
 
 SCHEDULE_URL = "https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv"
 RELEASES_URL = "https://github.com/nflverse/nflverse-data/releases/download"
@@ -12,10 +14,7 @@ RELEASES_URL = "https://github.com/nflverse/nflverse-data/releases/download"
 # Add the schedule's game_id, for example "2022_17_BUF_CIN".
 CANCELLED_GAMES: frozenset[str] = frozenset()
 
-SQL_DIR = ROOT / "sql"
-BUILD_DIR = ROOT / "data" / "build"
-
-# Relocated teams appear under their current code in every season
+# Current codes, as used in play-by-play. The schedule keeps OAK, SD and STL for older seasons.
 TEAMS = frozenset(
     "ARI ATL BAL BUF CAR CHI CIN CLE DAL DEN DET GB HOU IND JAX KC "
     "LA LAC LV MIA MIN NE NO NYG NYJ PHI PIT SEA SF TB TEN WAS".split()

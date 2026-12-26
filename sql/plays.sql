@@ -1,7 +1,7 @@
 -- plays: every play of one season, trimmed to the columns the site uses.
 -- Grain: one row per play (game_id + play_id).
 -- Reads: nflverse play-by-play. Variable: pbp_path.
--- wp, epa, cpoe and success come from nflverse models.
+-- Model estimates (epa, wp, wpa, success, cp, cpoe, xpass, pass_oe, xyac_epa) come from nflverse.
 select
     -- Game and situation
     game_id, play_id::int as play_id, season, week, season_type, game_date,

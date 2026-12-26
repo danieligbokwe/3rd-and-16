@@ -1,8 +1,9 @@
--- qb_leaderboard: expected points added on every throw and sack, best first.
+-- qb_leaderboard: average expected points added (EPA) per throw or sack, best first.
+-- EPA is how much a play changed the points a team can expect to score.
 -- Grain: one row per quarterback, regular season to date.
 -- Reads: plays. Variables: through_week, min_plays.
--- Scrambles are left out because they have no passer. This matches the published board
--- that the known-answer test uses.
+-- Scrambles are left out because they have no passer, as in the numbers in tests/test_plays.py.
+-- Two-point attempts are included.
 select
     passer_player_id as player_id,
     -- The latest spelling and team, for players who changed either

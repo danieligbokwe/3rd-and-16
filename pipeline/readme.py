@@ -1,4 +1,4 @@
-"""Fill the site's name into the README, so a rename is one edit in site.config.json.
+"""Fill the site's name into the README, so a rename is one edit in site.config.json (D-005).
 
 Reads:  site.config.json, README.template.md.
 Writes: README.md.

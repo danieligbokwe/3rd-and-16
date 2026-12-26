@@ -14,7 +14,7 @@ from pipeline.config import BUILD_DIR, SQL_DIR
 
 def run_sql(con: duckdb.DuckDBPyConnection, name: str, **variables: object) -> pd.DataFrame:
     """Run sql/{name}.sql with the given variables and return the result."""
-    return con.sql(_prepare(con, name, variables)).df()
+    return con.sql(_set_variables_and_read_sql(con, name, variables)).df()
 
 
 def build_plays(pbp_path: Path, season: int) -> Path:
@@ -22,7 +22,7 @@ def build_plays(pbp_path: Path, season: int) -> Path:
     out = BUILD_DIR / f"season={season}" / "plays.parquet"
     out.parent.mkdir(parents=True, exist_ok=True)
     with duckdb.connect() as con:
-        query = _prepare(con, "plays", {"pbp_path": pbp_path.as_posix()})
+        query = _set_variables_and_read_sql(con, "plays", {"pbp_path": pbp_path.as_posix()})
         con.execute(f"copy ({query}) to '{out.as_posix()}' (format parquet, compression zstd)")
     return out
 
@@ -34,7 +34,9 @@ def connect(plays_path: Path) -> duckdb.DuckDBPyConnection:
     return con
 
 
-def _prepare(con: duckdb.DuckDBPyConnection, name: str, variables: dict[str, object]) -> str:
+def _set_variables_and_read_sql(
+    con: duckdb.DuckDBPyConnection, name: str, variables: dict[str, object]
+) -> str:
     for key, value in variables.items():
         con.execute(f"set variable {key} = $1", [value])
     return (SQL_DIR / f"{name}.sql").read_text(encoding="utf-8")

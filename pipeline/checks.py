@@ -10,9 +10,9 @@ from pipeline.season import SeasonState
 def find_problems(
     con: duckdb.DuckDBPyConnection, games: pd.DataFrame, state: SeasonState
 ) -> list[str]:
-    """List what is wrong with the plays table. An empty list means it is safe to publish.
+    """List missing games, duplicate plays and unknown team codes. An empty list means none.
 
-    Only complete weeks must be present, since those are the weeks the site shows.
+    Unfinished weeks are not checked for missing games, since the site does not show them.
     """
     problems = []
 

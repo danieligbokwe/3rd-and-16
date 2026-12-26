@@ -1,5 +1,7 @@
 """Work out the current season and week from the schedule, so no year is typed anywhere.
 
+Decisions: D-003 (current season first), D-004 (automatic move to a new season).
+
 Reads: the nflverse schedule.
 Run:   uv run python -m pipeline.season [YYYY-MM-DD]
 """
@@ -45,6 +47,7 @@ def season_state(
     season = int(games.loc[final, "season"].max())
     this_season = games[games["season"] == season].assign(final=final)
 
+    # Stop at the first unfinished week, even if a later week is done
     week_done = this_season.groupby("week")["final"].all()
     open_weeks = week_done.index[~week_done]
     last_week = int(open_weeks.min() - 1) if len(open_weeks) else int(week_done.index.max())
