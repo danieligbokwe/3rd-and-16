@@ -15,7 +15,7 @@ AVERAGES = ("plays_per_game", "epa_per_play", "yards_per_play", "completion_rate
 # Some game will be the shortest yet one day, so allow a little less than the record
 SHORTEST_GAME_SHARE = 0.9
 # Share of players or of their games that the roster or the snap counts may lack. Since 2018 it has
-# been at most 0.04%, so more means that a file is damaged.
+# been at most 0.3%, after the first week of a season, so more means that a file is damaged.
 MISSING_SHARE = 0.01
 # How many of the totals that do not match to print
 GAPS_SHOWN = 5
