@@ -2,9 +2,11 @@
 
 The current season is the site. Every page opens on it. Older seasons, back to 2013, sit behind a season picker as an archive.
 
+**Built so far:** finding the season and week, downloading and trimming play-by-play, and checks for missing games, duplicate plays and team codes. The rest of this page is the plan.
+
 ## No year is ever typed in
 
-`prototypes/season.py` reads the schedule and works out what to feature: **the latest season with a finished game.** Replayed on past dates, it gave:
+`pipeline/season.py` reads the schedule and works out what to feature: **the latest season with a finished game.** Replayed on past dates, it gave:
 
 | Day | Season shown | Weeks complete |
 |---|---|---|
@@ -41,9 +43,9 @@ predictions/season=2026/week=15 saved before kickoff, never edited
 
 ## Checks before publishing
 
-- Every finished game in the schedule appears in play-by-play.
+- Every game in a complete week appears in play-by-play.
 - No duplicate plays. Every team code is one of the 32 (older Pro Football Reference files use OAK for the Raiders).
-- Row counts and key averages stay within the range of past seasons.
+- Row counts and key averages stay within the range of past seasons (not built yet; needed before the first publish).
 - Unit scores average 100 in each season.
 - Known answers still match, such as the QB leaderboard in section 2 of `PROJECT_BRIEF.md`.
 

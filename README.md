@@ -10,6 +10,16 @@ NFL analytics with our own unit ratings and predictions, built by Daniel Igbokwe
 - Open on the current season and update itself every week.
 - Make predictions before kickoff and keep a public score of how they did.
 
+## Run it
+
+Needs [uv](https://docs.astral.sh/uv/).
+
+- `uv sync` installs everything.
+- `uv run python -m pipeline.season` prints the current season and week.
+- `uv run pytest` downloads the data, builds the plays table and checks it.
+
+Start with `pipeline/season.py`, then `sql/plays.sql`.
+
 ## Read more
 
 - [Project brief](docs/PROJECT_BRIEF.md): features, data, models and build order
