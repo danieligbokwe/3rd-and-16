@@ -144,15 +144,18 @@ label.week {
   writing-mode: vertical-rl;
 }
 
+/* In narrow letters, so the 18 weeks of a whole season fit side by side */
 .axis {
   display: block;
   padding-top: 6px;
+  font:
+    600 15px/1.35 var(--font-display),
+    sans-serif;
 }
 
 .axis strong {
   display: block;
   border-radius: 999px;
-  font-size: 14px;
   line-height: 24px;
 }
 
@@ -164,7 +167,6 @@ label.week {
 .axis span {
   display: none;
   color: var(--muted);
-  font-size: 14px;
 }
 
 .key {
@@ -231,6 +233,13 @@ label.week {
   .axis span,
   .value {
     display: block;
+  }
+}
+
+/* On a tablet only the open game keeps a long number over its bar */
+@media (760px <= width < 1000px) {
+  .chart[data-long="true"] .week:not(:has(:checked)) .value {
+    display: none;
   }
 }
 

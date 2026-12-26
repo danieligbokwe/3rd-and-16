@@ -1,5 +1,6 @@
 /* Slides sideways where the choices do not fit */
 .choices {
+  position: relative;
   display: flex;
   gap: 4px;
   min-width: 0;
@@ -40,4 +41,10 @@
 .choices label:has(:focus-visible) {
   outline: 3px solid var(--text);
   outline-offset: -3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .choices {
+    scroll-behavior: smooth;
+  }
 }
