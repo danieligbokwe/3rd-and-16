@@ -3,8 +3,8 @@ import type { CSSProperties } from "react";
 export type TeamColor = {
   name: string;
   hex: string;
-  /** On a team's first color only: how to draw a team that a plain helmet stripe does not suit. */
-  pattern?: "tiger" | "panel";
+  /** Percent of the team's look. Only on teams where bands of equal width would mislead (D-016). */
+  share?: number;
 };
 
 /** How bright a color looks, from 0 (black) to 1 (white). The WCAG formula. */
@@ -22,74 +22,59 @@ function isReadable(text: string, background: string): boolean {
   return (light + 0.05) / (dark + 0.05) >= 4.5;
 }
 
-type Band = [hex: string, width: number];
+/** A band of color. Its width is relative to the bands beside it. */
+type Band = { hex: string; width: number };
+
+const toBand = ({ hex, share = 1 }: TeamColor): Band => ({ hex, width: share });
 
 /** Flat bands of color. The hard stops mean nothing fades. */
-function bands(direction: string, parts: Band[], repeatEvery?: number): string {
-  const total = parts.reduce((sum, [, width]) => sum + width, 0);
-  const [size, unit] = repeatEvery ? [repeatEvery, "px"] : [100, "%"];
+function drawBands(direction: string, bands: Band[]): string {
+  const total = bands.reduce((sum, { width }) => sum + width, 0);
   let from = 0;
-  const stops = parts.map(([hex, width]) => {
+  const stops = bands.map(({ hex, width }) => {
     const start = from;
-    from += (width / total) * size;
-    return `${hex} ${start}${unit} ${from}${unit}`;
+    from += (width / total) * 100;
+    return `${hex} ${start}% ${from}%`;
   });
-  return `${repeatEvery ? "repeating-" : ""}linear-gradient(${direction}, ${stops.join(", ")})`;
+  return `linear-gradient(${direction}, ${stops.join(", ")})`;
 }
 
-/** Slanted stripes, thick and thin, repeated over and over. */
-function tigerStripes([orange, black, white]: string[], repeatEvery: number): string {
-  const stripes: Band[] = [
-    [orange, 10],
-    [black, 4],
-    [white, 1],
-    [orange, 5],
-    [black, 2],
-  ];
-  return bands("108deg", stripes, repeatEvery);
-}
-
-/** All of a team's colors side by side (D-011), in equal bands unless it has its own pattern. */
+/** All of a team's colors side by side (D-011). */
 export function sideBySide(colors: TeamColor[]): string {
-  const hexes = colors.map(({ hex }) => hex);
-  const [main, second, third] = hexes;
-  if (colors[0].pattern === "tiger") return tigerStripes(hexes, 11);
-  if (colors[0].pattern === "panel") {
-    return bands("to right", [
-      [main, 40],
-      [third, 15],
-      [second, 45],
-    ]);
-  }
-  return bands(
-    "to right",
-    hexes.map((hex) => [hex, 1]),
-  );
+  return drawBands("to right", colors.map(toBand));
 }
 
 /**
  * The stripe down the middle of a helmet: the other colors, mirrored, as in gold, white, gold.
  * With only one other color, the main one shows through between two bands of it.
  */
-export function helmetBands(colors: TeamColor[]): string[] {
-  const [main, ...others] = colors.map(({ hex }) => hex);
+export function helmetBands(colors: TeamColor[]): Band[] {
+  const [main, ...others] = colors.map(toBand);
   if (others.length === 1) return [others[0], main, others[0]];
   return [...others, ...others.slice(0, -1).reverse()];
 }
 
+/** Percent of a team's block that the stripe takes, however many colors are in it. */
+const STRIPE = 40;
+function stripeSize([main]: TeamColor[]): number {
+  return main.share ? 100 - main.share : STRIPE;
+}
+
+/** How many times wider than usual a team's stripe is. */
+export function stripeScale(colors: TeamColor[]): number {
+  return stripeSize(colors) / STRIPE;
+}
+
 /** The main color with the helmet stripe running along the middle. */
 export function striped(colors: TeamColor[]): string {
-  const { hex: main, pattern } = colors[0];
-  if (pattern === "tiger") return tigerStripes(colors.map(({ hex }) => hex), 24);
   const stripe = helmetBands(colors);
-  // The stripe takes 40% of the height, however many colors are in it. A panel team wears more of
-  // its second color, so it takes 60%
-  const height = pattern === "panel" ? 60 : 40;
-  const edge = (100 - height) / 2;
-  return bands("to bottom", [
-    [main, edge],
-    ...stripe.map((hex): Band => [hex, height / stripe.length]),
-    [main, edge],
+  const total = stripe.reduce((sum, { width }) => sum + width, 0);
+  const size = stripeSize(colors);
+  const edge = { hex: colors[0].hex, width: (100 - size) / 2 };
+  return drawBands("to bottom", [
+    edge,
+    ...stripe.map(({ hex, width }) => ({ hex, width: (width / total) * size })),
+    edge,
   ]);
 }
 

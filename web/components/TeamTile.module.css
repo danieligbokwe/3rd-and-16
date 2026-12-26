@@ -1,5 +1,4 @@
 .tile {
-  --pattern-width: 100px;
   position: relative;
   display: flex;
   align-items: center;
@@ -31,42 +30,18 @@
   text-underline-offset: 3px;
 }
 
-/* The block it sits in can set its size. Every team's stripe is the same width in total,
-   however many colors are in it */
+/* The block it sits in can set its size. Every team's stripe is the same width in total, however
+   many colors are in it, except where --scale says otherwise */
 .slash {
   position: absolute;
   top: 0;
   right: var(--slash-right, 18px);
   bottom: 0;
   display: flex;
-  width: var(--slash-width, 20px);
+  width: calc(var(--slash-width, 20px) * var(--scale));
   transform: skewX(var(--slash-lean, -18deg));
 }
 
 .slash span {
-  flex: 1;
-}
-
-/* A team's own pattern takes more room than a stripe. Outside a tile it grows with the stripe it
-   replaces, so it stays clear of the words on a phone */
-.tiger,
-.panel {
-  --own: var(--pattern-width, calc(var(--slash-right) + 1.5 * var(--slash-width)));
-  position: absolute;
-  top: 0;
-  bottom: 0;
-}
-
-.tiger {
-  right: 0;
-  width: var(--own);
-  height: 100%;
-}
-
-/* It runs past the edge, so its slant leaves no gap in the corner */
-.panel {
-  right: -100px;
-  width: calc(var(--own) + 100px);
-  border-left: 10px solid;
-  transform: skewX(var(--slash-lean, -18deg));
+  flex: 1 1 0;
 }

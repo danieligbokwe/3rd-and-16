@@ -12,7 +12,7 @@ different blue and silver, and the Jets, Eagles and Seahawks files lack the main
 
 Two oranges are not the listed code, on purpose (D-016). Color guides give the Bengals and the
 Broncos the same one, Pantone 1655 C, but they do not look alike on TV. So the Bengals' orange
-is brighter here, the Broncos' is softer, and each team has a pattern of its own.
+is brighter here and the Broncos' is softer, and SHARES says how much of each color they wear.
 
 Each team has 2 to 4 colors, the one fans know best first. Extra shades that a team lists but is
 not known for are left out, such as the Lions' black.
@@ -27,11 +27,9 @@ from pipeline.download import download
 
 COLORS_PATH = ROOT / "pipeline" / "team_colors.csv"
 
-# How the site draws a team that a plain helmet stripe does not suit (D-016)
-PATTERNS = {
-    "CIN": "tiger",  # Black stripes across the orange, like the helmet
-    "DEN": "panel",  # As much navy as orange, with a white line between them
-}
+# Percent of a team's look that each color takes, in the order of its colors. Only for the two
+# teams that even bands made look alike (D-016)
+SHARES = {"CIN": (60, 25, 15), "DEN": (40, 45, 15)}
 
 
 def load_teams() -> pd.DataFrame:
@@ -53,7 +51,7 @@ def slug(name: str) -> str:
 def load_colors() -> dict[str, list[dict[str, str]]]:
     """Each team's main colors as {"name", "hex"}, most recognizable first.
 
-    The first color of a team in PATTERNS also says which "pattern" to draw.
+    The colors of a team in SHARES also have a "share".
 
     Raises:
         ValueError: A team is missing or unknown, or does not have 2 to 4 valid colors.
@@ -69,6 +67,7 @@ def load_colors() -> dict[str, list[dict[str, str]]]:
             wrong.add(team)
     if wrong:
         raise ValueError(f"Fix pipeline/team_colors.csv for {sorted(wrong)}")
-    for team, pattern in PATTERNS.items():
-        colors[team][0]["pattern"] = pattern
+    for team, shares in SHARES.items():
+        for color, share in zip(colors[team], shares, strict=True):
+            color["share"] = share
     return colors
