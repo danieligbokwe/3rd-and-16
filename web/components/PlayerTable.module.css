@@ -1,0 +1,17 @@
+/* Only what differs from the rankings. The rest of the look is in ranking.module.css */
+
+.table {
+  --number: 56px;
+  /* Each stat is as wide as the longest word above it, and the main one takes what is left */
+  table-layout: auto;
+}
+
+.table .rank {
+  width: 40px;
+  padding-right: 8px;
+  font-weight: 600;
+}
+
+.table .player {
+  width: 264px;
+}

@@ -1,0 +1,288 @@
+/**
+ * What the site calls each list of players and each player stat, and what they mean.
+ * Safe to use in the browser: nothing here reads a file. Keys match web/data/players.json.
+ */
+
+import { EXPECTED_POINTS, signed, type Direction } from "./units";
+
+export type BoardKey = "passing" | "rushing" | "receiving" | "defense";
+
+type Board = {
+  key: BoardKey;
+  label: string;
+  /** Who is on it, as in "all 29 ___". */
+  people: string;
+  person: string;
+};
+
+/** The four lists in the order of the front page. Each key is also the page's address. */
+export const BOARDS: Board[] = [
+  { key: "passing", label: "Passing", people: "passers", person: "passer" },
+  { key: "rushing", label: "Rushing", people: "runners", person: "runner" },
+  { key: "receiving", label: "Receiving", people: "receivers", person: "receiver" },
+  { key: "defense", label: "Defense", people: "defenders", person: "defender" },
+];
+
+export const boardPath = (key: BoardKey) => `/players/${key}/`;
+export const playerPath = (slug: string) => `/players/${slug}/`;
+
+type PlayerStat = {
+  /** In a table that is already about this board. */
+  label: string;
+  /** On its own, as in "leads the league in ___" and "4,016 ___". */
+  name: string;
+  meaning: string;
+  /** A shorter meaning, for the front page. */
+  short?: string;
+  format: "count" | "half" | "average" | "percent" | "points" | "difference";
+  /** Interceptions thrown and sacks taken. */
+  fewestIsBest?: boolean;
+  /** How often a player was used, which is not something to be good at. */
+  isWorkload?: boolean;
+};
+
+const MOVED = "moved the points the offense could expect to score. Above zero, it helped.";
+
+export const PLAYER_STATS: Record<BoardKey, Record<string, PlayerStat>> = {
+  passing: {
+    yards: {
+      label: "Yards",
+      name: "passing yards",
+      meaning: "Yards gained on completed throws, including the run after the catch.",
+      format: "count",
+    },
+    touchdowns: {
+      label: "Touchdowns",
+      name: "touchdown passes",
+      meaning: "Throws caught for a touchdown. Touchdowns a passer runs in count under rushing.",
+      format: "count",
+    },
+    interceptions: {
+      label: "Interceptions",
+      name: "interceptions thrown",
+      meaning: "Throws caught by the other team. Fewest is best.",
+      format: "count",
+      fewestIsBest: true,
+    },
+    completions: {
+      label: "Completions",
+      name: "completions",
+      meaning: "Throws caught by a teammate.",
+      format: "count",
+    },
+    attempts: {
+      label: "Throws",
+      name: "throws",
+      meaning: "Every pass thrown, caught or not. A sack is not a throw.",
+      format: "count",
+      isWorkload: true,
+    },
+    completion_rate: {
+      label: "Completion rate",
+      name: "completion rate",
+      meaning: "How often a throw was caught by a teammate.",
+      format: "percent",
+    },
+    yards_per_attempt: {
+      label: "Yards per throw",
+      name: "yards per throw",
+      meaning: "Passing yards divided by throws.",
+      format: "average",
+    },
+    epa_per_play: {
+      label: "Expected points added per throw",
+      name: "expected points added per throw",
+      meaning: `How much the average throw or sack ${MOVED} ${EXPECTED_POINTS} Analysts call this EPA per play.`,
+      short:
+        "How much each throw or sack moved the points the offense could expect to score. Analysts call it EPA.",
+      format: "points",
+    },
+    cpoe: {
+      label: "Completions over expected",
+      name: "completions over expected",
+      meaning:
+        "How many more throws were caught, out of every 100, than is usual for throws that hard. Below zero means fewer.",
+      format: "difference",
+    },
+    sacks_taken: {
+      label: "Sacks taken",
+      name: "sacks taken",
+      meaning: "Times tackled behind the line while trying to throw. Fewest is best.",
+      format: "count",
+      fewestIsBest: true,
+    },
+  },
+  rushing: {
+    yards: {
+      label: "Yards",
+      name: "rushing yards",
+      meaning: "Yards gained on runs, minus yards lost on them.",
+      format: "count",
+    },
+    touchdowns: {
+      label: "Touchdowns",
+      name: "rushing touchdowns",
+      meaning: "Runs into the end zone.",
+      format: "count",
+    },
+    carries: {
+      label: "Carries",
+      name: "carries",
+      meaning: "Times this player ran with the ball.",
+      format: "count",
+      isWorkload: true,
+    },
+    yards_per_carry: {
+      label: "Yards per carry",
+      name: "yards per carry",
+      meaning: "Rushing yards divided by carries.",
+      format: "average",
+    },
+    epa_per_carry: {
+      label: "Expected points added per carry",
+      name: "expected points added per carry",
+      meaning: `How much the average run ${MOVED} ${EXPECTED_POINTS} Analysts call this EPA per carry.`,
+      short: "How much each run moved the points the offense could expect to score.",
+      format: "points",
+    },
+    runs_of_20: {
+      label: "Runs of 20+ yards",
+      name: "runs of 20 yards or more",
+      meaning: "Runs that gained at least 20 yards.",
+      format: "count",
+    },
+    first_downs: {
+      label: "First downs",
+      name: "first downs on runs",
+      meaning: "Runs that earned the offense a new set of downs.",
+      format: "count",
+    },
+  },
+  receiving: {
+    yards: {
+      label: "Yards",
+      name: "receiving yards",
+      meaning: "Yards gained on catches, including the run after the catch.",
+      format: "count",
+    },
+    catches: {
+      label: "Catches",
+      name: "catches",
+      meaning: "Passes caught.",
+      format: "count",
+    },
+    touchdowns: {
+      label: "Touchdowns",
+      name: "touchdown catches",
+      meaning: "Catches that scored a touchdown.",
+      format: "count",
+    },
+    targets: {
+      label: "Targets",
+      name: "targets",
+      meaning: "Passes thrown to this player, caught or not.",
+      format: "count",
+      isWorkload: true,
+    },
+    yards_per_catch: {
+      label: "Yards per catch",
+      name: "yards per catch",
+      meaning: "Receiving yards divided by catches.",
+      format: "average",
+    },
+    yards_after_catch: {
+      label: "Yards after the catch",
+      name: "yards after the catch",
+      meaning: "The part of receiving yards gained by running once the ball was caught.",
+      format: "count",
+    },
+    catches_of_20: {
+      label: "Catches of 20+ yards",
+      name: "catches of 20 yards or more",
+      meaning: "Catches that gained at least 20 yards.",
+      format: "count",
+    },
+    epa_per_target: {
+      label: "Expected points added per target",
+      name: "expected points added per target",
+      meaning: `How much the average pass to this player ${MOVED} ${EXPECTED_POINTS} Analysts call this EPA per target.`,
+      short: "How much each pass their way moved the points the offense could expect to score.",
+      format: "points",
+    },
+  },
+  defense: {
+    sacks: {
+      label: "Sacks",
+      name: "sacks",
+      meaning:
+        "Tackles of the passer behind the line, before the throw. Two players who share one get half each.",
+      format: "half",
+    },
+    interceptions: {
+      label: "Interceptions",
+      name: "interceptions",
+      meaning: "Throws by the other team that this player caught.",
+      format: "count",
+    },
+    tackles: {
+      label: "Tackles",
+      name: "tackles",
+      meaning: "Times this player helped bring down the ball carrier, alone or with a teammate.",
+      format: "count",
+    },
+    tackles_for_loss: {
+      label: "Tackles for loss",
+      name: "tackles for loss",
+      meaning: "Tackles behind the line, where the offense lost ground.",
+      format: "count",
+    },
+    qb_hits: {
+      label: "Quarterback hits",
+      name: "quarterback hits",
+      meaning: "Times this player hit the passer on a passing play.",
+      format: "count",
+    },
+    passes_defended: {
+      label: "Passes broken up",
+      name: "passes broken up",
+      meaning: "Throws knocked away or intercepted.",
+      format: "count",
+    },
+    forced_fumbles: {
+      label: "Fumbles forced",
+      name: "forced fumbles",
+      meaning: "Times this player knocked the ball loose from a runner, passer or receiver.",
+      format: "count",
+    },
+  },
+};
+
+export const bestFirst = (board: BoardKey, stat: string): Direction =>
+  PLAYER_STATS[board][stat].fewestIsBest ? "ascending" : "descending";
+
+/** A player's number as text. Null means the number is not available, never zero. */
+export function formatStat(board: BoardKey, stat: string, value: number | null): string {
+  if (value === null) return "Not available";
+  switch (PLAYER_STATS[board][stat].format) {
+    case "percent":
+      return `${value.toFixed(1)}%`;
+    case "points":
+      return signed(value, 2);
+    case "difference":
+      return signed(value, 1);
+    case "half":
+    case "average":
+      return value.toFixed(1);
+    case "count":
+      return wholeNumber(value);
+  }
+}
+
+/** "4,016", and "−3" with a true minus sign. */
+export function wholeNumber(value: number): string {
+  return `${value < 0 ? "−" : ""}${Math.abs(value).toLocaleString("en-US")}`;
+}
+
+/** The id of a stat's definition on the page. */
+export const statId = (board: BoardKey, stat: string) =>
+  `what-${board}-${stat.replaceAll("_", "-")}`;

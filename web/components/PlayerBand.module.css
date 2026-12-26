@@ -1,0 +1,92 @@
+.band {
+  --big-number: 152px;
+  --slash-lean: -9deg;
+  --slash-right: 14px;
+  --slash-width: 30px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--edge);
+}
+
+.inside {
+  position: relative;
+}
+
+.inside > :nth-child(2) {
+  top: 24px;
+  right: var(--gutter);
+}
+
+.words {
+  position: relative;
+  padding-block: 28px 20px;
+}
+
+.heading {
+  margin-top: 26px;
+  font-size: 56px;
+  line-height: 0.9;
+  letter-spacing: -0.012em;
+}
+
+.heading span {
+  display: block;
+}
+
+.first {
+  margin-bottom: 4px;
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.finding {
+  max-width: 10em;
+  margin-top: 10px;
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+/* On a phone the stripe runs down the right side, and the words stop short of it */
+@media (width < 760px) {
+  .words > * {
+    max-width: calc(100% - 52px);
+  }
+}
+
+@media (width >= 760px) {
+  .band {
+    --big-number: clamp(260px, 35vw, 450px);
+    --slash-lean: -18deg;
+    --slash-right: 4px;
+    --slash-width: clamp(60px, 8vw, 100px);
+  }
+
+  .inside > :nth-child(2) {
+    top: auto;
+    right: clamp(70px, 10.5vw, 138px);
+    bottom: 26px;
+  }
+
+  .words {
+    width: 60%;
+    padding-block: 36px 28px;
+  }
+
+  .heading {
+    margin-top: 16px;
+    font-size: clamp(64px, 8.6vw, 110px);
+  }
+
+  .first {
+    font-size: clamp(34px, 4vw, 50px);
+  }
+
+  .finding {
+    max-width: 12em;
+    margin-top: 14px;
+    font-size: clamp(32px, 3.6vw, 46px);
+  }
+}

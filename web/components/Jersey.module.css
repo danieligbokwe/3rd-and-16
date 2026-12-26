@@ -1,0 +1,37 @@
+.patch {
+  --slash-lean: -14deg;
+  --slash-right: 2px;
+  --slash-width: 11px;
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 46px;
+  height: 34px;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+}
+
+.number {
+  display: block;
+  width: 30px;
+  font: 700 21px/32px var(--font-display), sans-serif;
+  text-align: center;
+}
+
+.number[data-letters="true"] {
+  font-size: 17px;
+}
+
+/* The block it sits in sets the size and place */
+.big {
+  position: absolute;
+  font: 700 var(--big-number) / 0.74 var(--font-display), sans-serif;
+  letter-spacing: -0.03em;
+  -webkit-text-stroke-width: 0.075em;
+  paint-order: stroke fill;
+}
+
+.big[data-letters="true"] {
+  font-size: calc(var(--big-number) * 0.62);
+}
