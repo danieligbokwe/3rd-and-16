@@ -169,6 +169,16 @@ def test_a_broken_column_is_caught(
     assert len(problems) == 1 and problems[0].startswith(f"{average} is ")
 
 
+def test_a_week_with_most_counts_missing_is_late_and_not_uncharted(
+    plays_2026: pd.DataFrame, games_2026: pd.DataFrame
+) -> None:
+    week_15 = games_2026["week"] == 15
+    late = games_2026.assign(pass_charted=games_2026["pass_charted"].mask(week_15, 0))
+    assert find_unusual_numbers(database(plays_2026, late)) == [
+        "Weeks with most pressure counts missing: [15]"
+    ]
+
+
 def test_plays_missing_from_every_game_are_caught(
     plays_2026: pd.DataFrame, games_2026: pd.DataFrame
 ) -> None:
