@@ -198,9 +198,14 @@ def games_by_player(games: pd.DataFrame, results: pd.DataFrame) -> dict[str, lis
     """Each player's rows of player_games in order, with the opponent and the score."""
     scores = results[["game_id", "team", "opponent", "home", "points", "opponent_points"]]
     games = games.merge(scores, how="left", on=["game_id", "team"], validate="many_to_one")
+    return rows_by_player(games.sort_values("week"))
+
+
+def rows_by_player(table: pd.DataFrame) -> dict[str, list[dict]]:
+    """The rows of a table by player_id, in the table's order. Players without any have none."""
     by_player = defaultdict(list)
-    for game in games.sort_values("week").to_dict("records"):
-        by_player[game["player_id"]].append(game)
+    for row in table.to_dict("records"):
+        by_player[row["player_id"]].append(row)
     return by_player
 
 

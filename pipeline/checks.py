@@ -4,6 +4,8 @@ import duckdb
 import pandas as pd
 
 from pipeline.config import CANCELLED_GAMES, ROOT, TEAMS
+from pipeline.player_pages import CAREER_STATS
+from pipeline.players import BOARDS
 from pipeline.season import SeasonState
 from pipeline.tables import run_sql
 
@@ -17,6 +19,16 @@ SHORTEST_GAME_SHARE = 0.9
 MISSING_SHARE = 0.01
 # How many of the totals that do not match to print
 GAPS_SHOWN = 5
+# Splits that are the whole season when put together
+WHOLE_SEASONS = (
+    ("home", "away"),
+    ("first_down", "second_down", "third_fourth_down"),
+    ("ahead", "level", "behind"),
+    ("first_half", "second_half"),
+)
+# How few and how many players there can be to compare at one position. After every week since 2018
+# there were 25 to 97, so far outside that the source must have lost positions or mixed them up.
+GROUP_SIZES = (15, 130)
 
 
 def find_problems(
@@ -148,3 +160,71 @@ def find_player_problems(con: duckdb.DuckDBPyConnection, through_week: int) -> l
         )
         problems.append(f"Totals that differ between players and plays: {len(gaps)}, first {shown}")
     return problems
+
+
+def find_page_problems(players: dict, pages: dict) -> list[str]:
+    """List player pages that miss a part or do not agree with the player's season.
+
+    Args:
+        players: The contents of players.json.
+        pages: The contents of player_pages.json.
+    """
+    problems = []
+    everyone = [(player, pages["players"][key]) for key, player in players["players"].items()]
+
+    no_facts = sum(page["born"] is None or page["first_season"] is None for _, page in everyone)
+    if no_facts > MISSING_SHARE * len(everyone):
+        problems.append(f"Players without a birth date or first season: {no_facts}")
+
+    gaps = [gap for player, page in everyone for gap in page_gaps(player, page)]
+    if gaps:
+        first = ", ".join(gaps[:GAPS_SHOWN])
+        problems.append(f"Player pages that differ from the season: {len(gaps)}, first {first}")
+
+    # Every past season is a file of its own, so a damaged one leaves a hole in all careers
+    seasons = {
+        season["season"]
+        for _, page in everyone
+        for season in page["career"]["seasons"]
+        if BOARDS.keys() & season.keys()
+    }
+    holes = sorted(set(range(min(seasons), players["season"])) - seasons)
+    if holes:
+        problems.append(f"Seasons without numbers in any career: {holes}")
+
+    fewest, most = GROUP_SIZES
+    sizes = {name: group["size"] for name, group in pages["groups"].items()}
+    odd = {name: size for name, size in sizes.items() if not fewest <= size <= most}
+    if odd:
+        problems.append(f"Positions without {fewest} to {most} players to compare: {odd}")
+
+    percentiles = [
+        stat["percentile"]
+        for _, page in everyone
+        if page["compare"]
+        for stat in page["compare"]["stats"]
+    ]
+    wrong = sum(value is None or not 0 <= value <= 100 for value in percentiles)
+    if wrong:
+        problems.append(f"Percentiles that are not from 0 to 100: {wrong}")
+    return problems
+
+
+def page_gaps(player: dict, page: dict) -> list[str]:
+    """Numbers on a player's page that are not the same as in players.json."""
+    latest = page["career"]["seasons"][0]
+    pairs = [
+        ("weeks", len(player["weeks"]), player["games"]),
+        ("games", latest["games"], player["games"]),
+    ]
+    for board, season in player["stats"].items():
+        splits = {row["key"]: row for row in page["splits"].get(board, [])}
+        for stat in CAREER_STATS[board]:
+            parts = [latest.get(board, {}).get(stat)]
+            if board != "defense":
+                parts += [
+                    sum(splits[key][stat] for key in keys if key in splits)
+                    for keys in WHOLE_SEASONS
+                ]
+            pairs += [(f"{board} {stat}", part, season[stat]["value"]) for part in parts]
+    return [f"{player['name']} {what} {a} and {b}" for what, a, b in pairs if a != b]

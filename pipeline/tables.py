@@ -5,12 +5,13 @@ Writes: data/build/season=YYYY/plays.parquet.
 """
 
 from pathlib import Path
+from typing import NamedTuple
 
 import duckdb
 import pandas as pd
 
 from pipeline.config import BUILD_DIR, SQL_DIR
-from pipeline.download import PlayerFiles, download_plays, download_pressure
+from pipeline.download import PastFiles, PlayerFiles, download_plays, download_pressure
 
 
 def run_sql(con: duckdb.DuckDBPyConnection, name: str, **variables: object) -> pd.DataFrame:
@@ -62,7 +63,36 @@ def player_stats(con: duckdb.DuckDBPyConnection, through_week: int, today: str) 
     """Add up each player's season, once `player_games` has passed the checks."""
     passers = run_sql(con, "qb_leaderboard", through_week=through_week, min_plays=1)
     con.register("qb_leaderboard", passers)
-    return run_sql(con, "player_stats", today=today)
+    stats = run_sql(con, "player_stats", today=today)
+    con.register("player_stats", stats)
+    return stats
+
+
+class PageTables(NamedTuple):
+    """What the player pages show beyond player_stats. Each table is described in its SQL file."""
+
+    comparison: pd.DataFrame
+    splits: pd.DataFrame
+    zones: pd.DataFrame
+    penalties: pd.DataFrame
+    seasons: pd.DataFrame
+
+
+def player_page_tables(
+    con: duckdb.DuckDBPyConnection, past: PastFiles, season: int, through_week: int
+) -> PageTables:
+    """Make the tables for the player pages, once `player_stats` is there."""
+    paths = {
+        f"past_{kind}": [path.as_posix() for path in files]
+        for kind, files in past._asdict().items()
+    }
+    return PageTables(
+        comparison=run_sql(con, "player_comparison"),
+        splits=run_sql(con, "player_splits"),
+        zones=run_sql(con, "player_zones"),
+        penalties=run_sql(con, "player_penalties", through_week=through_week),
+        seasons=run_sql(con, "player_seasons", season=season, **paths),
+    )
 
 
 def _set_variables_and_read_sql(

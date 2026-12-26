@@ -1,7 +1,7 @@
 -- player_stats: each player's regular season so far, with the facts shown on their page.
 -- Grain: one row per player with a line in a box score (player_id).
--- Reads: player_games, player_plays, qb_leaderboard (with min_plays = 1), and roster (nflverse).
---   Variable: today (YYYY-MM-DD).
+-- Reads: player_games, player_plays, qb_leaderboard (with min_plays = 1), and roster and players
+--   (nflverse). Variable: today (YYYY-MM-DD).
 --
 -- Stats are named after the site's leaderboards. Counts are official totals.
 --   games: games played, also those without a box score line.
@@ -19,7 +19,10 @@
 -- sets the league's minimum for rate titles.
 -- The other facts come from the roster and are blank for a player who is not on it:
 --   number: also blank when the roster has the player on another team, which may give a new number.
---   birth_date, and age in full years today. years: seasons of experience, 0 for a rookie.
+--   birth_date (YYYY-MM-DD), and age in full years today.
+--   years: seasons of experience, 0 for a rookie.
+-- The draft and the first season come from players. draft_year is blank for a player who was not
+-- drafted. draft_pick counts from the first round, and draft_team is the team's present code.
 with totals as (
     select player_id,
            -- The latest spelling, position and team, for players who changed one
@@ -84,6 +87,11 @@ team_games as (
     select team, count(distinct game_id) as team_games
     from player_games
     group by team
+),
+beginnings as (
+    select gsis_id as player_id, draft_year, draft_round, draft_pick, draft_team,
+           rookie_season as first_season
+    from players
 )
 select totals.* exclude (position),
        coalesce(depth_chart_position, roster.position, totals.position) as position,
@@ -107,11 +115,12 @@ select totals.* exclude (position),
        -- Inches to feet and inches: 76 is 6-4
        (height::int // 12) || '-' || (height::int % 12) as height,
        nullif(weight, 0) as weight,
-       birth_date,
+       birth_date::varchar as birth_date,
        date_sub('year', birth_date, getvariable('today')::date) as age,
        -- Some seasons have blank colleges, or web code for the & in Texas A&M
        nullif(replace(college, '&amp;', '&'), '') as college,
-       years_exp as years
+       years_exp as years,
+       beginnings.* exclude (player_id)
 from totals
 join team_games using (team)
 left join passers using (player_id)
@@ -120,4 +129,5 @@ left join receivers using (player_id)
 left join expected_points using (player_id)
 left join qb_leaderboard using (player_id)
 left join roster on roster.gsis_id = totals.player_id
+left join beginnings using (player_id)
 order by player_id

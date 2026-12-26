@@ -10,15 +10,29 @@ from typing import NamedTuple
 
 import pandas as pd
 
-from pipeline.config import RAW_DIR, RELEASES_URL, SCHEDULE_URL
+from pipeline.config import (
+    FIRST_SNAPS_SEASON,
+    FIRST_STATS_SEASON,
+    RAW_DIR,
+    RELEASES_URL,
+    SCHEDULE_URL,
+)
 
 
 def download(url: str, path: Path) -> Path:
-    """Fetch a file, replacing the old copy only once the new one has fully arrived."""
+    """Fetch a file, replacing the old copy only once the new one has fully arrived.
+
+    Raises:
+        OSError: The connection ended before the whole file was here.
+    """
     path.parent.mkdir(parents=True, exist_ok=True)
     partial = path.with_name(path.name + ".part")
     with urllib.request.urlopen(url, timeout=120) as response, partial.open("wb") as out:
         shutil.copyfileobj(response, out)
+        # Python does not raise when a connection drops early
+        promised = response.headers["Content-Length"]
+        if promised and out.tell() != int(promised):
+            raise OSError(f"Only {out.tell()} of {promised} bytes arrived from {url}")
     return partial.replace(path)
 
 
@@ -53,6 +67,37 @@ def download_player_files(season: int) -> PlayerFiles:
     return PlayerFiles(
         *(download(f"{RELEASES_URL}/{name}", RAW_DIR / Path(name).name) for name in names)
     )
+
+
+class PastFiles(NamedTuple):
+    """Files of finished seasons, one per season."""
+
+    stats: list[Path]  # Season totals, one row per player
+    snaps: list[Path]
+
+
+def download_past_seasons(season: int) -> PastFiles:
+    """Get season totals and snap counts of every season before this one.
+
+    Finished seasons do not change, so each file is downloaded only once.
+    """
+    return PastFiles(
+        stats=[
+            _download_once(f"stats_player/stats_player_reg_{year}.parquet")
+            for year in range(FIRST_STATS_SEASON, season)
+        ],
+        snaps=[
+            _download_once(f"snap_counts/snap_counts_{year}.parquet")
+            for year in range(FIRST_SNAPS_SEASON, season)
+        ],
+    )
+
+
+def _download_once(name: str) -> Path:
+    # Kept apart from this season's files. Otherwise the copy of the snap counts made during a
+    # season would pass for the final one when the next season starts.
+    path = RAW_DIR / "past" / Path(name).name
+    return path if path.exists() else download(f"{RELEASES_URL}/{name}", path)
 
 
 def download_pressure(season: int) -> tuple[Path, Path]:

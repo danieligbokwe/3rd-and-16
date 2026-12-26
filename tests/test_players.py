@@ -45,10 +45,8 @@ LEADERS_2026 = [
 
 
 @pytest.fixture(scope="module")
-def data(
-    player_stats_2026: pd.DataFrame, player_games_2026: pd.DataFrame, results_2026: pd.DataFrame
-) -> dict:
-    return all_players(player_stats_2026, player_games_2026, results_2026, 2026, 15)
+def data(players_2026: dict) -> dict:
+    return players_2026
 
 
 @pytest.fixture(scope="module")

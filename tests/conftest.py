@@ -4,13 +4,23 @@ import duckdb
 import pandas as pd
 import pytest
 
-from pipeline.download import PlayerFiles, download_player_files, download_plays, load_schedule
+from pipeline.download import (
+    PlayerFiles,
+    download_past_seasons,
+    download_player_files,
+    download_plays,
+    load_schedule,
+)
+from pipeline.player_pages import player_pages
+from pipeline.players import all_players
 from pipeline.rankings import WeeklyScores, weekly_scores
 from pipeline.tables import (
+    PageTables,
     add_player_games,
     build_plays,
     connect,
     load_team_games,
+    player_page_tables,
     player_stats,
     run_sql,
 )
@@ -83,6 +93,31 @@ def player_stats_2026(
 ) -> pd.DataFrame:
     """Each player's season, 2026 weeks 1 to 15."""
     return player_stats(con_2026, 15, DAY_AFTER_WEEK_15)
+
+
+@pytest.fixture(scope="session")
+def players_2026(
+    player_stats_2026: pd.DataFrame, player_games_2026: pd.DataFrame, results_2026: pd.DataFrame
+) -> dict:
+    """players.json after 2026 week 15."""
+    return all_players(player_stats_2026, player_games_2026, results_2026, 2026, 15)
+
+
+@pytest.fixture(scope="session")
+def page_tables_2026(
+    con_2026: duckdb.DuckDBPyConnection, player_stats_2026: pd.DataFrame
+) -> PageTables:
+    """What the player pages are made from, 2026 weeks 1 to 15."""
+    assert len(player_stats_2026)
+    return player_page_tables(con_2026, download_past_seasons(2026), 2026, 15)
+
+
+@pytest.fixture(scope="session")
+def pages_2026(
+    players_2026: dict, player_stats_2026: pd.DataFrame, page_tables_2026: PageTables
+) -> dict:
+    """player_pages.json after 2026 week 15."""
+    return player_pages(players_2026, player_stats_2026, page_tables_2026)
 
 
 @pytest.fixture(scope="session")

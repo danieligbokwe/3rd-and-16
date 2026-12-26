@@ -1,10 +1,13 @@
-"""A player file that is late, damaged or out of step with the plays stops the update."""
+"""Player data that is late, damaged or does not add up stops the update."""
+
+import copy
+from collections.abc import Callable
 
 import duckdb
 import pandas as pd
 import pytest
 
-from pipeline.checks import find_player_problems
+from pipeline.checks import find_page_problems, find_player_problems
 
 GAME = "2026_15_NE_KC"
 # What the checks read from the plays
@@ -121,3 +124,93 @@ def test_games_after_the_last_finished_week_are_ignored(tables: dict) -> None:
     """Some of week 16 has been played, so the plays hold games the players do not."""
     assert tables["plays"]["week"].max() == 16
     assert problems(tables) == []
+
+
+def test_real_pages_pass(players_2026: dict, pages_2026: dict) -> None:
+    assert find_page_problems(players_2026, pages_2026) == []
+
+
+def lose_a_split(page: dict) -> None:
+    page["splits"]["passing"] = [
+        row for row in page["splits"]["passing"] if row["key"] != "second_down"
+    ]
+
+
+def lose_every_split(page: dict) -> None:
+    del page["splits"]["rushing"]
+
+
+def change_a_split(page: dict) -> None:
+    page["splits"]["passing"][0]["yards"] += 1
+
+
+def lose_this_season(page: dict) -> None:
+    del page["career"]["seasons"][0]
+
+
+def change_this_season(page: dict) -> None:
+    page["career"]["seasons"][0]["passing"]["yards"] += 1
+
+
+def change_a_percentile(page: dict) -> None:
+    page["compare"]["stats"][0]["percentile"] = 101
+
+
+def lose_a_percentile(page: dict) -> None:
+    page["compare"]["stats"][0]["percentile"] = None
+
+
+@pytest.mark.parametrize(
+    ("damage", "message"),
+    [
+        (lose_a_split, "Player pages that differ from the season: 6, first Joe Burrow passing"),
+        (lose_every_split, "Player pages that differ from the season: 12, first Joe Burrow rush"),
+        (change_a_split, "from the season: 1, first Joe Burrow passing yards 4017 and 4016"),
+        (lose_this_season, "first Joe Burrow games 8 and 14"),
+        (change_this_season, "from the season: 1, first Joe Burrow passing yards 4017 and 4016"),
+        (change_a_percentile, "Percentiles that are not from 0 to 100: 1"),
+        (lose_a_percentile, "Percentiles that are not from 0 to 100: 1"),
+    ],
+)
+def test_one_wrong_page_is_caught(
+    players_2026: dict, pages_2026: dict, damage: Callable, message: str
+) -> None:
+    burrow = "00-0036442"
+    pages = pages_2026 | {"players": dict(pages_2026["players"])}
+    pages["players"][burrow] = copy.deepcopy(pages["players"][burrow])
+    damage(pages["players"][burrow])
+    found = find_page_problems(players_2026, pages)
+    assert len(found) == 1
+    assert message in found[0]
+
+
+def test_a_damaged_past_season_is_caught(players_2026: dict, pages_2026: dict) -> None:
+    """An empty file for 2019. The snap counts still say who played."""
+    boards = {"passing", "rushing", "receiving", "defense"}
+    pages = copy.deepcopy(pages_2026)
+    for page in pages["players"].values():
+        for season in page["career"]["seasons"]:
+            if season["season"] == 2019:
+                for board in boards & season.keys():
+                    del season[board]
+    assert find_page_problems(players_2026, pages) == [
+        "Seasons without numbers in any career: [2019]"
+    ]
+
+
+def test_missing_facts_are_caught(players_2026: dict, pages_2026: dict) -> None:
+    """One player in fifty without a birth date is more than can be left blank."""
+    pages = copy.deepcopy(pages_2026)
+    for page in list(pages["players"].values())[::50]:
+        page["born"] = None
+    assert find_page_problems(players_2026, pages) == [
+        "Players without a birth date or first season: 7"
+    ]
+
+
+def test_lost_positions_are_caught(players_2026: dict, pages_2026: dict) -> None:
+    """The source renames a position, so that nobody plays it any more."""
+    groups = pages_2026["groups"] | {"S": pages_2026["groups"]["S"] | {"size": 0}}
+    assert find_page_problems(players_2026, pages_2026 | {"groups": groups}) == [
+        "Positions without 15 to 130 players to compare: {'S': 0}"
+    ]

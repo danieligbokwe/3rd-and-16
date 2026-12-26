@@ -8,12 +8,12 @@ import pandas as pd
 import pytest
 
 from pipeline import site_data
-from pipeline.download import PlayerFiles
+from pipeline.download import PastFiles, PlayerFiles, download_past_seasons
 from pipeline.season import SeasonState
 from pipeline.site_data import write_json_files
 from tests.conftest import DAY_AFTER_WEEK_15
 
-FILES = ("rankings.json", "teams.json", "players.json", "games.json")
+FILES = ("rankings.json", "teams.json", "players.json", "player_pages.json", "games.json")
 LAST_GOOD = "last good version"
 WEEK_15 = SeasonState(2026, 15, "in_season")
 
@@ -48,6 +48,12 @@ def files_week_15(
     return keep(player_files_2026, tmp_path_factory.mktemp("week_15"), "week <= 15")
 
 
+@pytest.fixture(scope="module")
+def past_files() -> PastFiles:
+    """Player totals of every season before 2026."""
+    return download_past_seasons(2026)
+
+
 @pytest.fixture
 def run_main(
     tmp_path: Path,
@@ -56,6 +62,7 @@ def run_main(
     games_2026: pd.DataFrame,
     teams: pd.DataFrame,
     files_week_15: PlayerFiles,
+    past_files: PastFiles,
 ):
     """Run main() as on the day after week 15 of 2026, writing to a temporary folder."""
     for name in FILES:
@@ -72,6 +79,7 @@ def run_main(
         season_schedule: pd.DataFrame = schedule,
         problems: tuple[str, ...] = (),
         player_files: PlayerFiles = files_week_15,
+        past: PastFiles = past_files,
     ) -> None:
         monkeypatch.setattr(site_data, "WEB_DATA_DIR", tmp_path)
         monkeypatch.setattr(site_data, "today_eastern", lambda: DAY_AFTER_WEEK_15)
@@ -80,6 +88,7 @@ def run_main(
         monkeypatch.setattr(site_data, "load_team_games", lambda _: games)
         monkeypatch.setattr(site_data, "connect", plays_through_week_15)
         monkeypatch.setattr(site_data, "download_player_files", lambda _: player_files)
+        monkeypatch.setattr(site_data, "download_past_seasons", lambda _: past)
         monkeypatch.setattr(site_data, "find_problems", lambda *_: list(problems))
         monkeypatch.setattr(site_data, "load_teams", lambda: teams)
         site_data.main()
@@ -97,7 +106,11 @@ def test_all_files_describe_the_same_week(run_main) -> None:
     assert sorted(path.name for path in folder.iterdir()) == sorted(FILES)
     # Every team a page needs to know is in teams.json
     known = {team["team"] for team in files["teams.json"]["teams"]}
-    assert {player["team"] for player in files["players.json"]["players"].values()} <= known
+    players, pages = (files[name]["players"] for name in ("players.json", "player_pages.json"))
+    assert {player["team"] for player in players.values()} <= known
+    careers = [page["career"]["seasons"] for page in pages.values()]
+    assert {season["team"] for seasons in careers for season in seasons} <= known
+    assert {page["draft"]["team"] for page in pages.values() if page["draft"]} <= known
     assert {game["home"] for game in files["games.json"]["games"]} <= known
 
 
@@ -119,6 +132,7 @@ def test_failed_runs_keep_the_last_good_files(
     games_2026: pd.DataFrame,
     schedule: pd.DataFrame,
     files_week_15: PlayerFiles,
+    past_files: PastFiles,
 ) -> None:
     run, folder = run_main
     late = games_2026.assign(pressures=games_2026["pressures"].where(games_2026["week"] < 15))
@@ -140,6 +154,11 @@ def test_failed_runs_keep_the_last_good_files(
             SystemExit,
             r"no snap counts for one or both teams: \['2026_15_NE_KC'\]",
             {"player_files": files_week_15._replace(snaps=day_behind.snaps)},
+        ),
+        (
+            SystemExit,
+            r"Seasons without numbers in any career: \[2025\]",
+            {"past": past_files._replace(stats=past_files.stats[:-1])},
         ),
         (ValueError, "No pressure counts yet", {"games": late}),
         (ValueError, r"No score for \['LA'\]", {"games": games_2026[games_2026["off"] != "LA"]}),

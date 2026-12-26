@@ -15,9 +15,9 @@
 --   passing: no throw or sack taken in the game.
 --   rushing, receiving: no carry or target, and no yards after a teammate's lateral. Those yards
 --     count for whoever gains them, without a carry, a target or a catch.
---   defense: not a defender. A defender has a defensive position, or a sack, a hit on the
---     quarterback, an interception or a pass defended this season, so someone who plays both ways
---     gets both sides. Tackles by anyone else come on special teams or after a turnover.
+--   defense: not a defender. A defender has a defensive position, or was in for half of the
+--     team's defensive snaps in some game, so someone who plays both ways gets both sides. Others
+--     make a tackle after a turnover, or go in to knock down one last throw.
 -- Expected points (EPA) are averages over the plays in player_plays.sql, two-point tries included.
 with box_scores as (
     select *
@@ -25,7 +25,8 @@ with box_scores as (
     where season_type = 'REG' and week <= getvariable('through_week')
 ),
 snaps as (
-    select gsis_id as player_id, snap_counts.game_id, snap_counts.week, defense_snaps,
+    select gsis_id as player_id, snap_counts.game_id, snap_counts.week,
+           defense_snaps, defense_pct,
            -- Pro Football Reference keeps the Raiders as OAK before 2020; box scores use LV
            if(snap_counts.team = 'OAK', 'LV', snap_counts.team) as team,
            100 * if(defense_snaps > offense_snaps, defense_pct, offense_pct) as snap_share
@@ -43,10 +44,9 @@ expected_points as (
     group by all
 ),
 defenders as (
-    select distinct player_id
-    from box_scores
-    where position_group in ('DL', 'LB', 'DB')
-       or def_sacks > 0 or def_qb_hits > 0 or def_interceptions > 0 or def_pass_defended > 0
+    select player_id from box_scores where position_group in ('DL', 'LB', 'DB')
+    union
+    select player_id from snaps where defense_pct >= 0.5
 ),
 played as (
     select * exclude (week, team),
