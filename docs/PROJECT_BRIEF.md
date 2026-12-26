@@ -120,7 +120,7 @@ The design is our own: do not copy another site's code, wording, logo, colors or
 - Color carries meaning: one color for good, one for bad, grey for the rest.
 - Every number links to the plays behind it.
 - Light theme only (D-010), and phone first.
-- Every team's main colors, all over the site (D-011). No team logos or player photos: others own them.
+- Every team's main colors, all over the site (D-011). No team logos: others own them. Player photos only when they are free to use, credited and not from an old team (D-020).
 
 ## 8. Data rules
 
