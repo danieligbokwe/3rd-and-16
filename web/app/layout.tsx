@@ -48,7 +48,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <a href="https://github.com/nflverse/nflverse-data">nflverse</a> (
               <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY 4.0</a>). Pressure, hits
               and yards before contact from{" "}
-              <a href="https://www.pro-football-reference.com/">Pro Football Reference</a>.
+              <a href="https://www.pro-football-reference.com/">Pro Football Reference</a>. Schedule
+              and betting lines from <a href="https://github.com/nflverse/nfldata">nfldata</a>.
             </p>
             <p>
               {site.name} is an independent fan site. It is not affiliated with the NFL or its

@@ -1,6 +1,6 @@
 # Unit scores
 
-Our own ratings for each part of a team. They are the site's signature and appear on the home page, team pages, matchup previews and leaderboards.
+Our own ratings for each part of a team. They are the site's signature and appear on the home page, the five ranking pages and every team page.
 
 ## The scale
 
@@ -35,7 +35,7 @@ Both steps use regression with regularization, from BA 810 Labs 2 and 4 to 7 and
 
 ## First version, 2026 weeks 1 to 15
 
-Built by `models/unit_scores/`, which gives the same results as the prototype when the uncharted games are counted as zero, as the prototype did. Saved weights: `models/unit_scores/weights/`. Test results: `models/unit_scores/validation.csv`.
+Built by `models/unit_scores/`. Saved weights: `models/unit_scores/weights/`. Test results: `models/unit_scores/validation.csv`.
 
 | Rank | Offensive line | Pass rush | Defensive front | Secondary | Overall defense |
 |---|---|---|---|---|---|
@@ -47,7 +47,7 @@ The Rams line comes out first, with 143 for run blocking.
 
 ## Does it work?
 
-Trained on past seasons only, tested on 2021 to 2025 (160 team-seasons). The score uses weeks 1 to 9 and is compared with weeks 10 on. 0 means no link and 1 means a perfect link. "Plain stat" is the unadjusted early-season version of the same outcome.
+Trained on past seasons only, tested on 2021 to 2025 (160 team-seasons). The score uses weeks 1 to 9 and is compared with weeks 10 on. 0 means no link and 1 means a perfect link. "Plain stat" is the unadjusted early-season version of the same outcome. The last column is how closely scores from odd weeks and from even weeks agree.
 
 | Score | Link to later results (95% range) | Plain stat | Odd weeks vs even weeks |
 |---|---|---|---|
@@ -59,7 +59,7 @@ Trained on past seasons only, tested on 2021 to 2025 (160 team-seasons). The sco
 | Secondary | 0.16 (0.02 to 0.29) | 0.22 | 0.23 |
 
 - **Every score carries some signal, but none clearly beats its plain stat yet.** Pass rush comes closest: its lead has a 95% range of 0.006 to 0.145, too thin to count on with six scores tested. Do not claim that any score beats its plain stat. Today their value is one fair, opponent-adjusted number per unit.
-- **Run blocking** did worse than plain rushing success rate. Try adding success rate, or fewer inputs. Its weight on stuffed runs also points the wrong way, probably because stuffs overlap with line yards; fix that before showing what drives the score.
+- **Run blocking** did worse than plain rushing success rate. Try adding success rate, or fewer inputs. Its weight on stuffed runs also points the wrong way, probably because stuffs overlap with line yards; the site says so until it is fixed.
 - **Secondary is the weakest.** Pass defense swings a lot from year to year and half to half. Like every score for now, it is labeled "how they have played," not a forecast (D-008).
 - Not compared with ESPN or the betting line yet.
 - The odd and even check used weights fitted on all seasons, so it is slightly generous.
@@ -75,9 +75,9 @@ Trained on past seasons only, tested on 2021 to 2025 (160 team-seasons). The sco
 
 A change ships only if it does better on later seasons. Record the before and after.
 
-## On the site
+## Still to come on the site
 
-- Rank, score, weekly trend line, and the measures that pushed it up or down.
+- The measures that pushed each score up or down.
 - A "how sure are we" note, wider early in the season.
 - Matchup previews put units head to head: Rams pass blocking against Vikings pass rush.
 - A public method page with the table above, updated each summer.

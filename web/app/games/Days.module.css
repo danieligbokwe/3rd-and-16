@@ -12,7 +12,7 @@
 .day h2 {
   position: sticky;
   z-index: 1;
-  top: 0;
+  top: var(--header);
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -167,7 +167,7 @@
 
   .slot h3 {
     position: sticky;
-    top: 68px;
+    top: calc(var(--header) + 68px);
     align-self: start;
   }
 

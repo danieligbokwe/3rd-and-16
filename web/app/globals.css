@@ -16,6 +16,16 @@
   /* Around team colors, so white and pale ones still show */
   --edge: rgb(17 17 17 / 0.28);
   --gutter: 16px;
+  /* Depth: frosted glass over team colors and photos, and soft shadows under cards (D-019) */
+  --page: #f2f3f5;
+  --glass: rgb(255 255 255 / 0.76);
+  --glass-edge: rgb(255 255 255 / 0.9);
+  --blur: blur(22px) saturate(1.7);
+  --low: 0 1px 2px rgb(17 17 17 / 0.05), 0 12px 32px -14px rgb(17 17 17 / 0.2);
+  --high: 0 2px 6px rgb(17 17 17 / 0.08), 0 28px 56px -18px rgb(17 17 17 / 0.42);
+  --round: 18px;
+  /* How much of the window the site's header covers while scrolling */
+  --header: 0px;
 }
 
 @media (width >= 760px) {
@@ -33,7 +43,7 @@
 html {
   /* Keeps a focused row clear of the ranking table's sticky header. That is 64px tall, or 78px if
      a column label ever takes four lines */
-  scroll-padding-top: 88px;
+  scroll-padding-top: calc(var(--header) + 88px);
   -webkit-text-size-adjust: 100%;
 }
 
@@ -118,7 +128,12 @@ button {
 /* Header */
 
 .masthead {
-  border-bottom: 4px solid var(--brand);
+  position: relative;
+  z-index: 20;
+  border-bottom: 1px solid rgb(17 17 17 / 0.08);
+  background: rgb(255 255 255 / 0.78);
+  box-shadow: 0 10px 28px -18px rgb(17 17 17 / 0.45);
+  backdrop-filter: var(--blur);
 }
 
 .masthead .wrap {
@@ -151,12 +166,37 @@ button {
 }
 
 .tabs a:hover {
-  background: var(--shade);
+  background: rgb(17 17 17 / 0.07);
 }
 
 .tabs a[aria-current] {
   background: var(--brand);
   color: #fff;
+}
+
+@media (width >= 560px) {
+  :root {
+    --header: 64px;
+  }
+
+  .masthead {
+    position: sticky;
+    top: 0;
+  }
+
+  .masthead .brand {
+    min-height: 63px;
+  }
+
+  .tabs {
+    align-items: center;
+    gap: 4px;
+  }
+
+  .tabs a {
+    min-height: 42px;
+    border-radius: 999px;
+  }
 }
 
 /* Four tabs do not fit beside the name on a phone, so they get their own row, edge to edge */

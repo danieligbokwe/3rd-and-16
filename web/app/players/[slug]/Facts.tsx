@@ -1,8 +1,7 @@
 import { teamByCode } from "@/lib/data";
 import type { pageOf } from "@/lib/player-pages";
-import { listOf } from "@/lib/player-words";
 import type { Player } from "@/lib/players";
-import { birthday, ordinal } from "@/lib/words";
+import { birthday, listOf, ordinal } from "@/lib/words";
 import styles from "./Facts.module.css";
 
 type Props = { player: Player; page: ReturnType<typeof pageOf> };

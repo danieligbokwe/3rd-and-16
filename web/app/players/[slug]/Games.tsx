@@ -3,9 +3,9 @@ import { TeamCode } from "@/components/TeamCode";
 import { season, teamByCode, throughWeek } from "@/lib/data";
 import type { pageOf } from "@/lib/player-pages";
 import { BOARDS, formatStat, PLAYER_STATS, type BoardKey } from "@/lib/player-stats";
-import { listOf, resultWords } from "@/lib/player-words";
+import { resultWords } from "@/lib/player-words";
 import type { Player, PlayerGame } from "@/lib/players";
-import { count } from "@/lib/words";
+import { count, listOf } from "@/lib/words";
 import { shownBoards } from "./parts";
 import styles from "./Tables.module.css";
 

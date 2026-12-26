@@ -1,7 +1,7 @@
 import { groups, type Compared } from "@/lib/player-pages";
 import { boardWith, GROUPS } from "@/lib/player-page-words";
 import { hasNone, PLAYER_STATS } from "@/lib/player-stats";
-import { listOf } from "@/lib/player-words";
+import { listOf } from "@/lib/words";
 
 /**
  * Fewer plays than this say little: one long touchdown or one interception decides the average.

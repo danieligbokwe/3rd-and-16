@@ -69,6 +69,10 @@
   font: 700 clamp(28px, 3.6vw, 42px)/1.06 var(--font-display), sans-serif;
   text-wrap: balance;
 }
+.jobs {
+  max-width: 44em;
+  margin-top: 12px;
+}
 
 .section {
   padding-top: 52px;

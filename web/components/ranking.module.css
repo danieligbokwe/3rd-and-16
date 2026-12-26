@@ -73,7 +73,7 @@
 
 .table thead th {
   position: sticky;
-  top: 0;
+  top: var(--header);
   z-index: 2;
   height: 64px;
   padding-bottom: 6px;
@@ -150,6 +150,9 @@
 .table .measure {
   width: 76px;
   text-align: right;
+}
+.table .longTitle {
+  width: 124px;
 }
 
 .table .measure button {

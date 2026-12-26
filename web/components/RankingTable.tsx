@@ -47,7 +47,7 @@ type Props = {
   season: number;
   throughWeek: number;
   trendFromWeek: number;
-  /** How many games nobody charted, so the pressure numbers go without them. */
+  /** How many games nobody recorded pressure in, so the scores go without it there. */
   gamesLeftOut: number;
   /** Shown just above the table. */
   children?: ReactNode;
@@ -78,9 +78,11 @@ export function RankingTable(props: Props) {
     setOpen((now) => (now.includes(team) ? now.filter((t) => t !== team) : [...now, team]));
   }
 
-  function columnClass({ key, extra }: Column) {
+  function columnClass({ key, label, extra }: Column) {
     if (!extra) return styles[key];
-    return key === sortKey ? styles.measure : `${styles.measure} ${styles.wide}`;
+    // A long title gets a wider column, or it would wrap into five lines
+    const width = label.length > 20 ? styles.longTitle : "";
+    return `${styles.measure} ${width} ${key === sortKey ? "" : styles.wide}`;
   }
 
   return (
@@ -131,11 +133,9 @@ export function RankingTable(props: Props) {
           {gamesLeftOut > 0 && (
             <>
               {" "}
-              Pressure numbers leave out{" "}
-              <a href={`#${definitionId("left_out")}`}>
-                {count(gamesLeftOut, "game")} that nobody charted
-              </a>
-              .
+              Scores go without pressure numbers in{" "}
+              <a href={`#${definitionId("left_out")}`}>{count(gamesLeftOut, "game")}</a>, because
+              nobody recorded them.
             </>
           )}{" "}
           <a className={styles.phoneMeanings} href="#numbers">

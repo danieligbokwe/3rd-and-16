@@ -116,11 +116,11 @@ def find_problems(
 
 
 def find_unusual_numbers(con: duckdb.DuckDBPyConnection) -> list[str]:
-    """List half-loaded games and league averages unlike any past season's at the same week.
+    """List half-loaded games, late pressure counts, and averages unlike any past season's.
 
-    An average may pass the lowest or highest past season by the width of that range. Leaving
-    out each season since 2018 in turn, that rule wrongly stopped 2 of 705 checks, both in week 18,
-    which only five seasons have had. With no extra room it was 180.
+    An average may pass the lowest or highest past season at the same week by the width of that
+    range. Leaving out each season since 2018 in turn, that rule wrongly stopped 2 of 705 checks,
+    both in week 18, which only five seasons have had. With no extra room it was 180.
 
     Args:
         con: Holds `plays`, and `team_games` for the finished weeks only.
