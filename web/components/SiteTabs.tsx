@@ -3,19 +3,21 @@
 import { usePathname } from "next/navigation";
 import { PageLink } from "./PageLink";
 
+/** The main menu, in Daniel's order (D-014). The front page is the players page. */
 const TABS = [
-  { label: "Home", href: "/", section: "/" },
-  { label: "Rankings", href: "/rankings/offensive-line/", section: "/rankings/" },
+  { label: "Players", href: "/", section: "/players/" },
   { label: "Teams", href: "/teams/", section: "/teams/" },
+  { label: "Rankings", href: "/rankings/offensive-line/", section: "/rankings/" },
+  { label: "Games", href: "/games/", section: "/games/" },
 ];
 
-/** The main menu. A tab stays marked on every page inside its section. */
+/** A tab stays marked on every page inside its section. */
 export function SiteTabs() {
   const path = usePathname();
 
   function current({ href, section }: (typeof TABS)[number]) {
     if (path === href) return "page";
-    return section !== "/" && path.startsWith(section) ? "true" : undefined;
+    return path.startsWith(section) ? "true" : undefined;
   }
 
   return (

@@ -44,7 +44,7 @@
 .links a {
   display: inline-block;
   padding-block: 4px;
-  color: var(--leather);
+  color: var(--brand);
 }
 
 /* On a phone each row's details link to these instead */

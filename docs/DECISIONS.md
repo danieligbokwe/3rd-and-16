@@ -13,8 +13,11 @@ Choices Daniel approved. Cite the ID in code. Open questions are in section 9 of
 | D-007 | 2026-12-25 | Analytics | Unit score method, version 1, as described in `UNIT_SCORES.md`. Pass and run count equally in the offensive line and defensive front (settles P-6) | One fair, opponent-adjusted number per unit |
 | D-008 | 2026-12-25 | Analytics | Every unit score is described as how a team has played, not as a forecast (settles P-7) | No score clearly beats its plain stat on later weeks yet |
 | D-009 | 2026-12-25 | Engineering | Host the site on Cloudflare's free plan, starting on its free web address | The site and its data sit in one place at $0 a month to start |
-| D-010 | 2026-12-25 | Design | The site has a light theme only, in football leather brown and chalk white | Daniel does not want dark pages or a green background |
+| D-010 | 2026-12-25 | Design | The site has a light theme only. Its first colors, leather brown and chalk white, were replaced by D-013 | Daniel does not want dark pages or a green background |
 | D-011 | 2026-12-25 | Design | Every team appears in all of its main colors, across the whole site | Daniel: fans know their team by its colors |
 | D-012 | 2026-12-25 | Product | The site has a home page and tabs, and every team name opens that team's page with its overall stats. Team pages move up from stage 2 | Daniel: one ranking is a tab, not the site |
+| D-013 | 2026-12-26 | Design | The brand colors are the two lines a TV broadcast draws on the field: the blue line of scrimmage and the yellow first-down line | Daniel: brown does not suit an advanced stats site |
+| D-014 | 2026-12-26 | Product | The front page is about players: who leads in passing, rushing, receiving and defense. The tabs are Players, Teams, Rankings and Games, in that order | Daniel's layout for the site |
+| D-015 | 2026-12-26 | Product | A Games tab lists every game by date, opening on whichever is next on the day you visit. Moves up from stage 3 | Daniel: fans want to know which game is next |
 
 Next for the scores: improve run blocking.

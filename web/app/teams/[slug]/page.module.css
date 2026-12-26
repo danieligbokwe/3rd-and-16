@@ -205,22 +205,22 @@
 
 .section .uncounted td,
 .section .uncounted th {
-  background: var(--chalk);
+  background: var(--shade);
 }
 
 /* Lines the marked rows up with the rest, with a little color showing on each side */
 .uncounted tr > :first-child {
-  box-shadow: -10px 0 0 var(--chalk);
+  box-shadow: -10px 0 0 var(--shade);
 }
 
 .uncounted tr > :last-child {
-  box-shadow: 10px 0 0 var(--chalk);
+  box-shadow: 10px 0 0 var(--shade);
 }
 
 .uncounted tr > :only-child {
   box-shadow:
-    -10px 0 0 var(--chalk),
-    10px 0 0 var(--chalk);
+    -10px 0 0 var(--shade),
+    10px 0 0 var(--shade);
 }
 
 .where {

@@ -113,7 +113,7 @@
 }
 
 .row:hover {
-  background: var(--chalk);
+  background: var(--shade);
 }
 
 .table [data-mine="true"] {
@@ -246,7 +246,7 @@
   align-items: center;
   min-height: 44px;
   margin-top: 8px;
-  color: var(--leather);
+  color: var(--brand);
   font-weight: 600;
 }
 
@@ -290,7 +290,7 @@
 
   .phoneMeanings {
     display: inline;
-    color: var(--leather);
+    color: var(--brand);
   }
 
   .tools {

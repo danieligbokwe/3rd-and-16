@@ -20,7 +20,7 @@
 
 .units a[aria-current] {
   border-color: var(--line);
-  color: var(--leather);
+  color: var(--brand);
 }
 
 @media (width < 760px) {

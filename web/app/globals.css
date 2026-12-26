@@ -1,19 +1,20 @@
-/* Light only (D-010): white and chalk, with football leather for the brand */
+/* Light only (D-010). The two brand colors are the lines a TV broadcast draws on the field: the blue
+   line of scrimmage and the yellow first-down line (D-013) */
 :root {
   --bg: #ffffff;
-  --chalk: #f5f1ea;
-  --chosen: #f3e6d8;
-  --text: #211a16;
-  --muted: #655b54;
-  --rule: #ddd5cb;
-  --grid: #e8e2d9;
-  --control: #8b8078;
-  --leather: #8a4620;
+  --shade: #f1f5fb;
+  --chosen: #dfeaff;
+  --text: #0c1626;
+  --muted: #536079;
+  --rule: #d2dae6;
+  --grid: #e3e9f2;
+  --control: #76839a;
+  --brand: #0b57f0;
   --line: #ffc20e;
-  --up: #1c5fd1;
-  --down: #c8322a;
+  --up: #0b57f0;
+  --down: #d02f2a;
   /* Around team colors, so white and pale ones still show */
-  --edge: rgb(33 26 22 / 0.3);
+  --edge: rgb(12 22 38 / 0.28);
   --gutter: 16px;
 }
 
@@ -117,7 +118,7 @@ button {
 /* Header */
 
 .masthead {
-  border-bottom: 4px solid var(--leather);
+  border-bottom: 4px solid var(--brand);
 }
 
 .masthead .wrap {
@@ -131,7 +132,7 @@ button {
   align-items: center;
   gap: 10px;
   min-height: 60px;
-  color: var(--leather);
+  color: var(--brand);
   font: 700 28px/1 var(--font-display), sans-serif;
   text-decoration: none;
   white-space: nowrap;
@@ -150,28 +151,35 @@ button {
 }
 
 .tabs a:hover {
-  background: var(--chalk);
+  background: var(--shade);
 }
 
 .tabs a[aria-current] {
-  background: var(--leather);
+  background: var(--brand);
   color: #fff;
 }
 
-@media (width < 480px) {
+/* Four tabs do not fit beside the name on a phone, so they get their own row, edge to edge */
+@media (width < 560px) {
+  .masthead .wrap {
+    flex-wrap: wrap;
+  }
+
   .brand {
-    gap: 6px;
-    font-size: 22px;
+    min-height: 52px;
+  }
+
+  .tabs {
+    flex: 1 0 100%;
+    margin-inline: calc(-1 * var(--gutter));
+    border-top: 1px solid var(--rule);
   }
 
   .tabs a {
-    padding-inline: 10px;
-    font-size: 18px;
-  }
-
-  .tabs a:last-child {
-    margin-right: calc(-1 * var(--gutter));
-    padding-right: var(--gutter);
+    flex: 1;
+    justify-content: center;
+    min-height: 44px;
+    padding-inline: 4px;
   }
 }
 
@@ -214,7 +222,7 @@ button {
 .footer {
   margin-top: 72px;
   padding-block: 28px 40px;
-  background: var(--chalk);
+  background: var(--shade);
   color: var(--muted);
   font-size: 14px;
 }
