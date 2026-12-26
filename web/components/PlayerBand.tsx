@@ -1,10 +1,10 @@
 import type { CSSProperties, ReactNode } from "react";
-import { teamLight } from "@/lib/colors";
+import { stripeScale, teamLight } from "@/lib/colors";
 import { teamByCode } from "@/lib/data";
 import { photoOf } from "@/lib/photos";
 import { splitName } from "@/lib/player-stats";
 import type { Player } from "@/lib/players";
-import { PhotoCredit, PlayerArt } from "./PlayerArt";
+import { jerseyNumber, PhotoCredit, PlayerArt, PlayerPhoto } from "./PlayerArt";
 import styles from "./PlayerBand.module.css";
 
 type Props = {
@@ -14,24 +14,36 @@ type Props = {
   hasCards?: boolean;
 };
 
-/** The full width of the page in a player's team colors, lit: words on the left, art on the right. */
+/**
+ * The full width of the page in a player's team colors: the photo or the jersey number on one side of
+ * the helmet stripe, and the words in the shade on the other. On a phone the words come below.
+ */
 export function PlayerBand({ player, children, hasCards = false }: Props) {
   const { colors } = teamByCode(player.team);
+  const hasPhoto = Boolean(photoOf(player));
   return (
     <section
       className={styles.band}
-      style={teamLight(colors)}
+      style={{ ...teamLight(colors), "--scale": stripeScale(colors) } as CSSProperties}
       data-cards={hasCards}
-      data-photo={Boolean(photoOf(player))}
+      data-photo={hasPhoto}
     >
       <PlayerArt player={player} colors={colors} />
       <div className="wrap">
-        <div className={styles.plate}>{children}</div>
-        {!hasCards && (
-          <div className={styles.credit}>
-            <PhotoCredit player={player} />
-          </div>
-        )}
+        <PlayerPhoto player={player} colors={colors} />
+        <div className={styles.plate}>
+          {hasPhoto && (
+            <span className={styles.number} aria-hidden="true">
+              {jerseyNumber(player)}
+            </span>
+          )}
+          {children}
+          {!hasCards && (
+            <div className={styles.credit}>
+              <PhotoCredit player={player} />
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );

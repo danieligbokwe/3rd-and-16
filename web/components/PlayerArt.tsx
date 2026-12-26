@@ -1,53 +1,62 @@
 import type { CSSProperties } from "react";
-import { helmetBands, stripeScale, type TeamColor } from "@/lib/colors";
+import { helmetBands, type TeamColor } from "@/lib/colors";
 import { photoOf, photoPath } from "@/lib/photos";
 import type { Player } from "@/lib/players";
 import styles from "./PlayerArt.module.css";
 
+type Props = { player: Player; colors: TeamColor[] };
+
+/** The bands of the helmet stripe, for a parent that lays them out. */
+const Bands = ({ colors }: { colors: TeamColor[] }) =>
+  helmetBands(colors).map(({ hex, width }, i) => (
+    <span key={i} style={{ background: hex, flexGrow: width }} />
+  ));
+
+/** What a player wears. One player has no number in the data and wears the letters of their position. */
+export const jerseyNumber = ({ number, position }: Player) => number ?? position;
+
 /**
- * The art in a player's band: the helmet stripe, and past it the player's photo with the jersey
- * number in front of the stripe. Without a photo the number is giant and takes its place.
- * Every size and place is decided here, so the words beside it do not depend on what it shows.
+ * Behind the photo in a player's band: a light, and the helmet stripe that keeps it apart from the
+ * words. Without a photo the jersey number stands in that light, giant.
  */
-export function PlayerArt({ player, colors }: { player: Player; colors: TeamColor[] }) {
-  const photo = photoOf(player);
-  // One player has no number in the data and wears the letters of their position
-  const number = player.number ?? player.position;
+export function PlayerArt({ player, colors }: Props) {
+  const number = jerseyNumber(player);
+  const hasPhoto = Boolean(photoOf(player));
   return (
-    <div className={styles.art} style={{ "--scale": stripeScale(colors) } as CSSProperties}>
-      <div className={styles.panel}>
-        <div className={styles.slant}>
-          <span className={styles.stripe} aria-hidden="true">
-            {helmetBands(colors).map(({ hex, width }, i) => (
-              <span key={i} style={{ background: hex, flexGrow: width }} />
-            ))}
-          </span>
-          <span className={styles.window} data-photo={Boolean(photo)}>
-            {photo && (
-              // eslint-disable-next-line @next/next/no-img-element -- it is already the right size
-              <img src={photoPath(player)} alt={photo.alt} fetchPriority="high" />
-            )}
-          </span>
-        </div>
-        {!photo && (
-          <div aria-hidden="true">
-            <span className={styles.echo}>{number}</span>
-            <span
-              className={styles.giant}
-              style={{ "--digits": String(number).length } as CSSProperties}
-              data-letters={player.number === null}
-              data-number={number}
-            >
-              {number}
-            </span>
-          </div>
-        )}
+    <div className={styles.art} data-photo={hasPhoto} aria-hidden="true">
+      <div className={styles.slant}>
+        <span className={styles.stripe}>
+          <Bands colors={colors} />
+        </span>
+        <span className={styles.light}>
+          {!hasPhoto && <span className={styles.echo}>{number}</span>}
+        </span>
       </div>
-      {photo && (
-        <span className={styles.number} aria-hidden="true">
+      {!hasPhoto && (
+        <span
+          className={styles.giant}
+          style={{ "--digits": String(number).length } as CSSProperties}
+          data-letters={player.number === null}
+          data-number={number}
+        >
           {number}
         </span>
       )}
+    </div>
+  );
+}
+
+/** The player's photo, whole: nothing lies over it and nothing is cut off (D-023). */
+export function PlayerPhoto({ player, colors }: Props) {
+  const photo = photoOf(player);
+  if (!photo) return null;
+  return (
+    <div className={styles.photo}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- it is already the right size */}
+      <img src={photoPath(player)} alt={photo.alt} width="1020" height="850" fetchPriority="high" />
+      <span className={styles.bar} aria-hidden="true">
+        <Bands colors={colors} />
+      </span>
     </div>
   );
 }

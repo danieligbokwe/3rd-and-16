@@ -98,7 +98,7 @@ export default async function PlayerPage(props: Props) {
               {season} regular season, {count(player.games, "game")}, through week {throughWeek}.
               {minimum &&
                 ` Averages need ${minimumWords(main, minimum)} to be ranked${qualified ? "" : `, and ${splitName(player.name).last} has ${stats[minimum.stat].value}`}.`}{" "}
-              Small bars show each game.
+              Ranks include every position. Small bars show each game.
               {side.length > 0 && ` Also ${listOf(side)}.`}
             </p>
             <PhotoCredit player={player} />
