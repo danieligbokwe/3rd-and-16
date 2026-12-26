@@ -2,7 +2,7 @@
 
 The current season is the site. Every page opens on it. Older seasons, back to 2013, sit behind a season picker as an archive.
 
-**Built so far:** finding the season and week, downloading and trimming play-by-play, the checks marked "built" below, and writing the site's data files. The rest of this page is the plan.
+**Built so far:** finding the season and week, downloading and trimming the sources, the checks marked "built" below, and writing the site's data files. The rest of this page is the plan.
 
 ## No year is ever typed in
 
@@ -32,6 +32,22 @@ GitHub Actions, once a day in season and once a week in the offseason:
 
 Source timing: play-by-play and player stats refresh nightly; FTN charting and Pro Football Reference can lag a few days. Each table shows its own "through week N." League stat corrections arrive midweek, so always rebuild the full current season.
 
+A week counts once everything the site needs for it is there. Until then the update stops and the last good pages stay up. Pro Football Reference decides how long that takes, because both the pressure numbers and the snap counts come from there.
+
+## What it writes
+
+`uv run python -m pipeline.site_data` writes five files to `web/data/`, all from the same season and week. If one fails, none of them changes.
+
+| File | What is in it | Sources besides play-by-play and the schedule |
+|---|---|---|
+| `rankings.json` | Unit scores and ranks, with weekly trends | Pressure from Pro Football Reference |
+| `teams.json` | Every team's stats, scores and results | The same |
+| `games.json` | Every game: when, the score, the betting favorite and the biggest mismatch | Unit scores |
+| `players.json` | Leaders, full lists, and each listed player's season and games | Weekly player stats, rosters, snap counts |
+| `player_pages.json` | How each of them compares with others at the position, splits, throws and runs by place on the field, penalties and career | The same, plus season stats since 1999 and snap counts since 2013 |
+
+Player files of finished seasons are downloaded once and kept in `data/raw/past/`. This season's are downloaded on every run.
+
 ## Storage
 
 ```
@@ -56,6 +72,15 @@ predictions/season=2026/week=15 saved before kickoff, never edited
 - At most one pass or run has no expected points, the most in any season since 2018. **Built.**
 - No player is listed twice in one game of the pressure files. **Built.**
 - Pressure counts are in for every game, apart from the few that nobody charts (D-018). When more than half of a week is blank, the counts are only late and the update waits. **Built.**
+- Player data matches the plays. **Built:**
+  - Both teams of every finished game have box scores and snap counts. A player file is often a day behind the plays, and this is what stops it.
+  - Yards, touchdowns, catches, sacks and interceptions add up to the same totals per team and game as in the plays.
+  - Nobody is listed twice in a game, and at most 1% of player games lack a snap count or a place on the roster.
+- Player pages are complete. **Built:**
+  - Home and away, each down, each score situation and each half add up to the player's season.
+  - No past season is missing from every career, which is how a damaged file would show.
+  - Every position has 15 to 130 players to compare. Since 2018 it has been 25 to 97.
+- A download that breaks off halfway does not replace the last good file. **Built.**
 - Unit scores average 100 in each season.
 - Known answers still match, such as the QB leaderboard in section 2 of `PROJECT_BRIEF.md`.
 

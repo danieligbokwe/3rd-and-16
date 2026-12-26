@@ -12,6 +12,10 @@ RELEASES_URL = "https://github.com/nflverse/nflverse-data/releases/download"
 
 # Pro Football Reference's weekly pressure counts start here, so unit scores do too
 FIRST_PRESSURE_SEASON = 2018
+# The oldest season of nflverse's season stats, and of Pro Football Reference's snap counts. There
+# is a snap count file for 2012 as well, but it is empty.
+FIRST_STATS_SEASON = 1999
+FIRST_SNAPS_SEASON = 2013
 
 # Games called off for good. Without this, their week would never count as complete.
 # Add the schedule's game_id, for example "2022_17_BUF_CIN".
