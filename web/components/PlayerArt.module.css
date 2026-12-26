@@ -187,13 +187,23 @@
     font-size: clamp(130px, 14vw, 190px);
   }
 
+  /* Fits the part of the panel that is on the screen (--room). Where that is narrow, the number moves
+     over the stripe, so it stays clear of the edge */
   .giant {
-    --size: clamp(250px, 33vw, 450px);
+    --room: calc(min(54vw, 760px) - var(--over));
+    --size: min(33vw, 450px, calc(var(--room) * 1.8 / var(--digits)));
+    --half: calc(var(--size) * 0.25 * var(--digits));
     top: calc((100% - var(--hang)) / 2 + 6px);
+    left: min(
+      calc(var(--stripe) + (100% - var(--stripe) - var(--over)) / 2),
+      calc(100% - var(--over) - var(--half) - 16px)
+    );
   }
 
+  /* Letters are wider than digits */
   .giant[data-letters="true"] {
-    --size: clamp(200px, 25vw, 340px);
+    --size: min(25vw, 340px, calc(var(--room) * 1.7 / var(--digits)));
+    --half: calc(var(--size) * 0.28 * var(--digits));
   }
 
   .echo {

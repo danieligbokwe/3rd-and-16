@@ -34,6 +34,7 @@ export function PlayerArt({ player, colors }: { player: Player; colors: TeamColo
             <span className={styles.echo}>{number}</span>
             <span
               className={styles.giant}
+              style={{ "--digits": String(number).length } as CSSProperties}
               data-letters={player.number === null}
               data-number={number}
             >
