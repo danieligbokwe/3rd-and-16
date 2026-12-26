@@ -10,6 +10,7 @@ import duckdb
 import pandas as pd
 
 from pipeline.config import BUILD_DIR, SQL_DIR
+from pipeline.download import download_plays, download_pressure
 
 
 def run_sql(con: duckdb.DuckDBPyConnection, name: str, **variables: object) -> pd.DataFrame:
@@ -32,6 +33,15 @@ def connect(plays_path: Path) -> duckdb.DuckDBPyConnection:
     con = duckdb.connect()
     con.read_parquet(plays_path.as_posix()).create_view("plays")
     return con
+
+
+def load_team_games(season: int) -> pd.DataFrame:
+    """Download one season and count what each offense did in each game."""
+    passing, rushing = download_pressure(season)
+    with connect(build_plays(download_plays(season), season)) as con:
+        return run_sql(
+            con, "team_games", pass_path=passing.as_posix(), rush_path=rushing.as_posix()
+        )
 
 
 def _set_variables_and_read_sql(

@@ -1,0 +1,7 @@
+unit,team_seasons,score_r,score_r_low,score_r_high,plain_stat_r,lead_over_plain_low,lead_over_plain_high,odd_even_r
+pass_block,160,0.469,0.342,0.579,0.455,-0.037,0.067,0.558
+run_block,160,0.316,0.167,0.455,0.411,-0.211,0.021,0.353
+pass_rush,160,0.292,0.145,0.429,0.227,0.001,0.137,0.344
+run_front,160,0.242,0.077,0.405,0.248,-0.115,0.11,0.45
+secondary,160,0.16,0.019,0.293,0.222,-0.152,0.027,0.234
+defense,160,0.338,0.212,0.458,0.311,-0.062,0.128,0.506

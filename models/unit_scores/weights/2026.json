@@ -1,0 +1,38 @@
+{
+  "pass_block": {
+    "off_pressure": 0.2706,
+    "off_sack": 0.0668,
+    "off_hit": 0.2085
+  },
+  "run_block": {
+    "off_line_yards": 0.365,
+    "off_stuff": 0.0512,
+    "off_before_contact": 0.0494
+  },
+  "pass_rush": {
+    "def_pressure": 0.1112,
+    "def_sack": 0.0765,
+    "def_hit": 0.1544
+  },
+  "run_front": {
+    "def_line_yards": 0.1247,
+    "def_stuff": -0.0812,
+    "def_before_contact": 0.0363
+  },
+  "secondary": {
+    "def_clean_epa": 0.152,
+    "def_cpoe": 0.0285,
+    "def_explosive_pass": 0.0325
+  },
+  "defense": {
+    "def_pressure": -0.0456,
+    "def_sack": -0.0557,
+    "def_hit": -0.046,
+    "def_line_yards": 0.0635,
+    "def_stuff": -0.047,
+    "def_before_contact": 0.1523,
+    "def_clean_epa": 0.0922,
+    "def_cpoe": 0.0466,
+    "def_explosive_pass": 0.0471
+  }
+}

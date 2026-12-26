@@ -14,10 +14,10 @@ Pressure comes from Pro Football Reference's weekly counts, which are current, s
 |---|---|---|
 | Pass blocking | Pressure, sack and hit rate allowed | Yes |
 | Run blocking | Adjusted line yards, stuffed runs, yards before contact | Yes |
-| **Offensive line** | Pass and run blocking | Yes |
+| **Offensive line** | Pass and run blocking, in equal halves | Yes |
 | Pass rush | Pressure, sack and hit rate created | Yes |
 | Run front | Line yards, stuffs and yards before contact allowed | Yes |
-| **Defensive front** | Pass rush and run front | Yes |
+| **Defensive front** | Pass rush and run front, in equal halves | Yes |
 | **Secondary** | Expected points, completion rate over expected and 20+ yard plays allowed when the passer was not sacked or hit | Yes, but weak; see below |
 | **Overall defense** | All nine defensive measures | Yes |
 
@@ -35,7 +35,7 @@ Both steps use regression with regularization, from BA 810 Labs 2 and 4 to 7 and
 
 ## First version, 2026 weeks 1 to 15
 
-Prototype results from `prototypes/unit_scores.py`. Full table: `prototypes/unit_scores_2026.csv`.
+Built by `models/unit_scores/`, which gives the same results as the prototype. Saved weights: `models/unit_scores/weights/`. Test results: `models/unit_scores/validation.csv`.
 
 | Rank | Offensive line | Pass rush | Defensive front | Secondary | Overall defense |
 |---|---|---|---|---|---|
@@ -58,9 +58,10 @@ Trained on past seasons only, tested on 2021 to 2025 (160 team-seasons). The sco
 | Run front | 0.24 (0.08 to 0.40) | 0.25 | 0.45 |
 | Secondary | 0.16 (0.02 to 0.29) | 0.22 | 0.23 |
 
-- **Every score carries some signal, but none clearly beats its plain stat yet.** Do not claim that it does. Today their value is one fair, opponent-adjusted number per unit.
-- **Run blocking** did worse than plain rushing success rate. Try adding success rate, or fewer inputs.
-- **Secondary is the weakest.** Pass defense swings a lot from year to year and half to half. Label it "how they have played," not a forecast.
+- **Every score carries some signal, but none clearly beats its plain stat yet.** Pass rush comes closest: its lead has a 95% range of 0.001 to 0.137, too thin to count on with six scores tested. Do not claim that any score beats its plain stat. Today their value is one fair, opponent-adjusted number per unit.
+- **Run blocking** did worse than plain rushing success rate. Try adding success rate, or fewer inputs. Its weight on stuffed runs also points the wrong way, probably because stuffs overlap with line yards; fix that before showing what drives the score.
+- **Secondary is the weakest.** Pass defense swings a lot from year to year and half to half. Like every score for now, it is labeled "how they have played," not a forecast (D-008).
+- Not compared with ESPN or the betting line yet.
 - The odd and even check used weights fitted on all seasons, so it is slightly generous.
 
 ## Improve in this order
