@@ -94,6 +94,16 @@ def test_plain_stats_come_from_the_right_side(week_15: dict, games_2026: pd.Data
     assert shown("defense", "MIN") == {
         "epa_per_play_allowed": round(against["epa_sum"] / against["plays"], 2)
     }
+    assert shown("defensive_front", "MIN") == {
+        "pressure_rate": round(100 * against["pressures"] / against["dropbacks"], 1),
+        "run_success_rate_allowed": round(100 * against["rush_success"] / against["carries"], 1),
+    }
+    assert shown("secondary", "MIN") == {
+        "clean_epa_allowed": round(against["clean_epa"] / against["clean_dropbacks"], 2),
+        "explosive_pass_rate_allowed": round(
+            100 * against["explosive"] / against["clean_dropbacks"], 1
+        ),
+    }
 
 
 def test_movement_counts_places_gained() -> None:

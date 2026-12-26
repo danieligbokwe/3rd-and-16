@@ -47,9 +47,14 @@ predictions/season=2026/week=15 saved before kickoff, never edited
 - No duplicate plays. Every team code is one of the 32 (older Pro Football Reference files use OAK for the Raiders). **Built.**
 - Row counts and key averages stay within the range of past seasons. **Built:**
   - Plays per game, expected points per play, yards per play and completion rate are compared with every season since 2018 at the same week. Each may pass the lowest or highest season by the width of that range.
-  - Every game needs at least 90% as many plays as the shortest game on record, which catches a game with a hole in it.
+  - So is the share of dropbacks with pressure, which catches a season's counts added twice.
+  - Every game needs at least 90% as many plays as the shortest game on record.
 - Every game has its end-of-game marker, which catches one that was cut off. Every regular-season game since 2019 has the marker; six from 2018 do not, so building that season will need an exception. **Built.**
 - Each team's plays and its schedule cover the same games. **Built.**
+- Final scores are the same in the plays and the schedule, as in all 2,452 games since 2018. **Built.**
+- Every quarter has at least 20 plays. The fewest since 2018 is 27. **Built.**
+- At most one pass or run has no expected points, the most in any season since 2018. **Built.**
+- No player is listed twice in one game of the pressure files. **Built.**
 - Unit scores average 100 in each season.
 - Known answers still match, such as the QB leaderboard in section 2 of `PROJECT_BRIEF.md`.
 
