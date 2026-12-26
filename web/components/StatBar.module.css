@@ -1,4 +1,4 @@
-/* --row and --number come from the table the bars sit in */
+/* The table the bars sit in sets --row, --number, and --after-bars for any space to their right */
 .cell {
   display: flex;
   align-items: center;
@@ -53,7 +53,7 @@
 
 .labels {
   position: absolute;
-  right: 0;
+  right: var(--after-bars, 0);
   bottom: 6px;
   left: var(--number);
   color: var(--muted);

@@ -1,12 +1,20 @@
 import { BigNumber } from "@/components/Jersey";
 import { PageLink } from "@/components/PageLink";
 import { PlayerLink } from "@/components/PlayerLink";
+import { TeamCode } from "@/components/TeamCode";
 import { teamPath } from "@/components/TeamLink";
 import { HelmetSlash } from "@/components/TeamTile";
 import { striped, teamBlock } from "@/lib/colors";
-import { teamByCode, type TeamIdentity } from "@/lib/data";
-import { BOARDS, boardPath, formatStat, PLAYER_STATS, playerPath } from "@/lib/player-stats";
-import { minimumWords, splitName } from "@/lib/player-words";
+import { teamByCode } from "@/lib/data";
+import {
+  BOARDS,
+  boardPath,
+  formatStat,
+  PLAYER_STATS,
+  playerPath,
+  splitName,
+} from "@/lib/player-stats";
+import { minimumWords } from "@/lib/player-words";
 import { boardByKey, leadersOf, type LeaderList, type Minimum, type Player } from "@/lib/players";
 import styles from "./page.module.css";
 
@@ -86,15 +94,5 @@ function First({ player, value }: { player: Player; value: string }) {
       </PageLink>
       <p>{value}</p>
     </div>
-  );
-}
-
-/** "CIN", linked to the team's page and read out as the full name. */
-export function TeamCode({ team }: { team: Pick<TeamIdentity, "team" | "slug" | "name"> }) {
-  return (
-    <PageLink className={styles.code} href={teamPath(team.slug)}>
-      <span aria-hidden="true">{team.team}</span>
-      <span className="sr-only">{team.name}</span>
-    </PageLink>
   );
 }

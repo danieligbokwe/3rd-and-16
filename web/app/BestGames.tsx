@@ -1,11 +1,11 @@
 import { PageLink } from "@/components/PageLink";
 import { PlayerLink } from "@/components/PlayerLink";
+import { TeamCode } from "@/components/TeamCode";
 import { teamPath } from "@/components/TeamLink";
 import { teamByCode, throughWeek } from "@/lib/data";
 import { BOARDS } from "@/lib/player-stats";
 import { amount, gameLines, resultWords } from "@/lib/player-words";
 import { weekBest, type GameList } from "@/lib/players";
-import { TeamCode } from "./Leaders";
 import styles from "./page.module.css";
 
 /** The best games anyone had in the latest week, three for each part of the game. */

@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
+import { BoardLinks } from "@/components/BoardLinks";
 import { DefinitionLinks, Definitions, type Definition } from "@/components/Definitions";
-import { PlayerTable } from "@/components/PlayerTable";
-import { SectionLinks } from "@/components/SectionLinks";
+import { PlayerTable, type PlayerRow } from "@/components/PlayerTable";
 import { identity, season, smallSample, teams, throughWeek } from "@/lib/data";
 import { pageMetadata } from "@/lib/metadata";
-import { BOARDS, boardPath, PLAYER_STATS, statId, type BoardKey } from "@/lib/player-stats";
+import {
+  BOARDS,
+  hasNone,
+  PLAYER_STATS,
+  statId,
+  type BoardKey,
+} from "@/lib/player-stats";
 import { leadSentence, listHeadline, minimumWords } from "@/lib/player-words";
 import { boardByKey, leadersOf, type Player } from "@/lib/players";
 
@@ -19,8 +25,12 @@ export function boardMetadata(board: BoardKey): Metadata {
 }
 
 /** Only what the table needs, so the page stays small. */
-function toRow(board: BoardKey, { slug, name, number, position, team, boards }: Player) {
-  return { slug, name, number, position, team, stats: boards[board]!.stats };
+function toRow(board: BoardKey, { slug, name, number, position, team, boards }: Player): PlayerRow {
+  const stats = Object.entries(boards[board]!.stats).map(([key, { value, rank }]) => [
+    key,
+    { value, rank: hasNone(board, key, value) ? null : rank },
+  ]);
+  return { slug, name, number, position, team, stats: Object.fromEntries(stats) };
 }
 
 /** A full list of players at one part of the game. */
@@ -33,18 +43,13 @@ export function BoardPage({ board }: { board: BoardKey }) {
     term: PLAYER_STATS[board][stat].label,
     meaning: PLAYER_STATS[board][stat].meaning,
   }));
-  const perGame = minimum && minimumWords(board, { ...minimum, now: minimum.per_team_game });
   const listed = minimum
-    ? `Minimum to be listed: ${perGame} for each game the team has played, ${minimum.now} by now.`
+    ? `At least ${minimumWords(board, minimum)} to be listed, the league’s own minimum: ${minimum.per_team_game} for each game the team has played.`
     : "Listed: everyone in the league’s top 25 in at least one of these numbers.";
 
   return (
     <div className="wrap">
-      <SectionLinks
-        label="Full lists"
-        links={BOARDS.map(({ key, label: text }) => ({ href: boardPath(key), label: text }))}
-        current={boardPath(board)}
-      />
+      <BoardLinks current={board} />
 
       <section className="opening">
         <p className="when">
@@ -52,7 +57,7 @@ export function BoardPage({ board }: { board: BoardKey }) {
         </p>
         <h1>{listHeadline(mainList)}</h1>
         <p className="lede">
-          {otherLists.map(leadSentence).join(" ")} This is the season so far, not a forecast.
+          {otherLists.map((list) => leadSentence(list, mainList.leaders[0].player)).join(" ")} This is the season so far, not a forecast.
         </p>
         {smallSample && <p className="early">{smallSample}</p>}
       </section>

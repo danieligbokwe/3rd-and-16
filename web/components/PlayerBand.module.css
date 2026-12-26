@@ -1,8 +1,10 @@
 .band {
-  --big-number: 152px;
+  --big-number: 122px;
+  --number-right: 42px;
   --slash-lean: -9deg;
-  --slash-right: 14px;
-  --slash-width: 30px;
+  --slash-right: 10px;
+  --slash-width: 28px;
+  position: relative;
   overflow: hidden;
   border-bottom: 1px solid var(--edge);
 }
@@ -11,9 +13,10 @@
   position: relative;
 }
 
-.inside > :nth-child(2) {
-  top: 24px;
-  right: var(--gutter);
+/* The jersey number. On a phone it ends above the last name, so the longest one fits under it */
+.inside > :first-child {
+  top: 22px;
+  right: var(--number-right);
 }
 
 .words {
@@ -57,17 +60,19 @@
 }
 
 @media (width >= 760px) {
+  /* On a very wide screen the stripe stays beside the number. The page's content is at most 1168px
+     wide with its margins, and half of that is 584px */
   .band {
     --big-number: clamp(260px, 35vw, 450px);
+    --number-right: clamp(70px, 10.5vw, 138px);
     --slash-lean: -18deg;
-    --slash-right: 4px;
+    --slash-right: max(4px, calc(50% - 580px));
     --slash-width: clamp(60px, 8vw, 100px);
   }
 
-  .inside > :nth-child(2) {
+  .inside > :first-child {
     top: auto;
-    right: clamp(70px, 10.5vw, 138px);
-    bottom: 26px;
+    bottom: 32px;
   }
 
   .words {

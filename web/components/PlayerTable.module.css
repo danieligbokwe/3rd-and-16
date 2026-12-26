@@ -1,17 +1,126 @@
-/* Only what differs from the rankings. The rest of the look is in ranking.module.css */
+/* Only what differs from the team rankings. The rest of the look is in ranking.module.css, which has
+   the same breakpoints. "table.table" and "label.sort" are there to win over that file */
 
-.table {
-  --number: 56px;
-  /* Each stat is as wide as the longest word above it, and the main one takes what is left */
-  table-layout: auto;
+label.sort {
+  display: none;
+}
+
+table.table {
+  --number: 52px;
+  --after-bars: 20px;
 }
 
 .table .rank {
-  width: 40px;
-  padding-right: 8px;
   font-weight: 600;
 }
 
-.table .player {
-  width: 264px;
+.table .player > div {
+  display: flex;
+  align-items: center;
+}
+
+/* The headings are close together, so the one the list is sorted by has to stand out */
+.table [aria-sort] button {
+  color: var(--brand);
+}
+
+.table td.sorted {
+  font-weight: 600;
+}
+
+/* The rest of a long list */
+
+.rest {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 16px;
+  border: 1px solid var(--control);
+  border-radius: 3px;
+  color: var(--brand);
+  font-weight: 600;
+}
+
+.rest:hover {
+  background: var(--shade);
+}
+
+/* Some stats have no room here, so the list needs another way to be sorted by them */
+@media (width < 1080px) {
+  label.sort {
+    display: grid;
+  }
+
+  .table .widest {
+    display: none;
+  }
+}
+
+@media (width >= 760px) {
+  /* Each stat is as wide as the longest word above it, and the bars take all that is left */
+  table.table {
+    table-layout: auto;
+  }
+
+  .table .main {
+    width: 100%;
+    padding-right: var(--after-bars);
+  }
+
+  .table .stat {
+    width: auto;
+  }
+
+  .table .rank {
+    padding-right: 16px;
+  }
+
+  .table .player > div {
+    padding-right: 12px;
+  }
+
+  /* The arrow goes in the gap beside the label, so sorting moves nothing */
+  .table .stat button {
+    position: relative;
+  }
+
+  .table .stat button svg {
+    position: absolute;
+    bottom: 1px;
+    left: 0;
+  }
+}
+
+/* Phone: the name takes two lines if it has to, and the team is in the details */
+@media (width < 760px) {
+  table.table {
+    --number: 50px;
+  }
+
+  .table .rank {
+    width: 34px;
+  }
+
+  .table .player {
+    width: 164px;
+    white-space: normal;
+  }
+
+  .table .player > div {
+    padding-right: 6px;
+    font-size: 15px;
+  }
+
+  .table .player > div > :last-child {
+    display: none;
+  }
+
+  /* The button reaches into the page's margin, which leaves more room for the bars */
+  .table .more {
+    width: 32px;
+  }
+
+  .table .more button {
+    margin-right: -14px;
+  }
 }

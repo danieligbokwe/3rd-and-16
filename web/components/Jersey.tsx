@@ -24,17 +24,18 @@ export function Jersey({ number, position, colors }: Props) {
   );
 }
 
-/** The same number, giant, for a block that is already in the team's color. */
+/**
+ * The same number, giant, for a block that is already in the team's color. As on a real jersey, it
+ * has a trim in another of the team's colors, which also tells it apart from a stat.
+ */
 export function BigNumber({ number, position, colors }: Props) {
+  const { backgroundColor: block, color } = teamBlock(colors);
+  const trim = colors.find(({ hex }) => hex !== block && hex !== color)?.hex ?? block;
   return (
-    <span
-      className={styles.big}
-      data-letters={number === null}
-      // The outline is the color of the block, which parts the number from the stripe behind it
-      style={{ WebkitTextStrokeColor: colors[0].hex }}
-      aria-hidden="true"
-    >
-      {number ?? position}
+    <span className={styles.big} data-letters={number === null} aria-hidden="true">
+      {/* A copy behind it, outlined in the color of the block, parts it from the stripe */}
+      <span style={{ WebkitTextStrokeColor: block }}>{number ?? position}</span>
+      <span style={{ WebkitTextStrokeColor: trim }}>{number ?? position}</span>
     </span>
   );
 }

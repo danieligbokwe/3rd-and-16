@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { BoardLinks } from "@/components/BoardLinks";
 import { season, throughWeek } from "@/lib/data";
 import { pageMetadata } from "@/lib/metadata";
 import { BOARDS } from "@/lib/player-stats";
 import { BestGames } from "./BestGames";
 import { Leaders } from "./Leaders";
+import styles from "./page.module.css";
 import { finding, Standout, standout } from "./Standout";
 
 export const metadata: Metadata = pageMetadata(
@@ -17,6 +19,9 @@ export default function Home() {
     <>
       <Standout />
       <div className="wrap">
+        <div className={styles.jump}>
+          <BoardLinks />
+        </div>
         {BOARDS.map((board) => (
           <Leaders key={board.key} board={board} />
         ))}

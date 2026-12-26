@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { teamBlock } from "@/lib/colors";
 import { teamByCode } from "@/lib/data";
-import { splitName } from "@/lib/player-words";
+import { splitName } from "@/lib/player-stats";
 import type { Player } from "@/lib/players";
 import { BigNumber } from "./Jersey";
 import styles from "./PlayerBand.module.css";
@@ -12,8 +12,8 @@ export function PlayerBand({ player, children }: { player: Player; children: Rea
   const { colors } = teamByCode(player.team);
   return (
     <section className={styles.band} style={teamBlock(colors)}>
+      <HelmetSlash colors={colors} />
       <div className={`wrap ${styles.inside}`}>
-        <HelmetSlash colors={colors} />
         <BigNumber number={player.number} position={player.position} colors={colors} />
         <div className={styles.words}>{children}</div>
       </div>

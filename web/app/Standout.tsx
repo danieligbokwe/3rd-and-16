@@ -1,9 +1,16 @@
 import { PageLink } from "@/components/PageLink";
 import { BandHeading, PlayerBand } from "@/components/PlayerBand";
 import { season, smallSample, throughWeek } from "@/lib/data";
-import { BOARDS, boardPath, PLAYER_STATS, playerPath, wholeNumber } from "@/lib/player-stats";
-import { amount, lead, splitName } from "@/lib/player-words";
-import { leaderLists, type LeaderList } from "@/lib/players";
+import {
+  BOARDS,
+  boardPath,
+  PLAYER_STATS,
+  playerPath,
+  splitName,
+  wholeNumber,
+} from "@/lib/player-stats";
+import { amount, lead } from "@/lib/player-words";
+import { boardByKey, leaderLists, type LeaderList } from "@/lib/players";
 import styles from "./page.module.css";
 
 /** How far ahead of second place a list's leader is, as a share of second place. */
@@ -20,7 +27,7 @@ export const standout: LeaderList = leaderLists
 const [first, second] = standout.leaders;
 const yards = PLAYER_STATS[standout.board].yards.name;
 
-/** Finishes a sentence that starts with the leader's name. */
+/** Finishes a sentence that starts with the leader's name. "251 receiving yards" gains a "more". */
 export const finding =
   lead(standout) > 0
     ? `has ${amount(lead(standout), yards).replace(" ", " more ")} than anyone else`
@@ -45,7 +52,9 @@ export function Standout() {
       {smallSample && <p className="early">{smallSample}</p>}
       <p className={styles.storyLinks}>
         <PageLink href={playerPath(player.slug)}>Every {splitName(player.name).last} game</PageLink>
-        <PageLink href={boardPath(standout.board)}>All the {people}</PageLink>
+        <PageLink href={boardPath(standout.board)}>
+          All {boardByKey(standout.board).players.length} {people}
+        </PageLink>
       </p>
     </PlayerBand>
   );

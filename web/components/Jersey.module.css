@@ -14,7 +14,7 @@
 
 .number {
   display: block;
-  width: 30px;
+  width: 29px;
   font: 700 21px/32px var(--font-display), sans-serif;
   text-align: center;
 }
@@ -26,10 +26,18 @@
 /* The block it sits in sets the size and place */
 .big {
   position: absolute;
+  display: grid;
   font: 700 var(--big-number) / 0.74 var(--font-display), sans-serif;
-  letter-spacing: -0.03em;
-  -webkit-text-stroke-width: 0.075em;
+}
+
+.big span {
+  grid-area: 1 / 1;
+  -webkit-text-stroke-width: 0.05em;
   paint-order: stroke fill;
+}
+
+.big :first-child {
+  -webkit-text-stroke-width: 0.12em;
 }
 
 .big[data-letters="true"] {

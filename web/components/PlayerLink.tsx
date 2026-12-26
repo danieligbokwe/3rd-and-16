@@ -1,5 +1,5 @@
 import type { TeamColor } from "@/lib/colors";
-import { playerPath } from "@/lib/player-stats";
+import { playerPath, splitName } from "@/lib/player-stats";
 import { Jersey } from "./Jersey";
 import { PageLink } from "./PageLink";
 import styles from "./PlayerLink.module.css";
@@ -16,10 +16,13 @@ type Props = { player: PlayerIdentity; colors: TeamColor[] };
 
 /** A player's number and name, linked to their page. */
 export function PlayerLink({ player: { slug, name, number, position }, colors }: Props) {
+  const { first, last } = splitName(name);
   return (
     <PageLink href={playerPath(slug)} className={styles.link}>
       <Jersey number={number} position={position} colors={colors} />
-      <span className={styles.name}>{name}</span>
+      <span className={styles.name}>
+        {first} <span>{last}</span>
+      </span>
     </PageLink>
   );
 }

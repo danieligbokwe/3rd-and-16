@@ -7,20 +7,20 @@ import {
   BOARDS,
   formatStat,
   PLAYER_STATS,
-  playerPath,
-  statId,
+  rankedIn,
   type BoardKey,
 } from "@/lib/player-stats";
 import type { Stat } from "@/lib/players";
 import type { Direction } from "@/lib/units";
 import { ordinal } from "@/lib/words";
 import { PageLink } from "./PageLink";
+import { PlayerDetails } from "./PlayerDetails";
 import { PlayerLink, type PlayerIdentity } from "./PlayerLink";
 import styles from "./PlayerTable.module.css";
-import { Rank } from "./Rank";
 import shared from "./ranking.module.css";
 import { StatBar, statScale, StatScaleLabels } from "./StatBar";
-import { TeamLink, teamPath } from "./TeamLink";
+import { TeamCode } from "./TeamCode";
+import { teamPath } from "./TeamLink";
 import { useScreen } from "./useScreen";
 import { useTeamParam } from "./useTeamParam";
 
@@ -35,15 +35,21 @@ const TABLET_STATS = 2;
 /** Rank, player, one number and the details button are on every screen. */
 const ALWAYS = 4;
 
-function sortRows(rows: PlayerRow[], key: string, main: string, direction: Direction) {
+type Sort = { key: string; direction: Direction };
+
+function sortRows(rows: PlayerRow[], { key, direction }: Sort, board: BoardKey, main: string) {
   const sign = direction === "ascending" ? 1 : -1;
-  const value = (row: PlayerRow, stat: string) => row.stats[stat].value;
+  if (key === "name") return [...rows].sort((a, b) => sign * a.name.localeCompare(b.name));
+
+  const bestIsFirst = direction === bestFirst(board, key);
   return [...rows].sort((a, b) => {
-    if (key === "name") return sign * a.name.localeCompare(b.name);
-    const [x, y] = [value(a, key), value(b, key)];
+    const [x, y] = [a.stats[key], b.stats[key]];
     // Missing numbers go last whichever way the table is sorted
-    if (x === null || y === null) return Number(x === null) - Number(y === null);
-    return sign * (x - y) || (value(b, main) ?? 0) - (value(a, main) ?? 0);
+    if (x.value === null || y.value === null) return Number(x.value === null) - Number(y.value === null);
+    // Two averages can look the same once rounded. The ranks still know which is better
+    const byRank = ((x.rank ?? 0) - (y.rank ?? 0)) * (bestIsFirst ? 1 : -1);
+    const byMain = (b.stats[main].value ?? 0) - (a.stats[main].value ?? 0);
+    return sign * (x.value - y.value) || byRank || byMain;
   });
 }
 
@@ -77,13 +83,15 @@ export function PlayerTable({ board, stats, rows, teams, caption, minimum, child
   const body = useRef<HTMLTableSectionElement>(null);
 
   const scale = statScale(rows.map((row) => row.stats[main].value ?? 0));
-  const colorsOf = (code: string) => teams.find((one) => one.team === code)!.colors;
   // Sorted by name, the rank still belongs to the main stat
   const rankKey = sortKey === "name" ? main : sortKey;
-  const sorted = sortRows(rows, sortKey, main, direction).filter(
+  const sorted = sortRows(rows, { key: sortKey, direction }, board, main).filter(
     (row) => !team || row.team === team.team,
   );
   const shown = showAll || team ? sorted : sorted.slice(0, FIRST_ROWS);
+  const best = sorted
+    .filter((row) => row.stats[rankKey].rank !== null)
+    .sort((a, b) => a.stats[rankKey].rank! - b.stats[rankKey].rank!)[0];
 
   const isExtra = others.includes(sortKey);
   const extras = {
@@ -109,19 +117,20 @@ export function PlayerTable({ board, stats, rows, teams, caption, minimum, child
     setIntro(false);
     // The button is about to disappear, so a keyboard carries on from the first new player
     requestAnimationFrame(() =>
-      body.current?.rows[FIRST_ROWS + open.length]?.querySelector("a")?.focus(),
+      body.current?.querySelectorAll<HTMLElement>("th a:first-child")[FIRST_ROWS]?.focus(),
     );
   }
 
   /** Stats beyond the first few show on a small screen only while the list is sorted by them. */
   function statClass(key: string) {
-    const names = [shared.measure];
-    if (key !== sortKey) {
-      names.push(shared.wide);
-      if (others.indexOf(key) >= TABLET_STATS) names.push(styles.widest);
-    }
+    const names = [shared.measure, styles.stat];
+    if (key === sortKey) names.push(styles.sorted);
+    else names.push(shared.wide);
+    if (key !== sortKey && others.indexOf(key) >= TABLET_STATS) names.push(styles.widest);
     return names.join(" ");
   }
+
+  const mainClass = `${shared.score} ${styles.main}`;
 
   const heading = (key: string, text: string) => (
     <button type="button" onClick={() => sortBy(key)}>
@@ -162,13 +171,13 @@ export function PlayerTable({ board, stats, rows, teams, caption, minimum, child
           {team && (
             <>
               <p>
-                {sorted.length ? (
+                {!sorted.length && `No ${team.nickname} ${person} is listed. ${minimum}`}
+                {best && (
                   <>
-                    <strong>{sorted.length}</strong> {team.nickname}{" "}
-                    {sorted.length === 1 ? person : people} listed.
+                    <strong>{best.name}</strong> ranks {ordinal(best.stats[rankKey].rank!)} in{" "}
+                    {rankedIn(board, rankKey)}
+                    {sorted.length > 1 && `, best of ${sorted.length} ${team.nickname} listed`}.
                   </>
-                ) : (
-                  `No ${team.nickname} ${person} is listed. ${minimum}`
                 )}
               </p>
               <PageLink href={teamPath(team.slug)}>All {team.nickname} stats</PageLink>
@@ -199,7 +208,7 @@ export function PlayerTable({ board, stats, rows, teams, caption, minimum, child
             <th scope="col" className={styles.player} aria-sort={sortState("name")}>
               {heading("name", "Player")}
             </th>
-            <th scope="col" className={shared.score} aria-sort={sortState(main)}>
+            <th scope="col" className={mainClass} aria-sort={sortState(main)}>
               {heading(main, words[main].label)}
               <StatScaleLabels scale={scale} />
             </th>
@@ -208,7 +217,7 @@ export function PlayerTable({ board, stats, rows, teams, caption, minimum, child
                 {heading(key, words[key].label)}
               </th>
             ))}
-            <th scope="col" className={shared.more}>
+            <th scope="col" className={`${shared.more} ${styles.more}`}>
               <span className="sr-only">Details</span>
             </th>
           </tr>
@@ -232,13 +241,12 @@ export function PlayerTable({ board, stats, rows, teams, caption, minimum, child
                 >
                   <td className={styles.rank}>{row.stats[rankKey].rank}</td>
                   <th scope="row" className={styles.player}>
-                    <PlayerLink player={row} colors={rowTeam.colors} />
-                    <PageLink className={styles.code} href={teamPath(rowTeam.slug)}>
-                      <span aria-hidden="true">{row.team}</span>
-                      <span className="sr-only">{rowTeam.name}</span>
-                    </PageLink>
+                    <div>
+                      <PlayerLink player={row} colors={rowTeam.colors} />
+                      <TeamCode team={rowTeam} />
+                    </div>
                   </th>
-                  <td className={shared.score}>
+                  <td className={mainClass}>
                     <StatBar value={value ?? 0} scale={scale} colors={rowTeam.colors}>
                       {formatStat(board, main, value)}
                     </StatBar>
@@ -248,7 +256,7 @@ export function PlayerTable({ board, stats, rows, teams, caption, minimum, child
                       {formatStat(board, key, row.stats[key].value)}
                     </td>
                   ))}
-                  <td className={shared.more}>
+                  <td className={`${shared.more} ${styles.more}`}>
                     <button
                       type="button"
                       aria-expanded={isOpen}
@@ -264,7 +272,7 @@ export function PlayerTable({ board, stats, rows, teams, caption, minimum, child
                 {isOpen && (
                   <tr id={detailsId} className={shared.details}>
                     <td colSpan={ALWAYS + extras}>
-                      <Details board={board} stats={stats} row={row} team={rowTeam} />
+                      <PlayerDetails board={board} stats={stats} player={row} team={rowTeam} />
                     </td>
                   </tr>
                 )}
@@ -280,35 +288,5 @@ export function PlayerTable({ board, stats, rows, teams, caption, minimum, child
         </button>
       )}
     </section>
-  );
-}
-
-type DetailsProps = { board: BoardKey; stats: string[]; row: PlayerRow; team: TeamIdentity };
-
-/** Every stat with its league rank, then where to go next. */
-function Details({ board, stats, row, team }: DetailsProps) {
-  return (
-    <div className={styles.details}>
-      <dl>
-        {stats.map((key) => {
-          const { value, rank } = row.stats[key];
-          return (
-            <div key={key}>
-              <dt>
-                <a href={`#${statId(board, key)}`}>{PLAYER_STATS[board][key].label}</a>
-              </dt>
-              <dd>
-                {formatStat(board, key, value)}
-                {rank !== null && <Rank rank={rank} colors={team.colors} />}
-              </dd>
-            </div>
-          );
-        })}
-      </dl>
-      <div className={styles.onward}>
-        <PageLink href={playerPath(row.slug)}>Every {row.name} game</PageLink>
-        <TeamLink team={team} />
-      </div>
-    </div>
   );
 }

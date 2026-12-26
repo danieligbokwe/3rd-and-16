@@ -26,8 +26,17 @@ export const BOARDS: Board[] = [
 export const boardPath = (key: BoardKey) => `/players/${key}/`;
 export const playerPath = (slug: string) => `/players/${slug}/`;
 
+/** "Jaxon" and "Smith-Njigba", so a long name can take two lines. */
+export function splitName(name: string): { first: string; last: string } {
+  const [first, ...rest] = name.split(" ");
+  return rest.length ? { first, last: rest.join(" ") } : { first: "", last: name };
+}
+
 type PlayerStat = {
-  /** In a table that is already about this board. */
+  /**
+   * In a table that is already about this board. "\u00a0" is a space that keeps two words on one
+   * line, so a narrow column heading breaks where it reads well.
+   */
   label: string;
   /** On its own, as in "leads the league in ___" and "4,016 ___". */
   name: string;
@@ -84,13 +93,13 @@ export const PLAYER_STATS: Record<BoardKey, Record<string, PlayerStat>> = {
       format: "percent",
     },
     yards_per_attempt: {
-      label: "Yards per throw",
+      label: "Yards\u00a0per throw",
       name: "yards per throw",
       meaning: "Passing yards divided by throws.",
       format: "average",
     },
     epa_per_play: {
-      label: "Expected points added per throw",
+      label: "Expected points added\u00a0per throw",
       name: "expected points added per throw",
       meaning: `How much the average throw or sack ${MOVED} ${EXPECTED_POINTS} Analysts call this EPA per play.`,
       short:
@@ -133,20 +142,20 @@ export const PLAYER_STATS: Record<BoardKey, Record<string, PlayerStat>> = {
       isWorkload: true,
     },
     yards_per_carry: {
-      label: "Yards per carry",
+      label: "Yards\u00a0per carry",
       name: "yards per carry",
       meaning: "Rushing yards divided by carries.",
       format: "average",
     },
     epa_per_carry: {
-      label: "Expected points added per carry",
+      label: "Expected points added\u00a0per carry",
       name: "expected points added per carry",
       meaning: `How much the average run ${MOVED} ${EXPECTED_POINTS} Analysts call this EPA per carry.`,
       short: "How much each run moved the points the offense could expect to score.",
       format: "points",
     },
     runs_of_20: {
-      label: "Runs of 20+ yards",
+      label: "Runs\u00a0of 20+\u00a0yards",
       name: "runs of 20 yards or more",
       meaning: "Runs that gained at least 20 yards.",
       format: "count",
@@ -185,25 +194,25 @@ export const PLAYER_STATS: Record<BoardKey, Record<string, PlayerStat>> = {
       isWorkload: true,
     },
     yards_per_catch: {
-      label: "Yards per catch",
+      label: "Yards\u00a0per catch",
       name: "yards per catch",
       meaning: "Receiving yards divided by catches.",
       format: "average",
     },
     yards_after_catch: {
-      label: "Yards after the catch",
+      label: "Yards\u00a0after the\u00a0catch",
       name: "yards after the catch",
       meaning: "The part of receiving yards gained by running once the ball was caught.",
       format: "count",
     },
     catches_of_20: {
-      label: "Catches of 20+ yards",
+      label: "Catches\u00a0of 20+\u00a0yards",
       name: "catches of 20 yards or more",
       meaning: "Catches that gained at least 20 yards.",
       format: "count",
     },
     epa_per_target: {
-      label: "Expected points added per target",
+      label: "Expected points added\u00a0per target",
       name: "expected points added per target",
       meaning: `How much the average pass to this player ${MOVED} ${EXPECTED_POINTS} Analysts call this EPA per target.`,
       short: "How much each pass their way moved the points the offense could expect to score.",
@@ -231,7 +240,7 @@ export const PLAYER_STATS: Record<BoardKey, Record<string, PlayerStat>> = {
       format: "count",
     },
     tackles_for_loss: {
-      label: "Tackles for loss",
+      label: "Tackles\u00a0for loss",
       name: "tackles for loss",
       meaning: "Tackles behind the line, where the offense lost ground.",
       format: "count",
@@ -243,7 +252,7 @@ export const PLAYER_STATS: Record<BoardKey, Record<string, PlayerStat>> = {
       format: "count",
     },
     passes_defended: {
-      label: "Passes broken up",
+      label: "Passes broken\u00a0up",
       name: "passes broken up",
       meaning: "Throws knocked away or intercepted.",
       format: "count",
@@ -259,6 +268,18 @@ export const PLAYER_STATS: Record<BoardKey, Record<string, PlayerStat>> = {
 
 export const bestFirst = (board: BoardKey, stat: string): Direction =>
   PLAYER_STATS[board][stat].fewestIsBest ? "ascending" : "descending";
+
+/** What a rank is for: "touchdown passes", "fewest sacks taken". */
+export function rankedIn(board: BoardKey, stat: string): string {
+  const { name, fewestIsBest } = PLAYER_STATS[board][stat];
+  return fewestIsBest ? `fewest ${name}` : name;
+}
+
+/** Whether a player has none of something good. "415th in sacks", level at zero, helps nobody. */
+export function hasNone(board: BoardKey, stat: string, value: number | null): boolean {
+  const { format, fewestIsBest } = PLAYER_STATS[board][stat];
+  return value === 0 && (format === "count" || format === "half") && !fewestIsBest;
+}
 
 /** A player's number as text. Null means the number is not available, never zero. */
 export function formatStat(board: BoardKey, stat: string, value: number | null): string {

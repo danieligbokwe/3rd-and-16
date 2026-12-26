@@ -1,4 +1,11 @@
-import { formatStat, PLAYER_STATS, wholeNumber, type BoardKey } from "./player-stats";
+import {
+  formatStat,
+  PLAYER_STATS,
+  rankedIn,
+  splitName,
+  wholeNumber,
+  type BoardKey,
+} from "./player-stats";
 import {
   boards,
   mainBoard,
@@ -44,12 +51,6 @@ const POSITIONS: Record<string, string> = {
 
 /** A new code shows as it is rather than stopping the weekly update. */
 export const positionWords = (code: string) => POSITIONS[code] ?? code;
-
-/** "Jaxon" and "Smith-Njigba", so a long name can take two lines. */
-export function splitName(name: string): { first: string; last: string } {
-  const [first, ...rest] = name.split(" ");
-  return rest.length ? { first, last: rest.join(" ") } : { first: "", last: name };
-}
 
 /** "Burrow", "Burrow and Purdy", "Burrow, Purdy and Love". */
 export function listOf(words: string[]): string {
@@ -113,14 +114,20 @@ export function listHeadline(list: LeaderList): string {
   return `${first.player.name} leads the league in ${name}, ${margin === 0.5 ? amount(margin, name) : wholeNumber(margin)} clear of ${chaser}`;
 }
 
-/** "Joe Burrow and Brock Purdy share the lead with 32 touchdown passes." */
-export function leadSentence(list: LeaderList): string {
+/**
+ * "Joe Burrow and Brock Purdy share the lead with 32 touchdown passes each." If the leader has just
+ * been named, "Smith-Njigba leads in touchdown catches too, with 15."
+ */
+export function leadSentence(list: LeaderList, named?: Player): string {
   const { board, stat, leaders } = list;
   const top = firsts(list);
   const { format, name } = PLAYER_STATS[board][stat];
   const { value } = leaders[0];
   const what =
     format === "points" ? `${formatStat(board, stat, value)} ${name}` : amount(value, name);
+  if (top.length === 1 && top[0].player === named) {
+    return `${splitName(named.name).last} leads in ${name} too, with ${formatStat(board, stat, value)}.`;
+  }
   if (top.length === 1) return `${top[0].player.name} leads with ${what}.`;
   // A list stops at five players, so with more than two level there may be others
   return `${top.length === 2 ? listOf(names(top)) : "Several players"} share the lead with ${what} each.`;
@@ -139,8 +146,7 @@ export function answer(player: Player): string {
 
   const top = Math.min(...ranked.map(({ rank }) => rank));
   const best = ranked.filter(({ rank }) => rank === top);
-  const label = ({ board, stat }: (typeof best)[number]) =>
-    `${PLAYER_STATS[board][stat].fewestIsBest ? "fewest " : ""}${nameOf(board, stat)}`;
+  const label = ({ board, stat }: (typeof best)[number]) => rankedIn(board, stat);
   // "9 sacks" in a sentence, though a table says 9.0
   const only =
     best.length === 1 && formatStat(best[0].board, best[0].stat, best[0].value).replace(/\.0$/, "");
