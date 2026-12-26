@@ -22,5 +22,6 @@ Choices Daniel approved. Cite the ID in code. Open questions are in section 9 of
 | D-016 | 2026-12-26 | Design | Every team wears the helmet stripe. The Bengals are a brighter orange with a thin black and white stripe, the Broncos a softer orange with a wide navy one. Color guides list the same orange for both, Pantone 1655 C, so the codes alone cannot tell them apart. A pattern of its own for each team was tried and dropped: stripes are easier to read | Daniel: the two do not look the same on TV |
 | D-017 | 2026-12-26 | Product | Teams are listed by division in standings order, with the league's tiebreakers | Daniel: sort the teams by how they rank |
 | D-018 | 2026-12-26 | Data | A game nobody charted is left out of pressures, hits and yards before contact, and the page names it. It still counts in everything else | The source shows zeros for five week 12 games. Counting them ranked the Bears' defense 24th instead of 16th |
+| D-019 | 2026-12-26 | Design | The site gets depth: frosted glass over team colors, soft shadows, rounded cards and pill buttons, on a pale gray page. Still light, and still black with the yellow line. The ranking table keeps its layout | Daniel: the site looked basically black and white, and should feel futuristic |
 
 Next for the scores: improve run blocking.
