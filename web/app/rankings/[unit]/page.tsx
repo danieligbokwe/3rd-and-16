@@ -9,6 +9,7 @@ import {
   teamByCode,
   throughWeek,
   trendFromWeek,
+  type UnchartedGame,
 } from "@/lib/data";
 import { rankingHeadline } from "@/lib/headline";
 import { pageMetadata } from "@/lib/metadata";
@@ -39,11 +40,23 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   );
 }
 
+/** Which games were never charted, and what that changes (D-018). */
+function leftOutMeaning(games: UnchartedGame[]): string {
+  const weeks = [...new Set(games.map(({ week }) => week))].map((week) => {
+    const names = games
+      .filter((game) => game.week === week)
+      .map(({ away, home }) => `${teamByCode(away).nickname} at ${teamByCode(home).nickname}`);
+    return `week ${week}, ${names.join(", ")}`;
+  });
+  return `Pressures, hits and yards before contact are recorded by people who watch each game. Nobody did that for these: ${weeks.join("; ")}. The source shows zeros for them, so those three numbers leave the games out. Everything else still counts them.`;
+}
+
 export default async function RankingPage(props: Props) {
   const ranking = await findRanking(props);
   const { teams } = ranking;
   const last = teams[teams.length - 1];
   const measures = [...ranking.parts, ...ranking.stats];
+  const leftOut = ranking.games_left_out;
 
   const definitions: Definition[] = [
     { id: definitionId("score"), term: "Score", meaning: `${ranking.meaning} ${SCALE_MEANING}` },
@@ -57,6 +70,9 @@ export default async function RankingPage(props: Props) {
       term: "Weekly trend",
       meaning: `The score after each week, starting with week ${trendFromWeek}. Each one counts every game up to then.`,
     },
+    ...(leftOut.length > 0
+      ? [{ id: definitionId("left_out"), term: "Games left out", meaning: leftOutMeaning(leftOut) }]
+      : []),
   ];
 
   return (
@@ -84,6 +100,7 @@ export default async function RankingPage(props: Props) {
         season={season}
         throughWeek={throughWeek}
         trendFromWeek={trendFromWeek}
+        gamesLeftOut={leftOut.length}
       >
         <DefinitionLinks items={definitions} />
       </RankingTable>

@@ -47,12 +47,15 @@ type Props = {
   season: number;
   throughWeek: number;
   trendFromWeek: number;
+  /** How many games nobody charted, so the pressure numbers go without them. */
+  gamesLeftOut: number;
   /** Shown just above the table. */
   children?: ReactNode;
 };
 
 export function RankingTable(props: Props) {
-  const { label, rows, measures, season, throughWeek, trendFromWeek, children } = props;
+  const { label, rows, measures, season, throughWeek, trendFromWeek, gamesLeftOut, children } =
+    props;
   const extras: Column[] = measures.map((key) => ({ key, extra: true, ...MEASURES[key] }));
   const columns = [...BASE_COLUMNS, ...extras];
   // Early in a season there is only one weekly score, which is a dot rather than a trend
@@ -124,7 +127,17 @@ export function RankingTable(props: Props) {
           plays. Right of the yellow line is better than average, left is worse.
           {rows.some(({ moved }) => moved !== null) &&
             ` Arrows show places moved since week ${throughWeek - 1}.`}
-          {!hasTrend && " A weekly trend starts once there are more weeks to compare."}{" "}
+          {!hasTrend && " A weekly trend starts once there are more weeks to compare."}
+          {gamesLeftOut > 0 && (
+            <>
+              {" "}
+              Pressure numbers leave out{" "}
+              <a href={`#${definitionId("left_out")}`}>
+                {count(gamesLeftOut, "game")} that nobody charted
+              </a>
+              .
+            </>
+          )}{" "}
           <a className={styles.phoneMeanings} href="#numbers">
             What the numbers mean
           </a>

@@ -1,6 +1,13 @@
 import { PageLink } from "@/components/PageLink";
 import { ScaleLabels, ScoreBar } from "@/components/ScoreBar";
-import { season, teamScores, throughWeek, type Team } from "@/lib/data";
+import {
+  season,
+  teamByCode,
+  teamScores,
+  throughWeek,
+  unchartedGames,
+  type Team,
+} from "@/lib/data";
 import { scoreScale } from "@/lib/scale";
 import {
   definitionId,
@@ -30,6 +37,16 @@ export const scoreLabel = (key: ScoreKey) => unitWords(key)?.label ?? MEASURES[k
 
 const scale = scoreScale(teamScores);
 
+/** "Their week 12 game against the Lions", for each game nobody charted (D-018). */
+function leftOutWords(team: string): string | null {
+  const games = unchartedGames(team).map(({ week, away, home }) => {
+    const opponent = teamByCode(home === team ? away : home).nickname;
+    return `week ${week} game ${home === team ? "against" : "at"} the ${opponent}`;
+  });
+  if (games.length === 0) return null;
+  return `Nobody charted pressure in their ${games.join(" or ")}, so pressures, hits and yards before contact leave it out.`;
+}
+
 /** Every unit score as a bar in the team's colors, each linked to its ranking. */
 export function Scores({ team }: { team: Team }) {
   return (
@@ -37,6 +54,7 @@ export function Scores({ team }: { team: Team }) {
       <caption>
         {season} regular season, through week {throughWeek}. No minimum plays. Right of the yellow
         line is better than average, left is worse. This is how they have played, not a forecast.{" "}
+        {leftOutWords(team.team)}{" "}
         <a href={`#${definitionId("score")}`}>How the scores work</a>
       </caption>
       <thead>

@@ -1,18 +1,18 @@
-"""The rankings match the approved prototype and describe every team."""
+"""The rankings match the known answers and describe every team."""
 
 import pandas as pd
 import pytest
 
-from pipeline.config import ROOT, TEAMS
+from pipeline.config import TEAMS
 from pipeline.rankings import places_moved, rank, rankings, round_for_site, weekly_scores
 
 # Best team and score for each unit, 2026 through week 15
 LEADERS = {
     "offensive_line": ("LA", 135),
-    "pass_rush": ("MIN", 148),
-    "defensive_front": ("SEA", 134),
+    "pass_rush": ("MIN", 146),
+    "defensive_front": ("SEA", 133),
     "secondary": ("TB", 124),
-    "defense": ("MIN", 132),
+    "defense": ("MIN", 130),
 }
 
 
@@ -30,12 +30,20 @@ def test_leaders_match_the_known_answers(week_15: dict) -> None:
         assert unit["teams"][0]["score"] == pytest.approx(score, abs=2)
 
 
-def test_every_score_matches_the_prototype(week_15: dict) -> None:
-    known = pd.read_csv(ROOT / "prototypes" / "unit_scores_2026.csv", index_col="team")
+def test_scores_and_parts_belong_to_the_right_team(week_15: dict, weekly_2026) -> None:
     for unit in week_15["units"]:
         for row in unit["teams"]:
             for name, score in {unit["key"]: row["score"], **row["parts"]}.items():
-                assert score == pytest.approx(known.loc[row["team"], name], abs=2)
+                assert score == round(weekly_2026.now.loc[row["team"], name])
+
+
+def test_games_nobody_charted_are_named_where_they_matter(week_15: dict) -> None:
+    """All five were in week 12. The secondary's numbers come from play-by-play alone (D-018)."""
+    five = [("CHI", "DET"), ("DEN", "PIT"), ("GB", "LA"), ("KC", "BUF"), ("PHI", "DAL")]
+    for unit in week_15["units"]:
+        named = [(game["week"], game["away"], game["home"]) for game in unit["games_left_out"]]
+        expected = [] if unit["key"] == "secondary" else [(12, *teams) for teams in five]
+        assert named == expected
 
 
 def test_every_team_has_its_own_rank(week_15: dict) -> None:
@@ -80,10 +88,14 @@ def test_plain_stats_come_from_the_right_side(week_15: dict, games_2026: pd.Data
         rows = next(entry["teams"] for entry in week_15["units"] if entry["key"] == unit)
         return next(row["stats"] for row in rows if row["team"] == team)
 
+    def charted_dropbacks(side: str, team: str) -> float:
+        rows = games_2026[(games_2026[side] == team) & games_2026["pressures"].notna()]
+        return rows["dropbacks"].sum()
+
     # The Rams' own passes and runs, then what the Vikings' opponents did against them
     rams = games_2026[games_2026["off"] == "LA"].sum(numeric_only=True)
     assert shown("offensive_line", "LA") == {
-        "pressure_rate_allowed": round(100 * rams["pressures"] / rams["dropbacks"], 1),
+        "pressure_rate_allowed": round(100 * rams["pressures"] / charted_dropbacks("off", "LA"), 1),
         "run_success_rate": round(100 * rams["rush_success"] / rams["carries"], 1),
     }
     against = games_2026[games_2026["def"] == "MIN"].sum(numeric_only=True)

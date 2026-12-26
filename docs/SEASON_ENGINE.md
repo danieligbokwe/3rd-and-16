@@ -55,6 +55,7 @@ predictions/season=2026/week=15 saved before kickoff, never edited
 - Every quarter has at least 20 plays. The fewest since 2018 is 27. **Built.**
 - At most one pass or run has no expected points, the most in any season since 2018. **Built.**
 - No player is listed twice in one game of the pressure files. **Built.**
+- Pressure counts are in for every game, apart from the few that nobody charts (D-018). When more than half of a week is blank, the counts are only late and the update waits. **Built.**
 - Unit scores average 100 in each season.
 - Known answers still match, such as the QB leaderboard in section 2 of `PROJECT_BRIEF.md`.
 
