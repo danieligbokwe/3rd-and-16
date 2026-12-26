@@ -56,6 +56,8 @@ export function WeekByWeek({ weeks, choices, earlier }: Props) {
   const top = Math.max(...values) * 1.16;
   const bottom = Math.min(...values) * 1.3;
   const at = (value: number) => ((value - bottom) / (top - bottom || 1)) * 100;
+  // "72.2%" is wider than a bar, and touches its neighbors where the screen is narrow
+  const isLong = games.some((one) => one && one.text.length > 4);
 
   return (
     <div className="card">
@@ -87,7 +89,12 @@ export function WeekByWeek({ weeks, choices, earlier }: Props) {
           )}
         </span>
       </p>
-      <div className={styles.chart} role="radiogroup" aria-label="Open a game">
+      <div
+        className={styles.chart}
+        data-long={isLong}
+        role="radiogroup"
+        aria-label="Open a game"
+      >
         {average && (
           <span
             className={styles.average}
