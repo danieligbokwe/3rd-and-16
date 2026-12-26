@@ -1,20 +1,18 @@
 import type { ReactNode } from "react";
-import { teamBlock } from "@/lib/colors";
 import { teamByCode } from "@/lib/data";
 import { splitName } from "@/lib/player-stats";
 import type { Player } from "@/lib/players";
-import { BigNumber } from "./Jersey";
+import { jerseyBlock } from "./Jersey";
+import { PlayerArt } from "./PlayerArt";
 import styles from "./PlayerBand.module.css";
-import { HelmetSlash } from "./TeamTile";
 
-/** The full width of the page in a player's team colors, with a giant jersey number. */
+/** The full width of the page in a player's team colors: words on the left, art on the right. */
 export function PlayerBand({ player, children }: { player: Player; children: ReactNode }) {
   const { colors } = teamByCode(player.team);
   return (
-    <section className={styles.band} style={teamBlock(colors)}>
-      <HelmetSlash colors={colors} />
-      <div className={`wrap ${styles.inside}`}>
-        <BigNumber number={player.number} position={player.position} colors={colors} />
+    <section className={styles.band} style={jerseyBlock(colors)}>
+      <PlayerArt player={player} colors={colors} />
+      <div className="wrap">
         <div className={styles.words}>{children}</div>
       </div>
     </section>

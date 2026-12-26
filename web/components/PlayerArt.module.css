@@ -1,0 +1,39 @@
+.art {
+  position: absolute;
+  inset: 0;
+}
+
+/* As wide as the page's content, so on a very wide screen the art stays beside the words */
+.stage {
+  --big-number: 122px;
+  --number-right: 42px;
+  --slash-lean: -9deg;
+  --slash-right: 10px;
+  --slash-width: 28px;
+  position: relative;
+  max-width: 1168px;
+  height: 100%;
+  margin-inline: auto;
+}
+
+/* The jersey number. A wider stripe moves it over. On a phone it ends above the last name, so the
+   longest one fits under it */
+.stage > :last-child {
+  top: 22px;
+  right: calc(var(--number-right) + (var(--scale) - 1) * var(--slash-width));
+}
+
+@media (width >= 760px) {
+  .stage {
+    --big-number: clamp(260px, 35vw, 450px);
+    --number-right: clamp(70px, 10.5vw, 138px);
+    --slash-lean: -18deg;
+    --slash-right: 4px;
+    --slash-width: clamp(60px, 8vw, 100px);
+  }
+
+  .stage > :last-child {
+    top: auto;
+    bottom: 32px;
+  }
+}

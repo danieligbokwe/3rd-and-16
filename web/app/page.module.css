@@ -92,9 +92,9 @@
   border-radius: 3px;
 }
 
-/* The jersey number, in front of the stripe */
+/* The jersey number, in front of the stripe. A wider stripe moves it over */
 .first > :nth-child(2) {
-  right: var(--number-right);
+  right: calc(var(--number-right) + (var(--scale) - 1) * var(--slash-width));
   bottom: 13px;
 }
 

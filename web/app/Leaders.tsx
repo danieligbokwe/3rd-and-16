@@ -1,10 +1,10 @@
-import { BigNumber } from "@/components/Jersey";
+import { BigNumber, jerseyBlock } from "@/components/Jersey";
 import { PageLink } from "@/components/PageLink";
 import { PlayerLink } from "@/components/PlayerLink";
 import { TeamCode } from "@/components/TeamCode";
 import { teamPath } from "@/components/TeamLink";
 import { HelmetSlash } from "@/components/TeamTile";
-import { striped, teamBlock } from "@/lib/colors";
+import { striped } from "@/lib/colors";
 import { teamByCode } from "@/lib/data";
 import {
   BOARDS,
@@ -83,7 +83,7 @@ function First({ player, value }: { player: Player; value: string }) {
   const team = teamByCode(player.team);
   const { first, last } = splitName(player.name);
   return (
-    <div className={styles.first} style={teamBlock(team.colors)}>
+    <div className={styles.first} style={jerseyBlock(team.colors)}>
       <HelmetSlash colors={team.colors} />
       <BigNumber number={player.number} position={player.position} colors={team.colors} />
       <PageLink className={styles.firstName} href={playerPath(player.slug)}>

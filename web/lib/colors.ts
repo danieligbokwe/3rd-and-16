@@ -65,13 +65,13 @@ export function stripeScale(colors: TeamColor[]): number {
   return stripeSize(colors) / STRIPE;
 }
 
-/** The main color with the helmet stripe running along the middle. */
-export function striped(colors: TeamColor[]): string {
+/** The main color with the helmet stripe running along the middle. "to right" is for upright bars. */
+export function striped(colors: TeamColor[], direction = "to bottom"): string {
   const stripe = helmetBands(colors);
   const total = stripe.reduce((sum, { width }) => sum + width, 0);
   const size = stripeSize(colors);
   const edge = { hex: colors[0].hex, width: (100 - size) / 2 };
-  return drawBands("to bottom", [
+  return drawBands(direction, [
     edge,
     ...stripe.map(({ hex, width }) => ({ hex, width: (width / total) * size })),
     edge,

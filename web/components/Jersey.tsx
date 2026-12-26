@@ -1,4 +1,5 @@
-import { teamBlock, type TeamColor } from "@/lib/colors";
+import type { CSSProperties } from "react";
+import { stripeScale, teamBlock, type TeamColor } from "@/lib/colors";
 import styles from "./Jersey.module.css";
 import { HelmetSlash } from "./TeamTile";
 
@@ -9,13 +10,18 @@ type Props = {
   colors: TeamColor[];
 };
 
+/** A block in the team's main color with the stripe on it. A wider one pushes the number aside. */
+export function jerseyBlock(colors: TeamColor[]): CSSProperties {
+  return { ...teamBlock(colors), "--scale": stripeScale(colors) } as CSSProperties;
+}
+
 /**
  * A player's number on a patch of the team's main color, with the helmet stripe beside it.
  * It stands in for a photo wherever a player's name appears, and the name says the same in words.
  */
 export function Jersey({ number, position, colors }: Props) {
   return (
-    <span className={styles.patch} style={teamBlock(colors)} aria-hidden="true">
+    <span className={styles.patch} style={jerseyBlock(colors)} aria-hidden="true">
       <span className={styles.number} data-letters={number === null}>
         {number ?? position}
       </span>

@@ -14,7 +14,7 @@
 
 .number {
   display: block;
-  width: 29px;
+  width: calc(29px - (var(--scale) - 1) * var(--slash-width));
   font: 700 21px/32px var(--font-display), sans-serif;
   text-align: center;
 }
