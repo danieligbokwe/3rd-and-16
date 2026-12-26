@@ -16,6 +16,15 @@ function luminance(hex: string): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
+/** One color seen through a tint of another. A strength of 0.2 lets 80% of the first through. */
+function through(tint: string, strength: number, color: string): string {
+  const mixed = [1, 3, 5].map((start) => {
+    const [top, under] = [tint, color].map((hex) => parseInt(hex.slice(start, start + 2), 16));
+    return Math.round(top * strength + under * (1 - strength));
+  });
+  return `#${mixed.map((channel) => channel.toString(16).padStart(2, "0")).join("")}`;
+}
+
 /** Whether text in one color can be read on the other: 4.5 to 1 contrast. */
 function isReadable(text: string, background: string): boolean {
   const [dark, light] = [luminance(text), luminance(background)].sort((a, b) => a - b);
@@ -86,4 +95,29 @@ export function teamBlock(colors: TeamColor[]): CSSProperties {
   const main = colors[0].hex;
   const choices = ["#ffffff", ...colors.map(({ hex }) => hex), "#000000"];
   return { backgroundColor: main, color: choices.find((hex) => isReadable(hex, main)) };
+}
+
+/**
+ * What a page needs to be lit in a team's color (D-019), as settings for its styles. Shade falls
+ * away from the words, darker under white ones and lighter under dark ones, so they stay readable.
+ */
+export function teamLight(colors: TeamColor[]): CSSProperties {
+  const { backgroundColor: team, color: ink } = teamBlock(colors) as Record<string, string>;
+  const trim = colors.find(({ hex }) => hex !== team && hex !== ink)?.hex ?? ink;
+  const hasWhiteInk = ink === "#ffffff";
+  const [near, away] = hasWhiteInk ? ["#ffffff", "#000000"] : ["#000000", "#ffffff"];
+  // Clear glass takes a tint of the words' own color, or of the opposite if that is too close
+  const strength = hasWhiteInk ? 0.16 : 0.1;
+  const isClear = isReadable(ink, through(near, strength, team));
+  return {
+    "--team": team,
+    "--ink": ink,
+    "--trim": trim,
+    "--away": away,
+    // Bright colors take little of either: much white turns orange pink, and much black, brown
+    "--away-share": hasWhiteInk ? "34%" : "15%",
+    "--black-share": hasWhiteInk ? "46%" : "20%",
+    "--clear": `color-mix(in srgb, ${isClear ? near : away} ${isClear ? strength * 100 : 20}%, transparent)`,
+    "--clear-edge": `color-mix(in srgb, ${near} 34%, transparent)`,
+  } as CSSProperties;
 }

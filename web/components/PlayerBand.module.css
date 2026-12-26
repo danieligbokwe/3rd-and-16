@@ -1,17 +1,51 @@
+/* The team's color with light and shade in it, and very faint slanted lines */
 .band {
+  /* How tall the art is above the words on a phone, and how far cards hang over the lower edge */
+  --art: 232px;
+  --hang: 0px;
   position: relative;
+  isolation: isolate;
   overflow: hidden;
-  border-bottom: 1px solid var(--edge);
+  padding-block: var(--art) 24px;
+  background:
+    repeating-linear-gradient(108deg, var(--clear) 0 1px, transparent 1px 46px),
+    radial-gradient(
+      120% 130% at 0% 100%,
+      color-mix(in oklab, var(--team), var(--away) var(--away-share)),
+      transparent 62%
+    ),
+    var(--team);
+  color: var(--ink);
 }
 
-.words {
+.band[data-photo="true"] {
+  --art: 292px;
+}
+
+.band[data-cards="true"] {
+  --hang: 78px;
+  padding-bottom: calc(var(--hang) + 26px);
+}
+
+/* On a phone the words sit on frosted glass over the lower edge of the art */
+.plate {
   position: relative;
-  padding-block: 28px 20px;
+  padding: 16px 18px 18px;
+  border: 1px solid var(--clear-edge);
+  border-radius: 20px;
+  background: color-mix(
+    in srgb,
+    color-mix(in oklab, var(--team), var(--away) calc(var(--away-share) * 0.65)) 76%,
+    transparent
+  );
+  box-shadow:
+    inset 0 1px 0 var(--clear-edge),
+    0 24px 48px -20px rgb(0 0 0 / 0.55);
+  backdrop-filter: blur(20px) saturate(1.5);
 }
 
 .heading {
-  margin-top: 26px;
-  font-size: 56px;
+  margin-top: 8px;
   line-height: 0.9;
   letter-spacing: -0.012em;
 }
@@ -21,47 +55,103 @@
 }
 
 .first {
-  margin-bottom: 4px;
-  font-size: 34px;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: 0;
-}
-
-.finding {
-  max-width: 10em;
-  margin-top: 10px;
   font-size: 30px;
   font-weight: 600;
-  line-height: 1;
   letter-spacing: 0;
 }
 
-/* On a phone the stripe runs down the right side, and the words stop short of it */
-@media (width < 760px) {
-  .words > * {
-    max-width: calc(100% - 24px - var(--scale) * 28px);
-  }
+/* A long last name is set smaller, so it stays on one line */
+.last {
+  font-size: min(68px, calc((100vw - 2 * var(--gutter) - 38px) / (var(--letters) * 0.44)));
+}
+
+/* Its first letter is a capital for the eye only. Read aloud, the name and this are one sentence */
+.finding {
+  margin-top: 13px;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.14;
+  letter-spacing: 0;
+  text-wrap: pretty;
+}
+
+.finding::first-letter {
+  text-transform: uppercase;
+}
+
+.credit p {
+  width: fit-content;
+  margin-top: 14px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--glass);
 }
 
 @media (width >= 760px) {
-  .words {
-    width: 60%;
-    padding-block: 36px 28px;
+  .band {
+    --words: min(540px, calc((100vw - 2 * var(--gutter)) * 0.48));
+    display: flex;
+    min-height: clamp(420px, 40vw, 520px);
+    align-items: center;
+    padding-block: 40px;
+  }
+
+  .band > :global(.wrap) {
+    width: 100%;
+  }
+
+  .band[data-cards="true"] {
+    --hang: 92px;
+    min-height: clamp(520px, 46vw, 600px);
+    align-items: start;
+    padding-block: 44px calc(var(--hang) + 32px);
+  }
+
+  .plate {
+    width: var(--words);
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
   }
 
   .heading {
-    margin-top: 16px;
-    font-size: clamp(64px, 8.6vw, 110px);
+    margin-top: 12px;
   }
 
   .first {
-    font-size: clamp(34px, 4vw, 50px);
+    font-size: clamp(34px, 4.2vw, 54px);
+  }
+
+  .last {
+    font-size: min(clamp(84px, 11vw, 140px), calc(var(--words) / (var(--letters) * 0.43)));
   }
 
   .finding {
-    max-width: 12em;
-    margin-top: 14px;
-    font-size: clamp(32px, 3.6vw, 46px);
+    max-width: 19em;
+    margin-top: 24px;
+    font-size: clamp(21px, 2vw, 26px);
+  }
+
+  .credit {
+    position: absolute;
+    right: var(--gutter);
+    bottom: 16px;
+  }
+}
+
+@media (width < 760px) {
+  @supports not (backdrop-filter: blur(1px)) {
+    .plate {
+      background: color-mix(in oklab, var(--team), var(--away) calc(var(--away-share) * 0.65));
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .plate {
+      background: color-mix(in oklab, var(--team), var(--away) calc(var(--away-share) * 0.65));
+      backdrop-filter: none;
+    }
   }
 }

@@ -1,19 +1,37 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
+import { teamLight } from "@/lib/colors";
 import { teamByCode } from "@/lib/data";
+import { photoOf } from "@/lib/photos";
 import { splitName } from "@/lib/player-stats";
 import type { Player } from "@/lib/players";
-import { jerseyBlock } from "./Jersey";
-import { PlayerArt } from "./PlayerArt";
+import { PhotoCredit, PlayerArt } from "./PlayerArt";
 import styles from "./PlayerBand.module.css";
 
-/** The full width of the page in a player's team colors: words on the left, art on the right. */
-export function PlayerBand({ player, children }: { player: Player; children: ReactNode }) {
+type Props = {
+  player: Player;
+  children: ReactNode;
+  /** Leaves room at the bottom for cards that hang over the edge. The page then shows the credit. */
+  hasCards?: boolean;
+};
+
+/** The full width of the page in a player's team colors, lit: words on the left, art on the right. */
+export function PlayerBand({ player, children, hasCards = false }: Props) {
   const { colors } = teamByCode(player.team);
   return (
-    <section className={styles.band} style={jerseyBlock(colors)}>
+    <section
+      className={styles.band}
+      style={teamLight(colors)}
+      data-cards={hasCards}
+      data-photo={Boolean(photoOf(player))}
+    >
       <PlayerArt player={player} colors={colors} />
       <div className="wrap">
-        <div className={styles.words}>{children}</div>
+        <div className={styles.plate}>{children}</div>
+        {!hasCards && (
+          <div className={styles.credit}>
+            <PhotoCredit player={player} />
+          </div>
+        )}
       </div>
     </section>
   );
@@ -23,7 +41,7 @@ export function PlayerBand({ player, children }: { player: Player; children: Rea
 export function BandHeading({ name, children }: { name: string; children?: ReactNode }) {
   const { first, last } = splitName(name);
   return (
-    <h1 className={styles.heading}>
+    <h1 className={styles.heading} style={{ "--letters": last.length } as CSSProperties}>
       {first && <span className={styles.first}>{first} </span>}
       <span className={styles.last}>{last} </span>
       {children && <span className={styles.finding}>{children}</span>}
