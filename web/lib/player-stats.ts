@@ -120,6 +120,26 @@ export const PLAYER_STATS: Record<BoardKey, Record<string, PlayerStat>> = {
       format: "count",
       fewestIsBest: true,
     },
+    touchdown_rate: {
+      label: "Touchdown rate",
+      name: "touchdown rate",
+      meaning: "How often a throw was caught for a touchdown.",
+      format: "percent",
+    },
+    interception_rate: {
+      label: "Interception rate",
+      name: "interception rate",
+      meaning: "How often a throw was caught by the other team. Lowest is best.",
+      format: "percent",
+      fewestIsBest: true,
+    },
+    sack_rate: {
+      label: "Sack rate",
+      name: "sack rate",
+      meaning: "How often an attempt to throw ended in a sack. Lowest is best.",
+      format: "percent",
+      fewestIsBest: true,
+    },
   },
   rushing: {
     yards: {
@@ -165,6 +185,24 @@ export const PLAYER_STATS: Record<BoardKey, Record<string, PlayerStat>> = {
       name: "first downs on runs",
       meaning: "Runs that earned the offense a new set of downs.",
       format: "count",
+    },
+    rushing_yards_per_game: {
+      label: "Rushing yards per\u00a0game",
+      name: "rushing yards per game",
+      meaning: "Rushing yards divided by games played.",
+      format: "average",
+    },
+    first_down_rate: {
+      label: "First-down rate",
+      name: "first-down rate",
+      meaning: "How often a run earned a new set of downs.",
+      format: "percent",
+    },
+    ten_yard_run_rate: {
+      label: "Runs of 10+\u00a0yards",
+      name: "runs of 10 yards or more",
+      meaning: "How often a run gained 10 yards or more.",
+      format: "percent",
     },
   },
   receiving: {
@@ -217,6 +255,30 @@ export const PLAYER_STATS: Record<BoardKey, Record<string, PlayerStat>> = {
       meaning: `How much the average pass to this player ${MOVED} ${EXPECTED_POINTS} Analysts call this EPA per target.`,
       short: "How much each pass their way moved the points the offense could expect to score.",
       format: "points",
+    },
+    receiving_yards_per_game: {
+      label: "Receiving yards per\u00a0game",
+      name: "receiving yards per game",
+      meaning: "Receiving yards divided by games played.",
+      format: "average",
+    },
+    catch_rate: {
+      label: "Catch rate",
+      name: "catch rate",
+      meaning: "How often a pass to this player was caught.",
+      format: "percent",
+    },
+    yac_per_catch: {
+      label: "Yards\u00a0after each\u00a0catch",
+      name: "yards after each catch",
+      meaning: "Yards gained by running after the catch, divided by catches.",
+      format: "average",
+    },
+    target_share: {
+      label: "Share of targets",
+      name: "share of targets",
+      meaning: "How much of the team’s passing went to this player, in the games they played.",
+      format: "percent",
     },
   },
   defense: {

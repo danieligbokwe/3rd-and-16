@@ -1,5 +1,6 @@
 import {
   formatStat,
+  hasNone,
   PLAYER_STATS,
   rankedIn,
   splitName,
@@ -16,7 +17,7 @@ import {
   type Player,
   type PlayerGame,
 } from "./players";
-import { count, ordinal } from "./words";
+import { ordinal } from "./words";
 
 const POSITIONS: Record<string, string> = {
   QB: "Quarterback",
@@ -51,26 +52,15 @@ const POSITIONS: Record<string, string> = {
 
 /** A new code shows as it is rather than stopping the weekly update. */
 export const positionWords = (code: string) => POSITIONS[code] ?? code;
+/** "cornerbacks", "free safeties". */
+export const positionPeople = (code: string) =>
+  `${positionWords(code).toLowerCase().replace(/y$/, "ie")}s`;
 
 /** "Burrow", "Burrow and Purdy", "Burrow, Purdy and Love". */
 export function listOf(words: string[]): string {
   return words.length < 2
     ? words.join("")
     : `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`;
-}
-
-/** "6 ft 1 in, 202 lb", "24 years old", "Ohio State", "3 years in the league". Leaves out what is missing. */
-export function facts({ height, weight, age, college, years }: Player): string[] {
-  const size = [
-    height && height.replace(/^(\d+)-(\d+)$/, "$1 ft $2 in"),
-    weight !== null && `${weight} lb`,
-  ].filter(Boolean);
-  return [
-    size.join(", "),
-    age !== null && `${age} years old`,
-    college && listOf(college.split(/;\s*/)),
-    years !== null && (years === 0 ? "Rookie" : `${count(years, "year")} in the league`),
-  ].filter((fact): fact is string => Boolean(fact));
 }
 
 /** "4,016 passing yards", "1 carry", "half a sack". For things that are counted, not averaged. */
@@ -133,7 +123,7 @@ export function leadSentence(list: LeaderList, named?: Player): string {
   return `${top.length === 2 ? listOf(names(top)) : "Several players"} share the lead with ${what} each.`;
 }
 
-/** What a player ranks best in: "Nick Bolton ranks best in tackles, 3rd in the league with 139". */
+/** What a player ranks best in, after their name: "ranks best in tackles, 3rd in the league with 139". */
 export function answer(player: Player): string {
   const listed = boards.filter((board) => board.players.includes(player)).map(({ key }) => key);
   const ranked = (listed.length ? listed : [mainBoard(player)]).flatMap((board) =>
@@ -142,7 +132,7 @@ export function answer(player: Player): string {
       .filter(([stat, { rank }]) => rank !== null && !PLAYER_STATS[board][stat].isWorkload)
       .map(([stat, { value, rank }]) => ({ board, stat, value, rank: rank! })),
   );
-  if (!ranked.length) return `${player.name} has not played enough to be ranked`;
+  if (!ranked.length) return "has not played enough to be ranked";
 
   const top = Math.min(...ranked.map(({ rank }) => rank));
   const best = ranked.filter(({ rank }) => rank === top);
@@ -154,7 +144,7 @@ export function answer(player: Player): string {
   if (top > 1) {
     const what = listOf(best.slice(0, 2).map(label));
     const where = `${ordinal(top)} in the league`;
-    return `${player.name} ranks best in ${what}, ${where}${only ? ` with ${only}` : " in both"}`;
+    return `ranks best in ${what}, ${where}${only ? ` with ${only}` : " in both"}`;
   }
   const isShared = ({ board, stat }: (typeof best)[number]) =>
     players.some((other) => other !== player && other.boards[board]?.stats[stat]?.rank === 1);
@@ -164,7 +154,7 @@ export function answer(player: Player): string {
     alone.length && `leads the league in ${listOf(alone)}`,
     shared.length && `shares the ${alone.length ? "" : "league "}lead in ${listOf(shared)}`,
   ].filter(Boolean);
-  return `${player.name} ${claims.join(", and ")}${only ? `, with ${only}` : ""}`;
+  return `${claims.join(", and ")}${only ? `, with ${only}` : ""}`;
 }
 
 /** "Won 27–13", from the player's side. */
@@ -176,14 +166,15 @@ export function resultWords({ points, opponent_points: against }: PlayerGame): s
 /** The number a player's games are measured by. */
 export type GameStat = { board: BoardKey; stat: string };
 
-/** Yards on offense. On defense, whichever of these the player ranks best in. */
+/** Yards on offense. On defense, whichever of these the player ranks best in, or tackles. */
 export function gameStat(player: Player): GameStat {
   const board = mainBoard(player);
   if (board !== "defense") return { board, stat: "yards" };
   const { stats } = player.boards.defense!;
-  const rank = (stat: string) => stats[stat]?.rank ?? Infinity;
-  const [best] = ["sacks", "interceptions", "tackles", "passes_defended"].sort(
-    (a, b) => rank(a) - rank(b),
+  const rank = (stat: string) =>
+    hasNone(board, stat, stats[stat].value) ? Infinity : (stats[stat].rank ?? Infinity);
+  const [best] = ["tackles", "sacks", "interceptions", "passes_defended"].sort(
+    (a, b) => rank(a) - rank(b) || 0,
   );
   return { board, stat: best };
 }
@@ -199,15 +190,14 @@ const NOTHING: Record<BoardKey, string> = {
 function boardLine(board: BoardKey, game: PlayerGame, shown?: string): string {
   const numbers = game[board];
   if (!numbers) return NOTHING[board];
+  // Only expected points can be null, and they are not in a line
+  const total = (stat: string, many = stat) => amount(numbers[stat] ?? 0, many);
   const some = (stat: string, many = stat) =>
-    numbers[stat] && stat !== shown ? amount(numbers[stat], many) : "";
+    numbers[stat] && stat !== shown ? total(stat, many) : "";
   const items = {
     passing: [`${numbers.completions} of ${numbers.attempts}`, some("yards")],
-    rushing: [amount(numbers.carries, "carries"), some("yards")],
-    receiving: [
-      `${amount(numbers.catches, "catches")} on ${amount(numbers.targets, "targets")}`,
-      some("yards"),
-    ],
+    rushing: [total("carries"), some("yards")],
+    receiving: [`${total("catches")} on ${total("targets")}`, some("yards")],
     defense: [some("tackles"), some("sacks"), some("passes_defended", "passes broken up")],
   }[board];
   return [...items, some("touchdowns"), some("interceptions")].filter(Boolean).join(", ");

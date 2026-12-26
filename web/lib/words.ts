@@ -24,3 +24,13 @@ export function longDate(date: string): string {
     timeZone: "UTC",
   });
 }
+
+/** "December 10, 1996" from "1996-12-10". */
+export function birthday(date: string): string {
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+}

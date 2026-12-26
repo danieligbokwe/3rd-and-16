@@ -14,8 +14,11 @@ export type BoardStats = {
   stats: Record<string, Stat>;
 };
 
-/** What a player did in one game, for the boards that apply. */
-export type GameNumbers = Partial<Record<BoardKey, Record<string, number>>>;
+/**
+ * What a player did in one game, for the boards that apply. A board is missing when the player had
+ * no throw, carry or target that day. Expected points are null when nothing they did has any.
+ */
+export type GameNumbers = Partial<Record<BoardKey, Record<string, number | null>>>;
 
 export type PlayerGame = GameNumbers & {
   week: number;
@@ -25,6 +28,8 @@ export type PlayerGame = GameNumbers & {
   home: boolean;
   points: number;
   opponent_points: number;
+  /** Percent of the team's snaps on offense or defense. 0 is special teams only, null is unknown. */
+  snap_share: number | null;
 };
 
 export type Player = {
@@ -157,9 +162,23 @@ export const weekBest: GameList[] = data.week_best.map(({ board, stat, players: 
   };
 });
 
+/** What each position on offense does first. */
+const FIRST_JOB: Record<string, BoardKey> = {
+  QB: "passing",
+  RB: "rushing",
+  HB: "rushing",
+  FB: "rushing",
+  WR: "receiving",
+  TE: "receiving",
+};
+
 /** The board a player belongs to first: a quarterback who also qualifies as a runner is a passer. */
 export function mainBoard(player: Player): BoardKey {
-  const listed = boards.find((board) => board.players.includes(player));
+  const listed = boards.filter((board) => board.players.includes(player)).map(({ key }) => key);
+  const job = FIRST_JOB[player.position];
+  // A running back can make only the receiving list and is still a runner first. Someone who plays
+  // both ways is listed with the defenders
+  if (job && player.boards[job] && !listed.includes("defense")) return job;
   // Someone can be here only for one great game, without being on a full list
-  return listed?.key ?? (Object.keys(player.boards)[0] as BoardKey);
+  return listed[0] ?? (Object.keys(player.boards)[0] as BoardKey);
 }
