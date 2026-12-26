@@ -2,7 +2,7 @@
 
 NFL analytics with our own unit ratings and predictions, built by Daniel Igbokwe.
 
-**Status:** in development. The data pipeline comes first; the site is not live yet.
+**Status:** in development. The first pages are built; the site is not live yet.
 
 ## What it will do
 
@@ -20,7 +20,8 @@ Needs [uv](https://docs.astral.sh/uv/).
 - `uv run python -m pipeline.site_data` writes the data the site reads.
 - `cd web`, `npm ci`, then `npm run dev` opens the site at http://localhost:3000 (needs Node 24).
 
-Start with `pipeline/season.py`, then `sql/plays.sql`.
+To read the code, start with `pipeline/season.py` and `sql/plays.sql` for the data, and
+`web/app/page.tsx` for the site.
 
 ## Read more
 
