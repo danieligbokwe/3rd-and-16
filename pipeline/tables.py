@@ -10,7 +10,7 @@ import duckdb
 import pandas as pd
 
 from pipeline.config import BUILD_DIR, SQL_DIR
-from pipeline.download import download_player_files, download_plays, download_pressure
+from pipeline.download import PlayerFiles, download_plays, download_pressure
 
 
 def run_sql(con: duckdb.DuckDBPyConnection, name: str, **variables: object) -> pd.DataFrame:
@@ -49,17 +49,13 @@ def load_team_games(season: int) -> pd.DataFrame:
         )
 
 
-def add_player_games(con: duckdb.DuckDBPyConnection, season: int, through_week: int) -> None:
-    """Download one season's player files and make them ready to query.
-
-    Adds `roster`, `players`, `player_plays` and `player_games` to a database that has `plays`.
-    """
-    stats, snaps, roster, players = download_player_files(season)
-    con.read_parquet(roster.as_posix()).create_view("roster")
-    con.read_parquet(players.as_posix()).create_view("players")
+def add_player_games(con: duckdb.DuckDBPyConnection, files: PlayerFiles, through_week: int) -> None:
+    """Add `roster`, `players`, `player_plays` and `player_games` to a database with `plays`."""
+    con.read_parquet(files.roster.as_posix()).create_view("roster")
+    con.read_parquet(files.players.as_posix()).create_view("players")
     con.register("player_plays", run_sql(con, "player_plays", through_week=through_week))
-    files = {"stats_path": stats.as_posix(), "snaps_path": snaps.as_posix()}
-    con.register("player_games", run_sql(con, "player_games", through_week=through_week, **files))
+    paths = {"stats_path": files.stats.as_posix(), "snaps_path": files.snaps.as_posix()}
+    con.register("player_games", run_sql(con, "player_games", through_week=through_week, **paths))
 
 
 def player_stats(con: duckdb.DuckDBPyConnection, through_week: int, today: str) -> pd.DataFrame:

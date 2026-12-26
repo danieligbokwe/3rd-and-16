@@ -4,9 +4,16 @@ import duckdb
 import pandas as pd
 import pytest
 
-from pipeline.download import download_plays, load_schedule
+from pipeline.download import PlayerFiles, download_player_files, download_plays, load_schedule
 from pipeline.rankings import WeeklyScores, weekly_scores
-from pipeline.tables import build_plays, connect, load_team_games, run_sql
+from pipeline.tables import (
+    add_player_games,
+    build_plays,
+    connect,
+    load_team_games,
+    player_stats,
+    run_sql,
+)
 from pipeline.teams import load_teams
 
 # Week 15 of 2026 ended on Monday, December 21
@@ -53,6 +60,43 @@ def stats_2026(
 def weekly_2026(games_2026: pd.DataFrame) -> WeeklyScores:
     """Unit scores after each week of 2026, up to week 15."""
     return weekly_scores(games_2026, 2026)
+
+
+@pytest.fixture(scope="session")
+def player_files_2026() -> PlayerFiles:
+    """The real 2026 box scores, snap counts and roster, downloaded once per test run."""
+    return download_player_files(2026)
+
+
+@pytest.fixture(scope="session")
+def player_games_2026(
+    con_2026: duckdb.DuckDBPyConnection, player_files_2026: PlayerFiles
+) -> pd.DataFrame:
+    """What each player did in each game, 2026 weeks 1 to 15."""
+    add_player_games(con_2026, player_files_2026, 15)
+    return con_2026.sql("from player_games").df()
+
+
+@pytest.fixture(scope="session")
+def player_stats_2026(
+    con_2026: duckdb.DuckDBPyConnection, player_games_2026: pd.DataFrame
+) -> pd.DataFrame:
+    """Each player's season, 2026 weeks 1 to 15."""
+    return player_stats(con_2026, 15, DAY_AFTER_WEEK_15)
+
+
+@pytest.fixture(scope="session")
+def con_2024() -> duckdb.DuckDBPyConnection:
+    """A finished season with its player tables, to compare with final totals."""
+    con = connect(build_plays(download_plays(2024), 2024))
+    add_player_games(con, download_player_files(2024), 18)
+    return con
+
+
+@pytest.fixture(scope="session")
+def player_stats_2024(con_2024: duckdb.DuckDBPyConnection) -> pd.DataFrame:
+    """Each player's 2024 season."""
+    return player_stats(con_2024, 18, "2025-01-10")
 
 
 @pytest.fixture(scope="session")

@@ -1,6 +1,6 @@
 -- player_plays: every throw, run and target, from the side of the player it counts for.
 -- Grain: one row per player, board and play (player_id + board + game_id + play_id), regular season
---   up to through_week. A throw to a receiver is two rows: the passer's and the receiver's. A player
+--   up to through_week. A throw to a receiver is two rows: the passer's and the receiver's. Someone
 --   who gets the ball back on the same play, about once a season, has a second row for it.
 -- Reads: plays. Variable: through_week.
 --

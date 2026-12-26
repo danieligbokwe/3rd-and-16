@@ -6,6 +6,7 @@ Writes: files under data/raw/.
 import shutil
 import urllib.request
 from pathlib import Path
+from typing import NamedTuple
 
 import pandas as pd
 
@@ -32,7 +33,16 @@ def download_plays(season: int) -> Path:
     return download(f"{RELEASES_URL}/pbp/{name}", RAW_DIR / name)
 
 
-def download_player_files(season: int) -> tuple[Path, Path, Path, Path]:
+class PlayerFiles(NamedTuple):
+    """Where one season's player files are kept."""
+
+    stats: Path  # Box scores, one row per player and game
+    snaps: Path  # How many plays each player was on the field for
+    roster: Path
+    players: Path  # Everyone who has ever played, with their ids
+
+
+def download_player_files(season: int) -> PlayerFiles:
     """Download one season's weekly stats, snap counts and roster, and the list of all players."""
     names = (
         f"stats_player/stats_player_week_{season}.parquet",
@@ -40,10 +50,9 @@ def download_player_files(season: int) -> tuple[Path, Path, Path, Path]:
         f"rosters/roster_{season}.parquet",
         "players/players.parquet",
     )
-    stats, snaps, roster, players = (
-        download(f"{RELEASES_URL}/{name}", RAW_DIR / Path(name).name) for name in names
+    return PlayerFiles(
+        *(download(f"{RELEASES_URL}/{name}", RAW_DIR / Path(name).name) for name in names)
     )
-    return stats, snaps, roster, players
 
 
 def download_pressure(season: int) -> tuple[Path, Path]:

@@ -12,6 +12,11 @@ EXPECTED_RANGES = ROOT / "pipeline" / "expected_ranges.csv"
 AVERAGES = ("plays_per_game", "epa_per_play", "yards_per_play", "completion_rate")
 # Some game will be the shortest yet one day, so allow a little less than the record
 SHORTEST_GAME_SHARE = 0.9
+# Share of players or of their games that the roster or the snap counts may lack. Since 2018 it has
+# been at most 0.04%, so more means that a file is damaged.
+MISSING_SHARE = 0.01
+# How many of the totals that do not match to print
+GAPS_SHOWN = 5
 
 
 def find_problems(
@@ -90,4 +95,56 @@ def find_unusual_numbers(con: duckdb.DuckDBPyConnection) -> list[str]:
             problems.append(
                 f"{name} is {now[name]:.3f}, outside {low - width:.3f} to {high + width:.3f}"
             )
+    return problems
+
+
+def find_player_problems(con: duckdb.DuckDBPyConnection, through_week: int) -> list[str]:
+    """List games without player numbers, repeated or unknown players, and totals that differ.
+
+    A player file is often a day behind the plays, and this is what catches it.
+
+    Args:
+        con: Holds `plays` and `roster`, and `team_games` and `player_games` for the finished weeks.
+        through_week: The last finished week.
+    """
+    problems = []
+
+    for name, has_it in [
+        ("player stats", "in_box_score"),
+        ("snap counts", "snap_share is not null"),
+    ]:
+        missing = con.sql(
+            "select distinct game_id from (select game_id, off as team from team_games except "
+            f"select game_id, team from player_games where {has_it}) order by game_id"
+        ).fetchall()
+        if missing:
+            games = [row[0] for row in missing]
+            problems.append(f"Finished games with no {name} for one or both teams: {games}")
+
+    repeats = con.sql(
+        "select count(*) - count(distinct (player_id, game_id)) from player_games"
+    ).fetchall()[0][0]
+    if repeats:
+        problems.append(f"Players listed twice in a game: {repeats}")
+
+    lines, no_snaps, not_on_roster = con.sql(
+        "select count(*), count(*) filter (snap_share is null), "
+        "count(*) filter (player_id not in (select gsis_id from roster where gsis_id is not null)) "
+        "from player_games where in_box_score"
+    ).fetchall()[0]
+    for number, what in [
+        (no_snaps, "have no snap count"),
+        (not_on_roster, "are not on the roster"),
+    ]:
+        if number > MISSING_SHARE * lines:
+            problems.append(f"Player games that {what}: {number:,} of {lines:,}")
+
+    # Totals are sure to differ when players are missing, so say that only when it is news
+    gaps = [] if problems else run_sql(con, "box_score_gaps", through_week=through_week).values
+    if len(gaps):
+        shown = ", ".join(
+            f"{game} {team} {stat} {players:g} and {plays:g}"
+            for game, team, stat, players, plays in gaps[:GAPS_SHOWN]
+        )
+        problems.append(f"Totals that differ between players and plays: {len(gaps)}, first {shown}")
     return problems
