@@ -36,4 +36,7 @@ Data from [nflverse](https://github.com/nflverse) (CC-BY 4.0), including its exp
 probability and completion probability models. Pressure figures from Pro Football Reference, through
 nflverse. The code is under the MIT license; the data keeps its own licenses.
 
+The player photos in `web/public/players` are not under the MIT license. Each has its own free
+license, listed with the photographer in `web/content/photos.json` and shown under the photo.
+
 This is an independent fan project, not affiliated with the NFL or its teams.

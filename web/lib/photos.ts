@@ -17,8 +17,8 @@ export type Photo = {
 
 const photos: Partial<Record<string, Photo>> = file;
 
-/** The picture is kept in public/players/, under the name of the player's page. */
-export const photoPath = ({ slug }: Player) => `/players/${slug}.webp`;
+/** The picture is kept in public/players/ under the player's id, which never changes as names do. */
+export const photoPath = ({ id }: Player) => `/players/${id}.webp`;
 
 /** Most players have none, and their number takes its place. */
 export const photoOf = ({ id }: Player) => photos[id];
