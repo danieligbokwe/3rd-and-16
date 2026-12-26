@@ -37,12 +37,18 @@ export function PlayerBand({ player, children, hasCards = false }: Props) {
   );
 }
 
+type HeadingProps = { name: string; nickname?: string; children?: ReactNode };
+
 /** The page's heading: a player's name, then an ending that makes it a sentence, if there is one. */
-export function BandHeading({ name, children }: { name: string; children?: ReactNode }) {
+export function BandHeading({ name, nickname, children }: HeadingProps) {
   const { first, last } = splitName(name);
   return (
     <h1 className={styles.heading} style={{ "--letters": last.length } as CSSProperties}>
-      {first && <span className={styles.first}>{first} </span>}
+      {first && (
+        <span className={styles.first}>
+          {first} {nickname && <span className={styles.nickname}>“{nickname}”</span>}{" "}
+        </span>
+      )}
       <span className={styles.last}>{last} </span>
       {children && <span className={styles.finding}>{children}</span>}
     </h1>

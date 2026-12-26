@@ -6,6 +6,7 @@ import { teamPath } from "@/components/TeamLink";
 import { teamLight } from "@/lib/colors";
 import { season, smallSample, teamByCode, throughWeek } from "@/lib/data";
 import { pageMetadata } from "@/lib/metadata";
+import { nicknameOf } from "@/lib/nicknames";
 import { pageOf } from "@/lib/player-pages";
 import { splitName } from "@/lib/player-stats";
 import { answer, minimumWords, positionWords } from "@/lib/player-words";
@@ -86,7 +87,9 @@ export default async function PlayerPage(props: Props) {
           <PageLink href={teamPath(team.slug)}>{team.name}</PageLink>{" "}
           <span>{positionWords(player.position)}</span>
         </p>
-        <BandHeading name={player.name}>{finding(player)}</BandHeading>
+        <BandHeading name={player.name} nickname={nicknameOf(player)}>
+          {finding(player)}
+        </BandHeading>
         <Facts player={player} page={page} />
         {smallSample && <p className="early">{smallSample}</p>}
       </PlayerBand>

@@ -60,6 +60,14 @@
   letter-spacing: 0;
 }
 
+/* Small and in quotes after the first name. A long one moves to a line of its own as a whole */
+.first .nickname {
+  display: inline-block;
+  margin-left: 0.1em;
+  font-size: 0.54em;
+  font-weight: 500;
+}
+
 /* A long last name is set smaller, so it stays on one line */
 .last {
   font-size: min(68px, calc((100vw - 2 * var(--gutter) - 38px) / (var(--letters) * 0.44)));
