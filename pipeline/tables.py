@@ -10,7 +10,7 @@ import duckdb
 import pandas as pd
 
 from pipeline.config import BUILD_DIR, SQL_DIR
-from pipeline.download import download_plays, download_pressure
+from pipeline.download import download_player_files, download_plays, download_pressure
 
 
 def run_sql(con: duckdb.DuckDBPyConnection, name: str, **variables: object) -> pd.DataFrame:
@@ -47,6 +47,26 @@ def load_team_games(season: int) -> pd.DataFrame:
         return run_sql(
             con, "team_games", pass_path=passing.as_posix(), rush_path=rushing.as_posix()
         )
+
+
+def add_player_games(con: duckdb.DuckDBPyConnection, season: int, through_week: int) -> None:
+    """Download one season's player files and make them ready to query.
+
+    Adds `roster`, `players`, `player_plays` and `player_games` to a database that has `plays`.
+    """
+    stats, snaps, roster, players = download_player_files(season)
+    con.read_parquet(roster.as_posix()).create_view("roster")
+    con.read_parquet(players.as_posix()).create_view("players")
+    con.register("player_plays", run_sql(con, "player_plays", through_week=through_week))
+    files = {"stats_path": stats.as_posix(), "snaps_path": snaps.as_posix()}
+    con.register("player_games", run_sql(con, "player_games", through_week=through_week, **files))
+
+
+def player_stats(con: duckdb.DuckDBPyConnection, through_week: int, today: str) -> pd.DataFrame:
+    """Add up each player's season, once `player_games` has passed the checks."""
+    passers = run_sql(con, "qb_leaderboard", through_week=through_week, min_plays=1)
+    con.register("qb_leaderboard", passers)
+    return run_sql(con, "player_stats", today=today)
 
 
 def _set_variables_and_read_sql(

@@ -8,7 +8,7 @@ Reads: team_stats, team_results, unit scores, team names and team colors.
 import pandas as pd
 
 from pipeline.config import CANCELLED_GAMES
-from pipeline.rankings import WeeklyScores, rank, round_for_site
+from pipeline.rankings import WeeklyScores, rank_with_ties, round_for_site
 from pipeline.standings import division_ranks
 from pipeline.teams import load_colors, slug
 
@@ -56,7 +56,7 @@ def team_pages(
     colors = load_colors()
     places = division_ranks(played, teams)
     stat_lines = ranked_stats(stats)
-    score_ranks = scores.now.apply(rank)
+    score_ranks = scores.ranks
     return {
         "season": scores.season,
         "through_week": scores.last_week,
@@ -96,8 +96,7 @@ def ranked_stats(stats: pd.DataFrame) -> dict[str, list[dict]]:
         for name, decimals in STATS.items():
             # Offenses want more and defenses want less. Turnovers are the other way around.
             more_is_better = (side == "offense") != (name == "turnovers_per_game")
-            # Teams with the same number share a place, so drop any float noise first
-            ranks = table[name].round(9).rank(ascending=not more_is_better, method="min")
+            ranks = rank_with_ties(table[name], more_is_better)
             for team, value in table[name].items():
                 lines[team].append(
                     {

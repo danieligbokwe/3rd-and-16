@@ -32,6 +32,20 @@ def download_plays(season: int) -> Path:
     return download(f"{RELEASES_URL}/pbp/{name}", RAW_DIR / name)
 
 
+def download_player_files(season: int) -> tuple[Path, Path, Path, Path]:
+    """Download one season's weekly stats, snap counts and roster, and the list of all players."""
+    names = (
+        f"stats_player/stats_player_week_{season}.parquet",
+        f"snap_counts/snap_counts_{season}.parquet",
+        f"rosters/roster_{season}.parquet",
+        "players/players.parquet",
+    )
+    stats, snaps, roster, players = (
+        download(f"{RELEASES_URL}/{name}", RAW_DIR / Path(name).name) for name in names
+    )
+    return stats, snaps, roster, players
+
+
 def download_pressure(season: int) -> tuple[Path, Path]:
     """Download Pro Football Reference's weekly passing and rushing files for one season."""
     names = [f"advstats_week_{kind}_{season}.parquet" for kind in ("pass", "rush")]

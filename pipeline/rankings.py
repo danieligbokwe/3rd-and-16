@@ -7,6 +7,7 @@ Reads: team_games and the saved unit score weights.
 """
 
 from dataclasses import dataclass
+from decimal import ROUND_HALF_UP, Decimal
 
 import pandas as pd
 
@@ -49,6 +50,11 @@ class WeeklyScores:
         """The latest scores."""
         return self.by_week[self.last_week]
 
+    @property
+    def ranks(self) -> pd.DataFrame:
+        """Each team's place on every unit, by the latest scores."""
+        return self.now.apply(rank)
+
 
 def weekly_scores(games: pd.DataFrame, season: int) -> WeeklyScores:
     """Score every unit after each week the site shows.
@@ -79,14 +85,36 @@ def rank(scores: pd.Series) -> pd.Series:
     return scores.rank(ascending=False, method="first").astype(int)
 
 
+def rank_with_ties(values: pd.Series, more_is_better: bool = True) -> pd.Series:
+    """1 for the best number. Level ones share a place, and a missing one has none.
+
+    Use unrounded numbers, so that only those that are really the same are level.
+    """
+    # Reached two ways, the same number can differ in its last digits: 0.1 + 0.2 is not quite 0.3
+    return values.round(9).rank(ascending=not more_is_better, method="min")
+
+
 def places_moved(before: pd.Series, now: pd.Series) -> pd.Series:
     """Places gained since the earlier scores: positive is up, negative is down."""
     return rank(before) - rank(now)
 
 
 def round_for_site(value: float, decimals: int) -> float:
-    """Round a number for display. Adding 0.0 turns -0.0 into 0.0."""
-    return round(float(value), decimals) + 0.0
+    """Round a number for display, with a 5 going up as in official stats.
+
+    Python's own round() turns 6.25 into 6.2, the even one of the two. Adding 0.0 turns -0.0
+    into 0.0.
+    """
+    exact = Decimal(f"{float(value):.9f}")  # Without float noise, which could tip a 5 either way
+    return float(exact.quantize(Decimal(1).scaleb(-decimals), ROUND_HALF_UP)) + 0.0
+
+
+def shown(value: float | None, decimals: int = 0) -> float | int | None:
+    """A number as the site prints it: whole if it has no decimals, None if it is missing."""
+    if pd.isna(value):
+        return None
+    rounded = round_for_site(value, decimals)
+    return rounded if decimals else int(rounded)
 
 
 def rankings(games: pd.DataFrame, scores: WeeklyScores) -> dict:
