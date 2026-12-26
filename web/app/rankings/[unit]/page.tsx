@@ -71,7 +71,7 @@ export default async function RankingPage(props: Props) {
       meaning: `The score after each week, starting with week ${trendFromWeek}. Each one counts every game up to then.`,
     },
     ...(leftOut.length > 0
-      ? [{ id: definitionId("left_out"), term: "Games left out", meaning: leftOutMeaning(leftOut) }]
+      ? [{ id: definitionId("left_out"), term: "Missing pressure numbers", meaning: leftOutMeaning(leftOut) }]
       : []),
   ];
 

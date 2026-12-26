@@ -16,7 +16,7 @@ import {
 import { pageMetadata } from "@/lib/metadata";
 import { TEAM_STATS } from "@/lib/team-stats";
 import { definitionId, MEASURES, SCALE_MEANING, type ScoreKey } from "@/lib/units";
-import { longDate, ordinal, record } from "@/lib/words";
+import { listOf, longDate, ordinal, record } from "@/lib/words";
 import styles from "./page.module.css";
 import { Results } from "./Results";
 import { SCORE_ROWS, scoreLabel, Scores, unitWords } from "./Scores";
@@ -51,16 +51,20 @@ const JOBS: [ScoreKey, string][] = [
 function answer({ nickname, scores }: Team): string {
   const ranks = JOBS.map(([job]) => scores[job].rank);
   const [best, worst] = [Math.min(...ranks), Math.max(...ranks)];
-  // Two jobs can share a rank, and then both are named
-  const ranked = (rank: number) =>
-    JOBS.filter(([job]) => scores[job].rank === rank)
-      .map(([, words]) => words)
-      .join(" and ");
+  // Jobs can share a rank, and then each is named: "rushing the passer and stopping the run, both 4th"
+  const ranked = (rank: number) => {
+    const jobs = JOBS.filter(([job]) => scores[job].rank === rank).map(([, words]) => words);
+    const shared = jobs.length > 2 ? "all " : jobs.length === 2 ? "both " : "";
+    return `${listOf(jobs)}, ${shared}${ordinal(rank)}`;
+  };
   return (
-    `Of the five jobs we rate, the ${nickname} have been best at ${ranked(best)}, ` +
-    `${ordinal(best)} in the league, and worst at ${ranked(worst)}, ${ordinal(worst)}`
+    `Of the five jobs we rate, the ${nickname} have been best at ${ranked(best)} in the league, ` +
+    `and worst at ${ranked(worst)}`
   );
 }
+
+/** Says which rows of the scores table the answer compares. */
+const JOBS_NOTE = `The five are ${listOf(JOBS.map(([job]) => scoreLabel(job).toLowerCase()))}. The other scores below combine them, so they can rank higher or lower.`;
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const team = await findTeam(props);
@@ -133,6 +137,7 @@ export default async function TeamPage(props: Props) {
       <div className="wrap">
         <section className={styles.answer}>
           <p className={styles.finding}>{answer(team)}.</p>
+          <p className={styles.jobs}>{JOBS_NOTE}</p>
           {smallSample && <p className="early">{smallSample}</p>}
         </section>
 

@@ -22,6 +22,8 @@ type Measure = {
 
 const ADJUSTED = "Adjusted for the strength of every opponent faced.";
 const PLAIN = "Not adjusted for opponent.";
+/** For a stat that sits beside the score without being part of it. */
+const OUTSIDE = "Not part of the score, and not adjusted for opponent.";
 /** Used wherever expected points first appear. */
 export const EXPECTED_POINTS =
   "Expected points are the points a team usually goes on to score from that down, distance and spot.";
@@ -37,7 +39,7 @@ export const MEASURES: Record<string, Measure> = {
     label: "Run block",
     bestFirst: "descending",
     format: "score",
-    meaning: `How much room runners got. Mostly yards credited to the line, with small parts for yards before contact and stuffed runs. In this version the stuffed-run part counts slightly the wrong way; a fix is planned. ${ADJUSTED} Same scale as the score.`,
+    meaning: `How much room runners got. Mostly yards credited to the line (the first 4 of each run in full, the next 6 at half), with small parts for yards before contact and stuffed runs. In this version the stuffed-run part counts slightly the wrong way; a fix is planned. ${ADJUSTED} Same scale as the score.`,
   },
   pass_rush: {
     label: "Pass rush",
@@ -61,7 +63,7 @@ export const MEASURES: Record<string, Measure> = {
     label: "Run success",
     bestFirst: "descending",
     format: "percent",
-    meaning: `How often a run left the offense with more expected points than before it. ${EXPECTED_POINTS} Quarterback scrambles are left out. ${PLAIN}`,
+    meaning: `How often a run left the offense with more expected points than before it. ${EXPECTED_POINTS} Quarterback scrambles are left out. ${OUTSIDE}`,
   },
   pressure_rate: {
     label: "Pressure",
@@ -79,10 +81,10 @@ export const MEASURES: Record<string, Measure> = {
     label: "Run success allowed",
     bestFirst: "ascending",
     format: "percent",
-    meaning: `How often a run against them left the offense with more expected points than before it. ${EXPECTED_POINTS} Quarterback scrambles are left out. Lower is better. ${PLAIN}`,
+    meaning: `How often a run against them left the offense with more expected points than before it. ${EXPECTED_POINTS} Quarterback scrambles are left out. Lower is better. ${OUTSIDE}`,
   },
   clean_epa_allowed: {
-    label: "Expected points per clean pass",
+    label: "Expected points allowed per clean pass",
     bestFirst: "ascending",
     format: "points",
     meaning: `Expected points gained by the offense on each pass when the passer was not sacked or hit. Scrambles count as passes. ${EXPECTED_POINTS} Lower is better, and below zero is excellent. ${PLAIN}`,
@@ -94,10 +96,10 @@ export const MEASURES: Record<string, Measure> = {
     meaning: `How often a pass went for 20 yards or more when the passer was not sacked or hit. Scrambles count as passes. Lower is better. ${PLAIN}`,
   },
   epa_per_play_allowed: {
-    label: "Expected points per play",
+    label: "Expected points allowed per play",
     bestFirst: "ascending",
     format: "points",
-    meaning: `Expected points gained by the offense on each play. ${EXPECTED_POINTS} Lower is better, and below zero means the average play hurt the offense. ${PLAIN}`,
+    meaning: `Expected points gained by the offense on each play. ${EXPECTED_POINTS} Lower is better, and below zero means the average play hurt the offense. ${OUTSIDE}`,
   },
 };
 
@@ -154,7 +156,7 @@ export const UNITS: Unit[] = [
     noun: "secondary",
     subject: "pass coverage",
     about: "Pass coverage",
-    meaning: `Our rating of pass coverage. Mostly expected points allowed when the passer was not sacked or hit, with small parts for gains of 20 yards or more on those plays and for completions beyond what was expected on every throw. ${ADJUSTED}`,
+    meaning: `Our rating of pass coverage. Mostly expected points allowed when the passer was not sacked or hit, with small parts for gains of 20 yards or more on those plays and for completions above expected, counted on every throw. ${ADJUSTED}`,
     caution:
       "This is the least steady of our scores: pass defense swings a lot from one half of a season to the next.",
   },
@@ -166,7 +168,7 @@ export const UNITS: Unit[] = [
     subject: "defense",
     about: "Pressure, run stopping and coverage",
     meaning: `Our rating of the whole defense: pressure, run stopping and coverage together. ${ADJUSTED}`,
-    caution: "It adjusts for opponents and home field, but not for injuries or weather.",
+    caution: "The score adjusts for opponents and home field, but not for injuries or weather.",
   },
 ];
 

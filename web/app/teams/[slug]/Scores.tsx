@@ -17,7 +17,7 @@ import {
   type ScoreKey,
   type UnitKey,
 } from "@/lib/units";
-import { ordinal } from "@/lib/words";
+import { listOf, ordinal } from "@/lib/words";
 import styles from "./page.module.css";
 
 /** Scores in the order a team lines up, with the ranking each one links to. */
@@ -37,14 +37,14 @@ export const scoreLabel = (key: ScoreKey) => unitWords(key)?.label ?? MEASURES[k
 
 const scale = scoreScale(teamScores);
 
-/** "Their week 12 game against the Lions", for each game nobody charted (D-018). */
+/** Says which of the team's games nobody charted, such as "week 12 game at the Lions" (D-018). */
 function leftOutWords(team: string): string | null {
   const games = unchartedGames(team).map(({ week, away, home }) => {
     const opponent = teamByCode(home === team ? away : home).nickname;
     return `week ${week} game ${home === team ? "against" : "at"} the ${opponent}`;
   });
   if (games.length === 0) return null;
-  return `Nobody charted pressure in their ${games.join(" or ")}, so pressures, hits and yards before contact leave it out.`;
+  return `Scores go without pressures, hits and yards before contact in their ${listOf(games)}, because nobody recorded them.`;
 }
 
 /** Every unit score as a bar in the team's colors, each linked to its ranking. */

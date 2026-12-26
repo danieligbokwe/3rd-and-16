@@ -145,7 +145,7 @@ def games_left_out(games: pd.DataFrame, unit: str) -> list[dict]:
 
 
 def unit_ranking(games: pd.DataFrame, scores: WeeklyScores, unit: str) -> dict:
-    """One unit's ranking, with the plain stats behind it and a weekly trend."""
+    """One unit's ranking, with the plain stats beside it and a weekly trend."""
     now = scores.now
     ranks = rank(now[unit])
     before = scores.by_week.get(scores.last_week - 1)
