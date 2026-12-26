@@ -16,5 +16,6 @@ Choices Daniel approved. Cite the ID in code. Open questions are in section 9 of
 | D-010 | 2026-12-25 | Design | The site has a light theme only, in football leather brown and chalk white | Daniel does not want dark pages or a green background |
 | D-011 | 2026-12-25 | Design | Every team appears in all of its main colors, across the whole site | Daniel: fans know their team by its colors |
 | D-012 | 2026-12-25 | Product | The site has a home page and tabs, and every team name opens that team's page with its overall stats. Team pages move up from stage 2 | Daniel: one ranking is a tab, not the site |
+| D-018 | 2026-12-26 | Data | A game nobody charted is left out of pressures, hits and yards before contact, and the page names it. It still counts in everything else | The source shows zeros for five week 12 games. Counting them ranked the Bears' defense 24th instead of 16th |
 
 Next for the scores: improve run blocking.

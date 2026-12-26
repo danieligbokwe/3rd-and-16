@@ -8,7 +8,7 @@ import json
 
 import pandas as pd
 
-from models.unit_scores.definitions import COMBINED, UNITS
+from models.unit_scores.definitions import CHARTED, COMBINED, MEASURES, UNITS
 from models.unit_scores.ratings import team_features, zscore
 from models.unit_scores.training import WEIGHTS_DIR
 from pipeline.download import load_schedule
@@ -27,9 +27,13 @@ def unit_scores(games: pd.DataFrame, season: int) -> pd.DataFrame:
     Raises:
         ValueError: A game has no pressure counts yet, since those arrive later than plays.
     """
-    waiting = games.loc[games["pressures"].isna() | games["pfr_carries"].isna(), "game_id"]
-    if len(waiting):
-        raise ValueError(f"No pressure counts yet for {sorted(set(waiting))}")
+    waiting = set()
+    for measure, charted in CHARTED.items():
+        never_charted = games[charted].eq(0).fillna(False).astype(bool)
+        still_to_come = games[MEASURES[measure][0]].isna() & ~never_charted
+        waiting |= set(games.loc[still_to_come, "game_id"])
+    if waiting:
+        raise ValueError(f"No pressure counts yet for {sorted(waiting)}")
     weights = json.loads((WEIGHTS_DIR / f"{season}.json").read_text(encoding="utf-8"))
     features = team_features(games)
     scores = pd.DataFrame(

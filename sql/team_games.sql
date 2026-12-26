@@ -5,6 +5,11 @@
 -- Plays are passes and runs with an EPA value, so kneels, spikes, kicks and plays wiped out by a
 -- penalty are left out of every count except turnovers.
 -- Passes include sacks and scrambles. Runs are designed runs only.
+--
+-- Pressures, hits and yards before contact are recorded by people who watch each game. A few games
+-- a season are never charted, and the source then shows zeros for both teams. Those are blank here,
+-- not zero (D-018). pass_charted and rush_charted are 1 or 0, and blank until the game is in the
+-- source at all.
 with scored_plays as (
     select *,
            qb_dropback = 1 as is_dropback,
@@ -72,6 +77,22 @@ giveaways as (
     from lost_balls
     group by all
 ),
+-- Every charted game since 2018 has a blitz, hurry, hit, drop or bad throw, and yards after contact
+charted as (
+    select game_id, max(passing_seen) as pass_charted, max(rushing_seen) as rush_charted
+    from (
+        select game_id, null as rushing_seen,
+               (sum(times_blitzed + times_hurried + times_hit
+                    + passing_drops + passing_bad_throws) > 0)::int as passing_seen
+        from read_parquet(getvariable('pass_path'))
+        group by game_id
+        union all by name
+        select game_id, (sum(rushing_yards_after_contact) > 0)::int as rushing_seen
+        from read_parquet(getvariable('rush_path'))
+        group by game_id
+    )
+    group by game_id
+),
 -- Pro Football Reference keeps the Raiders as OAK before 2020; play-by-play uses LV
 passing as (
     select game_id, if(team = 'OAK', 'LV', team) as team,
@@ -85,11 +106,15 @@ rushing as (
     from read_parquet(getvariable('rush_path'))
     group by all
 )
-select offense.*, pressures, hits, pfr_carries, yards_before_contact,
+select offense.*, pass_charted, rush_charted, pfr_carries,
+       case when pass_charted = 1 then pressures end as pressures,
+       case when pass_charted = 1 then hits end as hits,
+       case when rush_charted = 1 then yards_before_contact end as yards_before_contact,
        -- A true zero: the game's plays are here and none was a turnover
        coalesce(turnovers, 0) as turnovers
 from offense
 left join giveaways on offense.game_id = giveaways.game_id and offense.off = giveaways.team
+left join charted on offense.game_id = charted.game_id
 left join passing on offense.game_id = passing.game_id and offense.off = passing.team
 left join rushing on offense.game_id = rushing.game_id and offense.off = rushing.team
 order by week, game_id, off

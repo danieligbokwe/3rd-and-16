@@ -16,6 +16,9 @@ SHORTEST_GAME_SHARE = 0.9
 FEWEST_PLAYS_IN_A_QUARTER = 20
 # Only one pass or run since 2018 has come without expected points
 MOST_PLAYS_WITHOUT_EPA = 1
+# A few games a season are never charted for pressure (D-018). With this many of a week's games
+# blank, the counts are late instead. The lowest share so far is 69%, in week 12 of 2026.
+LEAST_SHARE_CHARTED = 0.5
 
 
 def find_problems(
@@ -99,7 +102,7 @@ def find_unusual_numbers(con: duckdb.DuckDBPyConnection) -> list[str]:
     """List half-loaded games and league averages unlike any past season's at the same week.
 
     An average may pass the lowest or highest past season by the width of that range. Leaving
-    out each season since 2018 in turn, that rule wrongly stopped 3 of 705 checks, all in week 18,
+    out each season since 2018 in turn, that rule wrongly stopped 2 of 705 checks, both in week 18,
     which only five seasons have had. With no extra room it was 180.
 
     Args:
@@ -120,6 +123,14 @@ def find_unusual_numbers(con: duckdb.DuckDBPyConnection) -> list[str]:
     if short_games:
         found = ", ".join(f"{game} has {plays}" for game, plays in short_games)
         problems.append(f"Games with fewer than {fewest:.0f} plays: {found}")
+
+    late = con.execute(
+        "select week from team_games group by week "
+        "having avg(pass_charted) < $1 or avg(rush_charted) < $1 order by week",
+        [LEAST_SHARE_CHARTED],
+    ).fetchall()
+    if late:
+        problems.append(f"Weeks with most pressure counts missing: {[row[0] for row in late]}")
 
     for name in AVERAGES:
         low, high = past[f"{name}_low"], past[f"{name}_high"]

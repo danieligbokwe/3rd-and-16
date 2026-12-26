@@ -16,7 +16,9 @@ weekly_rows as (
 weekly_counts as (
     select week, sum(epa_sum) as epa_sum, sum(plays) as plays, sum(yards) as yards,
            sum(yardage_plays) as yardage_plays, sum(completions) as completions,
-           sum(throws) as throws, sum(pressures) as pressures, sum(dropbacks) as dropbacks
+           sum(throws) as throws, sum(pressures) as pressures,
+           -- Dropbacks in games nobody charted have no pressure count to go with them (D-018)
+           sum(dropbacks) filter (pressures is not null) as charted_dropbacks
     from team_games
     group by week
 )
@@ -26,7 +28,7 @@ select week,
        sum(epa_sum) over to_date / sum(plays) over to_date as epa_per_play,
        sum(yards) over to_date / sum(yardage_plays) over to_date as yards_per_play,
        100 * sum(completions) over to_date / sum(throws) over to_date as completion_rate,
-       100 * sum(pressures) over to_date / sum(dropbacks) over to_date as pressure_rate
+       100 * sum(pressures) over to_date / sum(charted_dropbacks) over to_date as pressure_rate
 from weekly_rows
 join weekly_counts using (week)
 window to_date as (order by week)

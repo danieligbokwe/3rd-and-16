@@ -11,7 +11,7 @@ from decimal import ROUND_HALF_UP, Decimal
 
 import pandas as pd
 
-from models.unit_scores.definitions import COMBINED, UNITS
+from models.unit_scores.definitions import CHARTED, COMBINED, UNITS
 from models.unit_scores.ratings import plain_rate
 from models.unit_scores.scores import unit_scores
 from pipeline.config import TEAMS
@@ -110,6 +110,18 @@ def rankings(games: pd.DataFrame, scores: WeeklyScores) -> dict:
     }
 
 
+def games_left_out(games: pd.DataFrame, unit: str) -> list[dict]:
+    """Games that some of the unit's measures go without, because nobody charted them (D-018)."""
+    measures = {measure for part in COMBINED.get(unit, (unit,)) for measure in UNITS[part].inputs}
+    flags = sorted({CHARTED[measure] for measure in measures & set(CHARTED)})
+    at_home = games[games["home"] == 1]
+    missing = at_home[(at_home[flags] == 0).any(axis=1)].sort_values(["week", "game_id"])
+    return [
+        {"week": int(game["week"]), "away": game["def"], "home": game["off"]}
+        for game in missing.to_dict("records")
+    ]
+
+
 def unit_ranking(games: pd.DataFrame, scores: WeeklyScores, unit: str) -> dict:
     """One unit's ranking, with the plain stats behind it and a weekly trend."""
     now = scores.now
@@ -134,6 +146,7 @@ def unit_ranking(games: pd.DataFrame, scores: WeeklyScores, unit: str) -> dict:
         "key": unit,
         "parts": list(parts),
         "stats": list(stats),
+        "games_left_out": games_left_out(games, unit),
         "teams": [
             {
                 "team": team,
