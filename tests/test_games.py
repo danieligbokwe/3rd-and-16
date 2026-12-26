@@ -89,13 +89,16 @@ def test_the_last_week_has_no_times_until_the_league_sets_them(
     unset = schedule.copy()
     last = (unset["season"] == 2026) & (unset["week"] == 18)
     unset.loc[last, ["gameday", "gametime"]] = ["2027-01-10", "13:00"]
+    # Two games move to Saturday, but nobody has set a time yet
+    unset.loc[last & unset["home_team"].isin(["CAR", "LA"]), "gameday"] = "2027-01-09"
     games = on_the_site(unset, weekly_2026, DAY_AFTER_WEEK_15)
     assert [game["kickoff"] for game in games.values() if game["week"] == 18] == [None] * 16
+    assert games["2026_18_SEA_LA"]["date"] == "2027-01-09"
 
     unset.loc[unset["game_id"] == "2026_18_SEA_LA", "gametime"] = "16:25"
     games = on_the_site(unset, weekly_2026, DAY_AFTER_WEEK_15)
-    assert games["2026_18_SEA_LA"]["kickoff"] == "2027-01-10T16:25:00-05:00"
-    assert games["2026_18_ATL_CAR"]["kickoff"] == "2027-01-10T13:00:00-05:00"
+    assert games["2026_18_SEA_LA"]["kickoff"] == "2027-01-09T16:25:00-05:00"
+    assert games["2026_18_ATL_CAR"]["kickoff"] == "2027-01-09T13:00:00-05:00"
 
 
 def test_missing_facts_are_blank(schedule: pd.DataFrame, weekly_2026: WeeklyScores) -> None:
@@ -165,6 +168,17 @@ def test_playoff_games_are_listed_with_their_round(
     rounds = pd.Series([game["round"] for game in games.values()]).value_counts()
     assert rounds.to_dict() == {"REG": 272, "WC": 6, "DIV": 4, "CON": 2, "SB": 1}
     assert [game["id"] for game in games.values() if game["mismatch"]] == ["2025_19_HOU_PIT"]
+
+
+def test_a_playoff_game_waits_for_both_teams(
+    schedule: pd.DataFrame, weekly_2026: WeeklyScores
+) -> None:
+    game = schedule[schedule["game_id"] == "2026_17_NO_ATL"]
+    known = game.assign(game_id="2026_19_NO_ATL", week=19, game_type="WC", gameday="2027-01-16")
+    half_known = known.assign(game_id="2026_19_ATL", away_team=None)
+    games = on_the_site(pd.concat([schedule, known, half_known]), weekly_2026, DAY_AFTER_WEEK_15)
+    assert games["2026_19_NO_ATL"]["round"] == "WC"
+    assert len(games) == 273
 
 
 def test_in_summer_every_game_is_final(schedule: pd.DataFrame, weekly_2026: WeeklyScores) -> None:
