@@ -16,7 +16,7 @@ import {
   type Player,
   type PlayerGame,
 } from "./players";
-import { count, ordinal } from "./words";
+import { count, listOf, ordinal } from "./words";
 
 const POSITIONS: Record<string, string> = {
   QB: "Quarterback",
@@ -51,13 +51,6 @@ const POSITIONS: Record<string, string> = {
 
 /** A new code shows as it is rather than stopping the weekly update. */
 export const positionWords = (code: string) => POSITIONS[code] ?? code;
-
-/** "Burrow", "Burrow and Purdy", "Burrow, Purdy and Love". */
-export function listOf(words: string[]): string {
-  return words.length < 2
-    ? words.join("")
-    : `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`;
-}
 
 /** "6 ft 1 in, 202 lb", "24 years old", "Ohio State", "3 years in the league". Leaves out what is missing. */
 export function facts({ height, weight, age, college, years }: Player): string[] {
@@ -99,7 +92,7 @@ export function lead({ leaders: [first, second] }: LeaderList): number {
   return second ? first.value - second.value : 0;
 }
 
-/** "Joe Burrow leads the league in passing yards, 138 clear of Kirk Cousins". */
+/** "Joe Burrow leads the league in passing yards, 138 ahead of Kirk Cousins". */
 export function listHeadline(list: LeaderList): string {
   const { board, stat, leaders } = list;
   const top = firsts(list);
@@ -111,7 +104,7 @@ export function listHeadline(list: LeaderList): string {
   const [first, second, third] = leaders;
   const chaser = second.value === third?.value ? "anyone else" : second.player.name;
   const margin = lead(list);
-  return `${first.player.name} leads the league in ${name}, ${margin === 0.5 ? amount(margin, name) : wholeNumber(margin)} clear of ${chaser}`;
+  return `${first.player.name} leads the league in ${name}, ${margin === 0.5 ? amount(margin, name) : wholeNumber(margin)} ahead of ${chaser}`;
 }
 
 /**
