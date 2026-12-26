@@ -12,8 +12,8 @@
   overflow: hidden;
   isolation: isolate;
   container-type: inline-size;
-  border: 1px solid var(--edge);
-  border-radius: 3px;
+  border-radius: 14px;
+  box-shadow: var(--raised);
   /* Shows through at the seam, because some teams share a main color */
   background: var(--bg);
 }
@@ -37,8 +37,15 @@
   z-index: -1;
   inset: 0 calc(var(--seam) / 2) 0 -100%;
   overflow: hidden;
-  background: var(--shade);
+  /* Lit at the seam, with the shade behind the words. Only the right half of the box is in sight */
+  background-image:
+    radial-gradient(34% 130% at 94% -10%, rgb(255 255 255 / 0.26), transparent 70%),
+    linear-gradient(90deg, color-mix(in srgb, var(--away) 38%, transparent) 50%, transparent 90%);
   transform: skewX(var(--lean));
+}
+
+.color[data-lost="true"] {
+  background: linear-gradient(90deg, var(--bg) 60%, var(--chosen));
 }
 
 /* The same thing in a mirror, so both teams' stripes meet at the seam */
@@ -137,11 +144,7 @@
   }
 
   [data-size="small"] .half:has(.points) {
-    --name: clamp(
-      14px,
-      calc((50cqi - 48px - var(--stripe)) / (var(--ems) + var(--joiner))),
-      20px
-    );
+    --name: clamp(14px, calc((50cqi - 48px - var(--stripe)) / (var(--ems) + var(--joiner))), 20px);
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
@@ -180,8 +183,15 @@
   --lean: -36deg;
   --slash-width: 24px;
   --gap: 12px;
-  border-width: 0 0 1px;
+  /* The part that the glass plate with the game's facts hangs over */
+  --under: 52px;
+  min-height: calc(var(--height) + var(--under));
   border-radius: 0;
+}
+
+/* The seam crosses the middle of the part above the plate, where the words are */
+[data-size="big"] .color {
+  transform-origin: 50% calc(var(--height) / 2);
 }
 
 [data-size="big"] .half {
@@ -191,7 +201,7 @@
   display: grid;
   align-content: start;
   gap: 8px;
-  padding: 18px var(--inset);
+  padding: 18px var(--inset) calc(18px + var(--under));
 }
 
 [data-size="big"] .half[data-side="home"] {
@@ -249,14 +259,12 @@
     --slash-width: 72px;
     --gap: 28px;
     --seam: 4px;
+    --under: 76px;
   }
 
   [data-size="big"] .half {
-    --name: min(
-      132px,
-      calc((50cqi - var(--inset) - 66px - var(--extra)) / (var(--ems) + 0.46))
-    );
-    padding-block: 28px;
+    --name: min(132px, calc((50cqi - var(--inset) - 66px - var(--extra)) / (var(--ems) + 0.46)));
+    padding-block: 28px calc(28px + var(--under));
   }
 
   [data-size="big"] .city {

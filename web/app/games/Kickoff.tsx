@@ -81,20 +81,22 @@ function Countdown({ games, schedule }: { games: ScheduledGame[]; schedule: Sche
 /** The mismatch, the betting line and the stadium. */
 function Facts({ game, schedule }: { game: ScheduledGame; schedule: Schedule }) {
   return (
-    <div className={`wrap ${styles.facts}`}>
-      <Mismatch game={game} teams={schedule.teams} label="Biggest mismatch" />
-      <dl>
-        <div>
-          <dt>Betting line</dt>
-          <dd>{favoriteWords(game, schedule.teams) ?? "Not set yet"}</dd>
-        </div>
-        {game.stadium && (
+    <div className="wrap">
+      <div className={`glass ${styles.facts}`}>
+        <Mismatch game={game} teams={schedule.teams} label="Biggest mismatch" />
+        <dl>
           <div>
-            <dt>Stadium</dt>
-            <dd>{game.stadium}</dd>
+            <dt>Betting line</dt>
+            <dd>{favoriteWords(game, schedule.teams) ?? "Not set yet"}</dd>
           </div>
-        )}
-      </dl>
+          {game.stadium && (
+            <div>
+              <dt>Stadium</dt>
+              <dd>{game.stadium}</dd>
+            </div>
+          )}
+        </dl>
+      </div>
     </div>
   );
 }

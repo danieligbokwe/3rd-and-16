@@ -3,7 +3,7 @@
 }
 
 .season h2 {
-  margin-bottom: 8px;
+  margin-bottom: 14px;
   font-size: 34px;
   line-height: 1;
 }
@@ -40,7 +40,9 @@
 .season thead th {
   padding: 0 0 6px;
   border-bottom: 2px solid var(--text);
-  font: 600 16px/1.1 var(--font-display), sans-serif;
+  font:
+    600 16px/1.1 var(--font-display),
+    sans-serif;
   text-align: left;
 }
 
@@ -94,8 +96,11 @@
   height: 44px;
   overflow: hidden;
   padding-inline: 14px;
-  border: 1px solid var(--edge);
-  font: 700 22px/1 var(--font-display), sans-serif;
+  border: 0;
+  border-radius: 12px;
+  font:
+    700 22px/1 var(--font-display),
+    sans-serif;
 }
 
 @media (width < 760px) {

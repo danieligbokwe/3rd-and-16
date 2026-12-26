@@ -101,10 +101,7 @@ export function RankingTable(props: Props) {
         </label>
         <label className={`${styles.field} ${styles.phoneSort}`}>
           Sort by
-          <select
-            value={sortKey}
-            onChange={(event) => pickSort(event.target.value)}
-          >
+          <select value={sortKey} onChange={(event) => pickSort(event.target.value)}>
             {columns.map((column) => (
               <option key={column.key} value={column.key}>
                 {column.label}
@@ -119,131 +116,133 @@ export function RankingTable(props: Props) {
 
       {children}
 
-      <table
-        className={styles.table}
-        data-intro={intro}
-        data-phone-extra={extras.some(({ key }) => key === sortKey)}
-      >
-        <caption>
-          {season} regular season, through week {throughWeek}. All {rows.length} teams, no minimum
-          plays. Right of the yellow line is better than average, left is worse.
-          {rows.some(({ moved }) => moved !== null) &&
-            ` Arrows show places moved since week ${throughWeek - 1}.`}
-          {!hasTrend && " A weekly trend starts once there are more weeks to compare."}
-          {gamesLeftOut > 0 && (
-            <>
-              {" "}
-              Scores go without pressure numbers in{" "}
-              <a href={`#${definitionId("left_out")}`}>{count(gamesLeftOut, "game")}</a>, because
-              nobody recorded them.
-            </>
-          )}{" "}
-          <a className={styles.phoneMeanings} href="#numbers">
-            What the numbers mean
-          </a>
-        </caption>
-        <thead>
-          <tr>
-            {columns.map((column) => (
-              <th
-                key={column.key}
-                scope="col"
-                className={columnClass(column)}
-                aria-sort={sortKey === column.key ? direction : undefined}
-              >
-                <button type="button" onClick={() => pickSort(column.key)}>
-                  {column.label}
-                  <svg className={styles.arrow} viewBox="0 0 10 10" aria-hidden="true">
-                    <path d="M1 7l4-5 4 5z" />
-                  </svg>
-                </button>
-                {column.key === "score" && <ScaleLabels scale={scale} />}
+      <div className="card">
+        <table
+          className={styles.table}
+          data-intro={intro}
+          data-phone-extra={extras.some(({ key }) => key === sortKey)}
+        >
+          <caption>
+            {season} regular season, through week {throughWeek}. All {rows.length} teams, no minimum
+            plays. Right of the yellow line is better than average, left is worse.
+            {rows.some(({ moved }) => moved !== null) &&
+              ` Arrows show places moved since week ${throughWeek - 1}.`}
+            {!hasTrend && " A weekly trend starts once there are more weeks to compare."}
+            {gamesLeftOut > 0 && (
+              <>
+                {" "}
+                Scores go without pressure numbers in{" "}
+                <a href={`#${definitionId("left_out")}`}>{count(gamesLeftOut, "game")}</a>, because
+                nobody recorded them.
+              </>
+            )}{" "}
+            <a className={styles.phoneMeanings} href="#numbers">
+              What the numbers mean
+            </a>
+          </caption>
+          <thead>
+            <tr>
+              {columns.map((column) => (
+                <th
+                  key={column.key}
+                  scope="col"
+                  className={columnClass(column)}
+                  aria-sort={sortKey === column.key ? direction : undefined}
+                >
+                  <button type="button" onClick={() => pickSort(column.key)}>
+                    {column.label}
+                    <svg className={styles.arrow} viewBox="0 0 10 10" aria-hidden="true">
+                      <path d="M1 7l4-5 4 5z" />
+                    </svg>
+                  </button>
+                  {column.key === "score" && <ScaleLabels scale={scale} />}
+                </th>
+              ))}
+              {hasTrend && (
+                <th scope="col" className={styles.trend}>
+                  Weekly trend
+                </th>
+              )}
+              <th scope="col" className={styles.more}>
+                <span className="sr-only">Details</span>
               </th>
-            ))}
-            {hasTrend && (
-              <th scope="col" className={styles.trend}>
-                Weekly trend
-              </th>
-            )}
-            <th scope="col" className={styles.more}>
-              <span className="sr-only">Details</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {sortRows(rows, sortKey, direction).map((row) => {
-            const isOpen = open.includes(row.team);
-            const detailsId = `details-${row.team}`;
-            return (
-              <Fragment key={row.team}>
-                {/* The team's name is a link to its page. Anywhere else on the row opens the
+            </tr>
+          </thead>
+          <tbody>
+            {sortRows(rows, sortKey, direction).map((row) => {
+              const isOpen = open.includes(row.team);
+              const detailsId = `details-${row.team}`;
+              return (
+                <Fragment key={row.team}>
+                  {/* The team's name is a link to its page. Anywhere else on the row opens the
                     details, so a thumb cannot miss. For keyboards and screen readers the button
                     at the end does the same job, and its click reaches the row. */}
-                <tr
-                  id={`team-${row.team}`}
-                  className={styles.row}
-                  data-mine={row === mine}
-                  onClick={(event) => {
-                    if (!(event.target as Element).closest("a")) toggle(row.team);
-                  }}
-                >
-                  <td className={styles.rank}>
-                    <span>{row.rank}</span>
-                    <Moved places={row.moved} />
-                  </td>
-                  <th scope="row" className={styles.name}>
-                    <TeamLink team={row} name="responsive" />
-                  </th>
-                  <td className={styles.score}>
-                    <ScoreBar score={row.score} scale={scale} colors={row.colors} />
-                  </td>
-                  {extras.map((column) => (
-                    <td key={column.key} className={columnClass(column)}>
-                      <Value row={row} measureKey={column.key} />
+                  <tr
+                    id={`team-${row.team}`}
+                    className={styles.row}
+                    data-mine={row === mine}
+                    onClick={(event) => {
+                      if (!(event.target as Element).closest("a")) toggle(row.team);
+                    }}
+                  >
+                    <td className={styles.rank}>
+                      <span>{row.rank}</span>
+                      <Moved places={row.moved} />
                     </td>
-                  ))}
-                  {hasTrend && (
-                    <td className={styles.trend}>
-                      <Trend
-                        scores={row.trend}
-                        scale={scale}
-                        colors={row.colors}
-                        width={80}
-                        height={36}
-                      />
+                    <th scope="row" className={styles.name}>
+                      <TeamLink team={row} name="responsive" />
+                    </th>
+                    <td className={styles.score}>
+                      <ScoreBar score={row.score} scale={scale} colors={row.colors} />
                     </td>
-                  )}
-                  <td className={styles.more}>
-                    <button
-                      type="button"
-                      aria-expanded={isOpen}
-                      aria-controls={isOpen ? detailsId : undefined}
-                    >
-                      <span className="sr-only">{row.nickname} details</span>
-                      <svg viewBox="0 0 12 12" aria-hidden="true">
-                        <path d="M2 4l4 4 4-4" />
-                      </svg>
-                    </button>
-                  </td>
-                </tr>
-                {isOpen && (
-                  <tr id={detailsId} className={styles.details} data-mine={row === mine}>
-                    <td colSpan={visibleColumns}>
-                      <Details
-                        row={row}
-                        measures={measures}
-                        firstWeek={trendFromWeek}
-                        hasTrend={hasTrend}
-                        scale={scale}
-                      />
+                    {extras.map((column) => (
+                      <td key={column.key} className={columnClass(column)}>
+                        <Value row={row} measureKey={column.key} />
+                      </td>
+                    ))}
+                    {hasTrend && (
+                      <td className={styles.trend}>
+                        <Trend
+                          scores={row.trend}
+                          scale={scale}
+                          colors={row.colors}
+                          width={80}
+                          height={36}
+                        />
+                      </td>
+                    )}
+                    <td className={styles.more}>
+                      <button
+                        type="button"
+                        aria-expanded={isOpen}
+                        aria-controls={isOpen ? detailsId : undefined}
+                      >
+                        <span className="sr-only">{row.nickname} details</span>
+                        <svg viewBox="0 0 12 12" aria-hidden="true">
+                          <path d="M2 4l4 4 4-4" />
+                        </svg>
+                      </button>
                     </td>
                   </tr>
-                )}
-              </Fragment>
-            );
-          })}
-        </tbody>
-      </table>
+                  {isOpen && (
+                    <tr id={detailsId} className={styles.details} data-mine={row === mine}>
+                      <td colSpan={visibleColumns}>
+                        <Details
+                          row={row}
+                          measures={measures}
+                          firstWeek={trendFromWeek}
+                          hasTrend={hasTrend}
+                          scale={scale}
+                        />
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
     </section>
   );
 }

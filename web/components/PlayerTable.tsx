@@ -49,7 +49,8 @@ function sortRows(rows: PlayerRow[], { key, direction }: Sort, board: BoardKey, 
   return [...rows].sort((a, b) => {
     const [x, y] = [a.stats[key], b.stats[key]];
     // Missing numbers go last whichever way the table is sorted
-    if (x.value === null || y.value === null) return Number(x.value === null) - Number(y.value === null);
+    if (x.value === null || y.value === null)
+      return Number(x.value === null) - Number(y.value === null);
     // Two averages can look the same once rounded. The ranks still know which is better
     const byRank = ((x.rank ?? 0) - (y.rank ?? 0)) * (bestIsFirst ? 1 : -1);
     const byMain = (b.stats[main].value ?? 0) - (a.stats[main].value ?? 0);
@@ -189,102 +190,103 @@ export function PlayerTable({ board, stats, rows, teams, caption, minimum, child
 
       {children}
 
-      <table
-        className={`${shared.table} ${styles.table}`}
-        data-intro={intro}
-        data-phone-extra={isExtra}
-        hidden={!shown.length}
-      >
-        <caption>
-          {caption} Rank is for the column the list is sorted by.{" "}
-          <a className={shared.phoneMeanings} href="#numbers">
-            What the numbers mean
-          </a>
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col" className={styles.rank}>
-              Rank
-            </th>
-            <th scope="col" className={styles.player} aria-sort={sortState("name")}>
-              {heading("name", "Player")}
-            </th>
-            <th scope="col" className={mainClass} aria-sort={sortState(main)}>
-              {heading(main, words[main].label)}
-              <StatScaleLabels scale={scale} />
-            </th>
-            {others.map((key) => (
-              <th key={key} scope="col" className={statClass(key)} aria-sort={sortState(key)}>
-                {heading(key, words[key].label)}
+      <div className="card" hidden={!shown.length}>
+        <table
+          className={`${shared.table} ${styles.table}`}
+          data-intro={intro}
+          data-phone-extra={isExtra}
+        >
+          <caption>
+            {caption} Rank is for the column the list is sorted by.{" "}
+            <a className={shared.phoneMeanings} href="#numbers">
+              What the numbers mean
+            </a>
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col" className={styles.rank}>
+                Rank
               </th>
-            ))}
-            <th scope="col" className={`${shared.more} ${styles.more}`}>
-              <span className="sr-only">Details</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody ref={body}>
-          {shown.map((row) => {
-            const isOpen = open.includes(row.slug);
-            const detailsId = `details-${row.slug}`;
-            const rowTeam = teams.find((one) => one.team === row.team)!;
-            const { value } = row.stats[main];
-            return (
-              <Fragment key={row.slug}>
-                {/* The names are links. Anywhere else on the row opens the details, so a thumb
+              <th scope="col" className={styles.player} aria-sort={sortState("name")}>
+                {heading("name", "Player")}
+              </th>
+              <th scope="col" className={mainClass} aria-sort={sortState(main)}>
+                {heading(main, words[main].label)}
+                <StatScaleLabels scale={scale} />
+              </th>
+              {others.map((key) => (
+                <th key={key} scope="col" className={statClass(key)} aria-sort={sortState(key)}>
+                  {heading(key, words[key].label)}
+                </th>
+              ))}
+              <th scope="col" className={`${shared.more} ${styles.more}`}>
+                <span className="sr-only">Details</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody ref={body}>
+            {shown.map((row) => {
+              const isOpen = open.includes(row.slug);
+              const detailsId = `details-${row.slug}`;
+              const rowTeam = teams.find((one) => one.team === row.team)!;
+              const { value } = row.stats[main];
+              return (
+                <Fragment key={row.slug}>
+                  {/* The names are links. Anywhere else on the row opens the details, so a thumb
                     cannot miss. For keyboards and screen readers the button at the end does the
                     same job, and its click reaches the row. */}
-                <tr
-                  className={shared.row}
-                  onClick={(event) => {
-                    if (!(event.target as Element).closest("a")) toggle(row.slug);
-                  }}
-                >
-                  <td className={styles.rank}>{row.stats[rankKey].rank}</td>
-                  <th scope="row" className={styles.player}>
-                    <div>
-                      <PlayerLink player={row} colors={rowTeam.colors} />
-                      <TeamCode team={rowTeam} />
-                    </div>
-                  </th>
-                  <td className={mainClass}>
-                    <StatBar value={value ?? 0} scale={scale} colors={rowTeam.colors}>
-                      {formatStat(board, main, value)}
-                    </StatBar>
-                  </td>
-                  {others.map((key) => (
-                    <td key={key} className={statClass(key)}>
-                      {formatStat(board, key, row.stats[key].value)}
+                  <tr
+                    className={shared.row}
+                    onClick={(event) => {
+                      if (!(event.target as Element).closest("a")) toggle(row.slug);
+                    }}
+                  >
+                    <td className={styles.rank}>{row.stats[rankKey].rank}</td>
+                    <th scope="row" className={styles.player}>
+                      <div>
+                        <PlayerLink player={row} colors={rowTeam.colors} />
+                        <TeamCode team={rowTeam} />
+                      </div>
+                    </th>
+                    <td className={mainClass}>
+                      <StatBar value={value ?? 0} scale={scale} colors={rowTeam.colors}>
+                        {formatStat(board, main, value)}
+                      </StatBar>
                     </td>
-                  ))}
-                  <td className={`${shared.more} ${styles.more}`}>
-                    <button
-                      type="button"
-                      aria-expanded={isOpen}
-                      aria-controls={isOpen ? detailsId : undefined}
-                    >
-                      <span className="sr-only">{row.name} details</span>
-                      <svg viewBox="0 0 12 12" aria-hidden="true">
-                        <path d="M2 4l4 4 4-4" />
-                      </svg>
-                    </button>
-                  </td>
-                </tr>
-                {isOpen && (
-                  <tr id={detailsId} className={shared.details}>
-                    <td colSpan={ALWAYS + extras}>
-                      <PlayerDetails board={board} stats={stats} player={row} team={rowTeam} />
+                    {others.map((key) => (
+                      <td key={key} className={statClass(key)}>
+                        {formatStat(board, key, row.stats[key].value)}
+                      </td>
+                    ))}
+                    <td className={`${shared.more} ${styles.more}`}>
+                      <button
+                        type="button"
+                        aria-expanded={isOpen}
+                        aria-controls={isOpen ? detailsId : undefined}
+                      >
+                        <span className="sr-only">{row.name} details</span>
+                        <svg viewBox="0 0 12 12" aria-hidden="true">
+                          <path d="M2 4l4 4 4-4" />
+                        </svg>
+                      </button>
                     </td>
                   </tr>
-                )}
-              </Fragment>
-            );
-          })}
-        </tbody>
-      </table>
+                  {isOpen && (
+                    <tr id={detailsId} className={shared.details}>
+                      <td colSpan={ALWAYS + extras}>
+                        <PlayerDetails board={board} stats={stats} player={row} team={rowTeam} />
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
 
       {shown.length < sorted.length && (
-        <button type="button" className={styles.rest} onClick={showRest}>
+        <button type="button" className={`wide-button ${styles.rest}`} onClick={showRest}>
           Show all {sorted.length} {people}
         </button>
       )}

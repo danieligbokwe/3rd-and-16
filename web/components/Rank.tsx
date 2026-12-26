@@ -3,7 +3,7 @@ import { ordinal } from "@/lib/words";
 import styles from "./Rank.module.css";
 
 /** Ranks this good are marked in the team's color. */
-const STRONG_RANK = 5;
+export const STRONG_RANK = 5;
 
 /** A league rank, "3rd". The best ones wear the team's color. */
 export function Rank({ rank, colors }: { rank: number; colors: TeamColor[] }) {

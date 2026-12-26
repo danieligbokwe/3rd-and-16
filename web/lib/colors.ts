@@ -78,12 +78,22 @@ export function striped(colors: TeamColor[], direction = "to bottom"): string {
   ]);
 }
 
+/** A team's main color, and one that stands out on it, for the light a page starts in. */
+export function teamLight(colors: TeamColor[]): CSSProperties {
+  const { backgroundColor: main, color } = teamBlock(colors);
+  const trim = colors.find(({ hex }) => hex !== main && hex !== color)?.hex ?? color;
+  return { "--team": main, "--trim": trim } as CSSProperties;
+}
+
 /**
  * Colors for a block of page in the team's main color. The text is white if that can be read, or
- * else the team's own dark color, or black.
+ * else the team's own dark color, or black. Shading on the block goes toward --away, the opposite
+ * of the text, so the words only get easier to read.
  */
 export function teamBlock(colors: TeamColor[]): CSSProperties {
   const main = colors[0].hex;
   const choices = ["#ffffff", ...colors.map(({ hex }) => hex), "#000000"];
-  return { backgroundColor: main, color: choices.find((hex) => isReadable(hex, main)) };
+  const color = choices.find((hex) => isReadable(hex, main))!;
+  const away = luminance(color) > luminance(main) ? "#000" : "#fff";
+  return { backgroundColor: main, color, "--away": away } as CSSProperties;
 }

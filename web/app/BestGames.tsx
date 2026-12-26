@@ -26,7 +26,7 @@ export function BestGames() {
 
 function BestAt({ list: { board, stat, games } }: { list: GameList }) {
   return (
-    <div>
+    <div className="card">
       <h3>{BOARDS.find(({ key }) => key === board)!.label}</h3>
       <ol>
         {games.map(({ player, value }) => {

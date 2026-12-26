@@ -1,30 +1,5 @@
-/* Like the menu on the rankings page */
-.views > div {
-  display: flex;
-  gap: 0 24px;
-  border-bottom: 1px solid var(--rule);
-}
-
-.views a,
-.picker {
-  display: flex;
-  align-items: center;
-  min-height: 48px;
-  border-bottom: 4px solid transparent;
-  font: 600 19px/1 var(--font-display), sans-serif;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.views a:hover,
-.picker:hover {
-  border-color: var(--rule);
-}
-
-.views a[aria-current],
-.picker[data-current="true"] {
-  border-color: var(--line);
-  color: var(--brand);
+.views {
+  padding-top: 20px;
 }
 
 .picker {
@@ -38,7 +13,9 @@
   width: 100%;
   opacity: 0;
   cursor: pointer;
-  font: 500 16px/1.5 var(--font-text), sans-serif;
+  font:
+    500 16px/1.5 var(--font-text),
+    sans-serif;
 }
 
 /* The select cannot be seen, so its focus ring goes around the words */
@@ -55,26 +32,18 @@
   stroke-width: 2;
 }
 
-@media (width < 760px) {
+/* All four fit on one line of a usual phone */
+@media (width < 560px) {
   .views > div {
     justify-content: space-between;
-    gap: 0 10px;
+    gap: 0;
+    width: auto;
+    margin-inline: -8px;
+    padding: 4px;
   }
 
-  .views a,
-  .picker {
-    font-size: 18px;
-  }
-}
-
-@media (width < 350px) {
-  .views > div {
-    gap: 0 8px;
-  }
-
-  .views a,
-  .picker {
-    font-size: 16px;
+  .views > div > * {
+    padding-inline: 9px;
   }
 }
 

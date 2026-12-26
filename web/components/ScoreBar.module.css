@@ -34,7 +34,9 @@
   width: 4px;
   margin-left: -2px;
   background: var(--line);
-  box-shadow: 0 0 0 1px var(--bg);
+  box-shadow:
+    0 0 0 1px var(--bg),
+    var(--glow);
 }
 
 .bar {
@@ -44,12 +46,24 @@
   /* The line covers the first 3px. On a phone that is three points, so this keeps a score close
      to average visible on its own side */
   min-width: 6px;
+  border-radius: 0 7px 7px 0;
   outline: 1px solid var(--edge);
   outline-offset: -1px;
+  box-shadow: 0 8px 12px -7px rgb(17 17 17 / 0.6);
   transform-origin: left;
 }
 
+/* Lit from above */
+.bar::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--tube);
+  content: "";
+}
+
 .bar[data-side="left"] {
+  border-radius: 7px 0 0 7px;
   transform-origin: right;
 }
 
@@ -71,7 +85,9 @@
   bottom: 6px;
   left: var(--number);
   color: var(--muted);
-  font: 500 14px/1 var(--font-text), sans-serif;
+  font:
+    500 14px/1 var(--font-text),
+    sans-serif;
 }
 
 .labels span {

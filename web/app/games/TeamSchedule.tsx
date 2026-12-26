@@ -19,8 +19,7 @@ export function TeamSchedule({ schedule, code }: { schedule: Schedule; code: str
     game: own.find(({ week }) => week === lastGame.week),
   }));
   // A week off is over once the last game of that week has kicked off
-  const isAhead = ({ lastGame, game = lastGame }: SeasonWeek) =>
-    statusOf(game, now) === "upcoming";
+  const isAhead = ({ lastGame, game = lastGame }: SeasonWeek) => statusOf(game, now) === "upcoming";
   const rows = (some: SeasonWeek[]) =>
     some.map((week) => <Row key={week.lastGame.week} {...week} code={code} schedule={schedule} />);
   return (
@@ -35,32 +34,34 @@ export function TeamSchedule({ schedule, code }: { schedule: Schedule; code: str
       )}
       <section className={`wrap ${styles.season}`} aria-labelledby="season-title">
         <h2 id="season-title">Every {team.nickname} game</h2>
-        <table>
-          <caption>
-            {season} season.{" "}
-            <PageLink href={teamPath(team.slug)}>All {team.nickname} stats</PageLink>
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">Week</th>
-              <th scope="col">Opponent</th>
-              <th scope="col">Result</th>
-              <th scope="col">Stadium</th>
-            </tr>
-          </thead>
-          <tbody>{rows(weeks.filter((week) => !isAhead(week)))}</tbody>
-          {next && (
-            <tbody>
-              <tr className={styles.ahead}>
-                <th scope="rowgroup" colSpan={4} style={teamBlock(team.colors)}>
-                  <HelmetSlash colors={team.colors} />
-                  Still to come
-                </th>
+        <div className="card">
+          <table>
+            <caption>
+              {season} season.{" "}
+              <PageLink href={teamPath(team.slug)}>All {team.nickname} stats</PageLink>
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Week</th>
+                <th scope="col">Opponent</th>
+                <th scope="col">Result</th>
+                <th scope="col">Stadium</th>
               </tr>
-              {rows(weeks.filter(isAhead))}
-            </tbody>
-          )}
-        </table>
+            </thead>
+            <tbody>{rows(weeks.filter((week) => !isAhead(week)))}</tbody>
+            {next && (
+              <tbody>
+                <tr className={styles.ahead}>
+                  <th className="lit" scope="rowgroup" colSpan={4} style={teamBlock(team.colors)}>
+                    <HelmetSlash colors={team.colors} />
+                    Still to come
+                  </th>
+                </tr>
+                {rows(weeks.filter(isAhead))}
+              </tbody>
+            )}
+          </table>
+        </div>
       </section>
     </>
   );

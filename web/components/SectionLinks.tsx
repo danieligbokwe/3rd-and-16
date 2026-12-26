@@ -1,5 +1,4 @@
 import { PageLink } from "./PageLink";
-import styles from "./SectionLinks.module.css";
 
 type Props = {
   /** What the links lead to, for screen readers. */
@@ -10,12 +9,12 @@ type Props = {
 };
 
 /**
- * A row of links between pages of the same kind, with the open one underlined in yellow, or
- * between the parts of one page.
+ * A row of links between pages of the same kind, with the open one raised, or between the parts of
+ * one page.
  */
 export function SectionLinks({ label, links, current }: Props) {
   return (
-    <nav className={styles.links} aria-label={label}>
+    <nav className="pills" aria-label={label}>
       {links.map(({ href, label: words }) =>
         href.startsWith("#") ? (
           <a key={href} href={href} aria-current={href === current ? "location" : undefined}>

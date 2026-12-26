@@ -25,7 +25,11 @@ type Props = { team: TeamIdentity; children?: ReactNode };
 /** A team as a solid block of its colors, linked to its page. */
 export function TeamTile({ team, children }: Props) {
   return (
-    <PageLink href={teamPath(team.slug)} className={styles.tile} style={teamBlock(team.colors)}>
+    <PageLink
+      href={teamPath(team.slug)}
+      className={`lit ${styles.tile}`}
+      style={teamBlock(team.colors)}
+    >
       <HelmetSlash colors={team.colors} />
       <span className={styles.words}>
         <span className={styles.name}>{team.nickname}</span>

@@ -29,7 +29,7 @@ export function SuperBowl({ game, schedule }: Props) {
       </header>
       <FaceOff {...sidesOf(game, schedule)} size="big" />
       <div className="wrap">
-        <p className={`${days.about} ${days.ending}`}>
+        <p className={`glass ${days.about} ${days.ending}`}>
           <strong>
             {isFinal ? endingWords(game) : "Score to come with the next daily update"}
           </strong>{" "}
