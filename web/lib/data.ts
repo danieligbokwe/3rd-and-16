@@ -55,6 +55,8 @@ export type Team = {
   /** All of its main colors, most recognizable first (D-011). */
   colors: TeamColor[];
   record: { wins: number; losses: number; ties: number };
+  /** Place in the division, 1 to 4, with the league's tiebreakers (pipeline/standings.py). */
+  division_rank: number;
   scores: Record<ScoreKey, { score: number; rank: number }>;
   stats: TeamStat[];
   /** Through through_week. Weeks off are left out. */
@@ -135,12 +137,17 @@ export function identity({ team, slug, name, nickname, colors }: Team): TeamIden
   return { team, slug, name, nickname, colors };
 }
 
-/** Divisions in the order a fan expects: AFC then NFC, each East, North, South, West. */
+/** AFC then NFC, each East, North, South, West, with every division in standings order. */
 export const divisions: { name: string; teams: Team[] }[] = [
   ...new Set(teams.map(({ division }) => division)),
 ]
   .sort()
-  .map((name) => ({ name, teams: teams.filter(({ division }) => division === name) }));
+  .map((name) => ({
+    name,
+    teams: teams
+      .filter(({ division }) => division === name)
+      .sort((a, b) => a.division_rank - b.division_rank),
+  }));
 
 /** A caution for the first weeks of a season, or null once there is enough to go on. */
 export const smallSample: string | null =

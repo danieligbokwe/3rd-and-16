@@ -9,6 +9,7 @@ import pandas as pd
 
 from pipeline.config import CANCELLED_GAMES
 from pipeline.rankings import WeeklyScores, rank, round_for_site
+from pipeline.standings import division_ranks
 from pipeline.teams import load_colors, slug
 
 # The stats in the order the site shows them, and the decimals each one keeps.
@@ -53,6 +54,7 @@ def team_pages(
         raise ValueError(f"The plays and the schedule cover different games for {different}")
 
     colors = load_colors()
+    places = division_ranks(played, teams)
     stat_lines = ranked_stats(stats)
     score_ranks = scores.now.apply(rank)
     return {
@@ -68,6 +70,7 @@ def team_pages(
                 "division": team.division,
                 "colors": colors[team.Index],
                 "record": record(played[played["team"] == team.Index]),
+                "division_rank": places[team.Index],
                 "scores": {
                     unit: {
                         "score": round(scores.now.loc[team.Index, unit]),
