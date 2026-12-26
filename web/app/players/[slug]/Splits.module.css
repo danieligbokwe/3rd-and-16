@@ -1,0 +1,151 @@
+.splits {
+  display: grid;
+  gap: 40px 48px;
+}
+
+.splits h3 {
+  margin-bottom: 6px;
+  font-size: 24px;
+  line-height: 1.1;
+}
+
+.finding {
+  margin-bottom: 12px;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.table {
+  --number: 52px;
+  width: 100%;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.table caption {
+  padding-bottom: 8px;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: left;
+}
+
+.table abbr {
+  text-decoration: none;
+}
+
+.table thead th {
+  padding: 0 12px 6px 0;
+  border-bottom: 2px solid var(--text);
+  font: 600 16px/1.1 var(--font-display), sans-serif;
+  vertical-align: bottom;
+}
+
+.table tbody th,
+.table td {
+  height: 40px;
+  padding: 0 12px 0 0;
+  border-bottom: 1px solid var(--rule);
+  font-weight: 500;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.table tr > * {
+  text-align: right;
+}
+
+.table tr > :first-child,
+.table tr > :last-child {
+  text-align: left;
+}
+
+.table tr > :last-child {
+  position: relative;
+  width: 46%;
+  padding: 0 0 0 8px;
+}
+
+.table thead tr > :last-child {
+  padding-bottom: 6px;
+}
+
+/* Each pair or trio of rows adds up to the season */
+.table [data-start="true"] > * {
+  height: 49px;
+  border-top: 9px solid var(--bg);
+}
+
+.points {
+  display: inline-block;
+  width: var(--number);
+  font-weight: 600;
+}
+
+.points[data-sure="false"] {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+/* The thin line is zero and the yellow one the season average */
+.track {
+  position: absolute;
+  inset: 0 0 0 calc(var(--number) + 8px);
+}
+
+.track::before,
+.table[data-average="true"] .track::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: -1px;
+  left: calc(var(--zero) * 1%);
+  width: 1px;
+  background: var(--control);
+}
+
+.table[data-average="true"] .track::after {
+  left: calc(var(--average) * 1%);
+  width: 4px;
+  margin-left: -2px;
+  background: var(--line);
+  box-shadow: 0 0 0 1px var(--bg);
+}
+
+.track > span {
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: calc(var(--low) * 1%);
+  width: calc((var(--high) - var(--low)) * 1%);
+  min-width: 3px;
+  outline: 1px solid var(--edge);
+  outline-offset: -1px;
+}
+
+.track > [data-sure="false"] {
+  border: 2px dashed #a3a3a3;
+  outline: 0;
+  background: repeating-linear-gradient(-45deg, #d9d9d9 0 1.5px, transparent 1.5px 8px);
+}
+
+@media (width < 760px) {
+  .table [data-wide] {
+    display: none;
+  }
+
+  .table tr > :last-child {
+    width: 40%;
+  }
+
+  .table tbody th,
+  .table td {
+    padding-right: 8px;
+  }
+}
+
+@media (width >= 1000px) {
+  .splits:has(> :nth-child(2)) {
+    grid-template-columns: 1fr 1fr;
+  }
+}

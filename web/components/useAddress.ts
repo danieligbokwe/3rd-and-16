@@ -65,3 +65,10 @@ export function useSortParam(columns: Sortable[], start: string) {
 
   return { sortKey, direction: isReversed ? worstFirst : bestFirst, sortBy };
 }
+
+/** The number a visitor picked for a chart, one of `choices`. The first is what it opens with. */
+export function useStatParam(choices: string[]) {
+  const asked = useParam("stat");
+  const stat = choices.includes(asked) ? asked : choices[0];
+  return [stat, (key: string) => setParams({ stat: key === choices[0] ? "" : key })] as const;
+}

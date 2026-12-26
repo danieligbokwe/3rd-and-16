@@ -1,0 +1,257 @@
+/* One button for each number. The radio inside it brings the arrow keys along */
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.choices label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 14px;
+  border: 1px solid var(--control);
+  border-radius: 3px;
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.choices label:hover {
+  background: var(--shade);
+}
+
+.choices label:has(:checked) {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: #fff;
+}
+
+.choices label:has(:focus-visible) {
+  outline: 3px solid var(--line);
+  box-shadow: 0 0 0 5px var(--text);
+}
+
+.choices input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.story {
+  display: grid;
+  gap: 4px;
+  margin-top: 14px;
+}
+
+/* The key to the yellow line, with a piece of it in front */
+.average {
+  font-weight: 600;
+}
+
+.average::before {
+  content: "";
+  display: inline-block;
+  width: 26px;
+  height: 4px;
+  margin-right: 8px;
+  background: var(--line);
+  vertical-align: middle;
+}
+
+/* A row for each week, with the bar running across. --words is the width of everything before it.
+   On a wide screen the same list turns into columns */
+.chart {
+  --words: 166px;
+  position: relative;
+  margin-top: 16px;
+  border-top: 2px solid var(--text);
+  font-variant-numeric: tabular-nums;
+  list-style: none;
+}
+
+.chart li {
+  display: grid;
+  grid-template-columns: 28px 64px 1fr;
+  align-items: center;
+  min-height: 38px;
+  border-bottom: 1px solid var(--grid);
+}
+
+.chart li:not([data-gap="true"]) {
+  grid-template-columns: 28px 64px 74px 1fr;
+}
+
+.week {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.game {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+[data-gap="true"] .game {
+  grid-column: 2 / -1;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.value {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.value span {
+  display: block;
+  font-size: 14px;
+}
+
+.plot {
+  position: relative;
+  align-self: stretch;
+}
+
+[data-gap="true"] .plot {
+  display: none;
+}
+
+.bar {
+  position: absolute;
+  top: 7px;
+  bottom: 7px;
+  left: calc(var(--low) * 1%);
+  width: calc((var(--high) - var(--low)) * 1%);
+  min-width: 3px;
+  background: var(--across);
+  outline: 1px solid var(--edge);
+  outline-offset: -1px;
+}
+
+/* Zero, then the average */
+.chart::before,
+.chart[data-average="true"]::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.chart::before {
+  left: calc(var(--words) + (100% - var(--words)) * var(--zero) / 100);
+  width: 1px;
+  background: var(--control);
+}
+
+.chart::after {
+  left: calc(var(--words) + (100% - var(--words)) * var(--average) / 100);
+  width: 4px;
+  margin-left: -2px;
+  background: var(--line);
+  box-shadow: 0 0 0 1px var(--bg);
+}
+
+@media (width >= 1000px) {
+  .chart {
+    --plot: 270px;
+    --foot: 46px;
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    margin-top: 24px;
+    border: 0;
+  }
+
+  .chart li,
+  .chart li:not([data-gap="true"]) {
+    grid-template: var(--plot) 24px 22px / 1fr;
+    align-items: end;
+    justify-items: center;
+    border: 0;
+  }
+
+  .plot {
+    grid-area: 1 / 1;
+    justify-self: stretch;
+  }
+
+  .game {
+    grid-row: 2;
+  }
+
+  .week {
+    grid-row: 3;
+  }
+
+  /* Why there is no game stands where the bar would be */
+  [data-gap="true"] .game {
+    grid-area: 1 / 1;
+    max-width: 48px;
+    margin-bottom: calc(var(--zero) / 100 * var(--plot) + 8px);
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  /* On top of the bar, or under one that goes below zero. It covers the yellow line */
+  .value {
+    z-index: 1;
+    grid-area: 1 / 1;
+    margin-bottom: calc(var(--high) / 100 * var(--plot) + 3px);
+    padding-inline: 3px;
+    background: var(--bg);
+    text-align: center;
+  }
+
+  [data-below="true"] .value {
+    align-self: start;
+    margin: calc((100 - var(--low)) / 100 * var(--plot) + 3px) 0 0;
+  }
+
+  .bar {
+    top: auto;
+    right: 14%;
+    bottom: calc(var(--low) * 1%);
+    left: 14%;
+    width: auto;
+    height: calc((var(--high) - var(--low)) * 1%);
+    min-height: 3px;
+    background: var(--up);
+  }
+
+  .chart::before,
+  .chart[data-average="true"]::after {
+    top: auto;
+    right: 0;
+    left: 0;
+    width: auto;
+    height: 1px;
+  }
+
+  .chart::before {
+    bottom: calc(var(--foot) + var(--zero) / 100 * var(--plot));
+  }
+
+  .chart[data-average="true"]::after {
+    bottom: calc(var(--foot) + var(--average) / 100 * var(--plot));
+    height: 4px;
+    margin: 0 0 -2px;
+  }
+}
+
+/* The bars move to their new size when another number is picked, which shows what changed */
+@media (prefers-reduced-motion: no-preference) {
+  .bar,
+  .chart::before,
+  .chart::after {
+    transition: 300ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-property: left, bottom, width, height;
+  }
+}

@@ -9,19 +9,24 @@ type Props = {
   current?: string;
 };
 
-/** A row of links between pages of the same kind, with the open one underlined in yellow. */
+/**
+ * A row of links between pages of the same kind, with the open one underlined in yellow, or
+ * between the parts of one page.
+ */
 export function SectionLinks({ label, links, current }: Props) {
   return (
     <nav className={styles.links} aria-label={label}>
-      {links.map((link) => (
-        <PageLink
-          key={link.href}
-          href={link.href}
-          aria-current={link.href === current ? "page" : undefined}
-        >
-          {link.label}
-        </PageLink>
-      ))}
+      {links.map(({ href, label: words }) =>
+        href.startsWith("#") ? (
+          <a key={href} href={href} aria-current={href === current ? "location" : undefined}>
+            {words}
+          </a>
+        ) : (
+          <PageLink key={href} href={href} aria-current={href === current ? "page" : undefined}>
+            {words}
+          </PageLink>
+        ),
+      )}
     </nav>
   );
 }

@@ -1,0 +1,345 @@
+/* One map fills the left half, with what it means beside it. Two maps go side by side */
+.maps {
+  display: grid;
+  gap: 36px 48px;
+}
+
+.map > p {
+  max-width: 60ch;
+  margin-bottom: 14px;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+@media (width >= 1000px) {
+  .maps {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* The pictures start on the same line, whatever the length of the words above them */
+  .map {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    gap: 0;
+  }
+
+  .maps > .key:nth-child(2) {
+    align-self: end;
+  }
+
+  .maps > .key:nth-child(n + 3) {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* A field seen from behind the offense: pale, with yard lines, and an end zone in the team's
+   color. The parts of it are table cells, so the picture is also a table to a screen reader */
+.field,
+.lanes {
+  --yard: #cfcfcf;
+  width: 100%;
+  border: 1px solid var(--rule);
+  border-spacing: 0;
+  background: var(--shade);
+  font-variant-numeric: tabular-nums;
+  table-layout: fixed;
+}
+
+.field caption,
+.lanes caption {
+  text-align: left;
+}
+
+/* The end zone. A long name gets smaller, so it never reaches the stripe */
+.end {
+  --slash-right: 22px;
+  --slash-width: 40px;
+  position: relative;
+  display: block;
+  overflow: hidden;
+  padding: 16px 16px 12px;
+  border: 1px solid var(--edge);
+  container-type: inline-size;
+}
+
+.name {
+  display: block;
+  font: 700 60px/0.82 var(--font-display), sans-serif;
+  font-size: min(60px, (100cqw - 100px) / (var(--letters) * 0.46));
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.title {
+  display: block;
+  margin-top: 10px;
+  font: 600 18px/1.1 var(--font-display), sans-serif;
+}
+
+/* Throws and targets */
+
+.field thead th {
+  height: 32px;
+  font: 600 17px/1 var(--font-display), sans-serif;
+}
+
+.field tr > :first-child {
+  width: 30px;
+}
+
+.field tbody th {
+  padding: 0;
+  color: var(--muted);
+  font: 600 16px/1 var(--font-display), sans-serif;
+}
+
+.field tbody th span {
+  display: inline-block;
+  transform: rotate(180deg);
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+}
+
+/* The ticks beside each part are the marks for single yards */
+.field td {
+  --ticks: repeating-linear-gradient(to top, #b9b9b9 0 2px, transparent 2px 10px);
+  height: 106px;
+  padding: 5px 9px;
+  background:
+    var(--ticks) left / 5px 100% no-repeat,
+    var(--ticks) right / 5px 100% no-repeat;
+}
+
+.field [data-depth="deep"] td {
+  height: 128px;
+}
+
+.field tr > * {
+  border-top: 2px solid var(--yard);
+}
+
+/* Ten yards out: a first down. Then the line where the play starts */
+.field [data-depth="short"] > * {
+  border-top: 5px solid var(--line);
+}
+
+.field [data-depth="behind"] > * {
+  border-top: 7px solid var(--text);
+}
+
+.field thead tr > * {
+  border-top: 0;
+}
+
+.zone {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  height: 100%;
+  border: 2px solid transparent;
+  border-radius: 2px;
+  font-size: 14px;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.zone strong {
+  font: 700 32px/1 var(--font-display), sans-serif;
+}
+
+/* There is no room for "of throws" on a phone. The key below says what the percentage is */
+@media (width < 760px) {
+  .of {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}
+
+.zone[data-look="better"],
+.run[data-look="better"] {
+  border-color: var(--edge);
+  background-color: var(--team);
+  color: var(--ink);
+}
+
+.zone[data-look="worse"],
+.run[data-look="worse"] {
+  border-color: var(--text);
+  background: var(--bg);
+}
+
+/* Too few plays to judge */
+.zone[data-look="unsure"],
+.run[data-look="unsure"] {
+  border: 2px dashed #a3a3a3;
+  background: repeating-linear-gradient(-45deg, #d9d9d9 0 1.5px, transparent 1.5px 8px);
+  color: var(--muted);
+}
+
+.zone[data-look="empty"] {
+  color: var(--muted);
+}
+
+.zone[data-look="empty"] strong {
+  font: inherit;
+}
+
+/* Runs */
+
+/* The names of the lanes come first in the table and last in the picture */
+.lanes thead {
+  display: table-footer-group;
+}
+
+.lanes thead th {
+  padding: 2px 0 10px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.15;
+  word-spacing: 100vw;
+}
+
+.lanes td {
+  padding: 0;
+  text-align: center;
+}
+
+/* What each row is, for a screen reader. It takes no room in the picture */
+.lanes tr > :first-child {
+  width: 0;
+  padding: 0;
+}
+
+.grass td {
+  position: relative;
+  height: 290px;
+  border-bottom: 7px solid var(--text);
+  /* The first-down line, the yard line halfway to it, and a dashed line between the lanes. The
+     field is 13 yards deep */
+  background:
+    linear-gradient(var(--line), var(--line)) 0 calc(100% * 3 / 13) / 100% 5px no-repeat,
+    linear-gradient(var(--yard), var(--yard)) 0 calc(100% * 8 / 13) / 100% 2px no-repeat,
+    linear-gradient(var(--yard) 50%, transparent 50%) right / 1px 10px repeat-y;
+  vertical-align: top;
+}
+
+.grass strong {
+  display: block;
+  padding-top: 14px;
+  font: 700 28px/1 var(--font-display), sans-serif;
+}
+
+.grass strong[data-look="unsure"] {
+  color: var(--muted);
+}
+
+.run {
+  position: absolute;
+  bottom: 0;
+  left: 14%;
+  right: 14%;
+  border: 2px solid transparent;
+  border-bottom: 0;
+  border-radius: 2px 2px 0 0;
+}
+
+.run[data-look="unsure"] {
+  border-bottom: 0;
+}
+
+.run[data-look="empty"] {
+  display: none;
+}
+
+/* What the league averages in this lane */
+.usual {
+  position: absolute;
+  right: 5%;
+  left: 5%;
+  height: 4px;
+  margin-bottom: -2px;
+  background: var(--text);
+  box-shadow: 0 0 0 1px var(--bg);
+}
+
+.shares td {
+  padding-top: 12px;
+  font: 700 24px/1 var(--font-display), sans-serif;
+}
+
+.points td {
+  padding: 4px 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* What the picture says without words */
+
+.key {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  font-size: 16px;
+  line-height: 1.4;
+  list-style: none;
+}
+
+.key li {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 12px;
+  align-items: center;
+}
+
+.key .words {
+  grid-template-columns: 1fr;
+  align-items: start;
+}
+
+.key .zone {
+  width: 44px;
+  height: 26px;
+}
+
+.key hr {
+  width: 44px;
+  height: 5px;
+  margin: 0;
+  border: 0;
+  background: var(--line);
+}
+
+.key hr[data-line="start"] {
+  height: 7px;
+  background: var(--text);
+}
+
+.key hr[data-line="usual"] {
+  height: 4px;
+  background: var(--text);
+}
+
+@media (width >= 760px) {
+  .field td {
+    height: 124px;
+  }
+
+  .field [data-depth="deep"] td {
+    height: 160px;
+  }
+
+  .zone strong {
+    font-size: 40px;
+  }
+
+  .grass td {
+    height: 402px;
+  }
+
+  .grass strong {
+    font-size: 34px;
+  }
+}

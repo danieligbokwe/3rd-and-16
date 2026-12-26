@@ -1,0 +1,36 @@
+.teammates {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px 24px;
+  list-style: none;
+}
+
+/* The position goes under the name, in line with it */
+.teammates li > span {
+  display: block;
+  margin: -6px 0 0 56px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.teammates a {
+  font-weight: 500;
+}
+
+.teammates [data-same="true"] a {
+  font-weight: 600;
+}
+
+.team {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 10px;
+  margin-top: 16px;
+}
+
+@media (width >= 760px) {
+  .teammates {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  }
+}

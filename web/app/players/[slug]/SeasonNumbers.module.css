@@ -1,0 +1,143 @@
+/* The main job: eight tiles that share their lines, the first in the team's colors */
+.tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  margin-top: 16px;
+  border: 1px solid var(--rule);
+  background: var(--rule);
+}
+
+.tiles > div {
+  --slash-lean: -14deg;
+  --slash-right: 6px;
+  --slash-width: 16px;
+  position: relative;
+  /* Tiles side by side share the height of their labels, so their numbers are on one line */
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  gap: 8px;
+  overflow: hidden;
+  padding: 12px;
+  background: var(--bg);
+}
+
+.tiles dt {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.tiles dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+  align-items: center;
+  gap: 4px 7px;
+}
+
+.tiles strong {
+  font: 700 40px/0.95 var(--font-display), sans-serif;
+}
+
+.brief {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+/* Text on the team's color takes the color that can be read there, and stays off the stripe */
+.tiles > div:first-child > :not([aria-hidden]) {
+  position: relative;
+  max-width: calc(100% - 4px - var(--scale) * 16px);
+}
+
+.tiles > div:first-child dd > * {
+  color: inherit;
+}
+
+.tiles > div:first-child dd > [data-strong] {
+  min-width: 0;
+  font-weight: 600;
+}
+
+/* Something else the player does */
+.other {
+  margin-top: 28px;
+}
+
+.other h3 {
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 22px;
+  line-height: 1.1;
+}
+
+.other dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 16px;
+  margin-top: 12px;
+}
+
+.other dl > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.other dt {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.25;
+}
+
+.other dd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+/* A rank with no color behind it lines up with the text beside it */
+.other [data-strong="false"],
+.tiles [data-strong="false"] {
+  min-width: 0;
+}
+
+@media (width >= 760px) {
+  .tiles {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .tiles > div {
+    --slash-right: 14px;
+    --slash-width: 24px;
+    padding: 16px 18px;
+  }
+
+  .tiles dt {
+    font-size: 16px;
+  }
+
+  .tiles strong {
+    font-size: 58px;
+  }
+
+  .tiles > div:first-child > :not([aria-hidden]) {
+    max-width: calc(100% - 14px - var(--scale) * 24px);
+  }
+
+  .other dl {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (width >= 1000px) {
+  .other dl {
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  }
+}
