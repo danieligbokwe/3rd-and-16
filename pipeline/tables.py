@@ -40,10 +40,26 @@ def connect(plays_path: Path) -> duckdb.DuckDBPyConnection:
     return con
 
 
+def refuse_repeats(con: duckdb.DuckDBPyConnection, path: Path) -> None:
+    """Stop if a weekly file lists a player twice in one game, which would double the counts.
+
+    Raises:
+        ValueError: The file has repeated rows.
+    """
+    repeats = con.execute(
+        "select count(*) - count(distinct (game_id, team, pfr_player_id)) from read_parquet($1)",
+        [path.as_posix()],
+    ).fetchall()[0][0]
+    if repeats:
+        raise ValueError(f"{path.name} lists a player twice in one game, {repeats} times")
+
+
 def load_team_games(season: int) -> pd.DataFrame:
     """Download one season and count what each offense did in each game."""
     passing, rushing = download_pressure(season)
     with connect(build_plays(download_plays(season), season)) as con:
+        for path in (passing, rushing):
+            refuse_repeats(con, path)
         return run_sql(
             con, "team_games", pass_path=passing.as_posix(), rush_path=rushing.as_posix()
         )

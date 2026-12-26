@@ -92,7 +92,17 @@ def test_plain_stats_come_from_the_right_side(week_15: dict, games_2026: pd.Data
         "sack_rate": round(100 * against["sacks"] / against["dropbacks"], 1),
     }
     assert shown("defense", "MIN") == {
-        "epa_per_play_allowed": round(against["epa_sum"] / against["plays"], 3)
+        "epa_per_play_allowed": round(against["epa_sum"] / against["plays"], 2)
+    }
+    assert shown("defensive_front", "MIN") == {
+        "pressure_rate": round(100 * against["pressures"] / against["dropbacks"], 1),
+        "run_success_rate_allowed": round(100 * against["rush_success"] / against["carries"], 1),
+    }
+    assert shown("secondary", "MIN") == {
+        "clean_epa_allowed": round(against["clean_epa"] / against["clean_dropbacks"], 2),
+        "explosive_pass_rate_allowed": round(
+            100 * against["explosive"] / against["clean_dropbacks"], 1
+        ),
     }
 
 
@@ -112,6 +122,14 @@ def test_scores_that_round_equal_keep_their_order() -> None:
 
 def test_no_number_shows_as_minus_zero() -> None:
     assert str(round_for_site(-0.0004, 3)) == "0.0"
+
+
+@pytest.mark.parametrize(
+    ("value", "decimals", "shown"),
+    [(28.25, 1, 28.3), (5.446, 1, 5.4), (0.285, 2, 0.29), (-0.045, 2, -0.05), (0.1 + 0.2, 1, 0.3)],
+)
+def test_a_five_rounds_up_and_nothing_else_does(value: float, decimals: int, shown: float) -> None:
+    assert round_for_site(value, decimals) == shown
 
 
 @pytest.mark.parametrize("week", [1, 2, 5])

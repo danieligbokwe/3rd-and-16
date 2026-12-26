@@ -35,8 +35,8 @@ export function Stats({ team }: { team: Team }) {
     <table className={styles.stats}>
       <caption>
         {season} regular season, through week {throughWeek}. No minimum plays. Offense is what they
-        did, defense is what they allowed. 1st is always best, tied teams share a rank, and the top{" "}
-        {STRONG_RANK} wear team colors.
+        did, defense is what they allowed. 1st is always best, and the top {STRONG_RANK} wear team
+        colors. Ranks use more decimals than you see here, and tied teams share a rank.
       </caption>
       <thead>
         <tr>

@@ -7,6 +7,7 @@ Reads: team_games and the saved unit score weights.
 """
 
 from dataclasses import dataclass
+from decimal import ROUND_HALF_UP, Decimal
 
 import pandas as pd
 
@@ -85,8 +86,13 @@ def places_moved(before: pd.Series, now: pd.Series) -> pd.Series:
 
 
 def round_for_site(value: float, decimals: int) -> float:
-    """Round a number for display. Adding 0.0 turns -0.0 into 0.0."""
-    return round(float(value), decimals) + 0.0
+    """Round a number for display, with a 5 going up as in official stats.
+
+    Python's own round() turns 6.25 into 6.2, the even one of the two. Adding 0.0 turns -0.0
+    into 0.0.
+    """
+    exact = Decimal(f"{float(value):.9f}")  # Without float noise, which could tip a 5 either way
+    return float(exact.quantize(Decimal(1).scaleb(-decimals), ROUND_HALF_UP)) + 0.0
 
 
 def rankings(games: pd.DataFrame, scores: WeeklyScores) -> dict:
@@ -119,7 +125,7 @@ def unit_ranking(games: pd.DataFrame, scores: WeeklyScores, unit: str) -> dict:
         values = plain_rate(games, side, measure)
         is_epa = measure in EPA_MEASURES
         stats[name] = {
-            team: round_for_site(value if is_epa else 100 * value, 3 if is_epa else 1)
+            team: round_for_site(value if is_epa else 100 * value, 2 if is_epa else 1)
             for team, value in values.items()
         }
 

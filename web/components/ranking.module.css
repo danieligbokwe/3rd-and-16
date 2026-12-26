@@ -56,6 +56,11 @@
   text-align: left;
 }
 
+/* Room for a thumb, without moving the lines apart */
+.table caption a {
+  padding-block: 14px;
+}
+
 .table td,
 .table th {
   height: var(--row);
@@ -264,7 +269,7 @@
   }
 
   .table .name {
-    width: 128px;
+    width: 140px;
   }
 
   .table .trend {

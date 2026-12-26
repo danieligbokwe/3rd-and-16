@@ -11,7 +11,7 @@ import styles from "./ranking.module.css";
 import { ScaleLabels, ScoreBar } from "./ScoreBar";
 import { TeamLink, teamPath } from "./TeamLink";
 import { Trend } from "./Trend";
-import { useTeamParam } from "./useTeamParam";
+import { useSortParam, useTeamParam } from "./useAddress";
 import { useVisibleColumns } from "./useVisibleColumns";
 
 type RankingRow = RankedTeam & TeamIdentity;
@@ -60,17 +60,14 @@ export function RankingTable(props: Props) {
   const visibleColumns = useVisibleColumns(extras.length, hasTrend);
   const [param, setTeam] = useTeamParam();
   const mine = rows.find((row) => row.team === param);
-  const [sortKey, setSortKey] = useState("rank");
-  const [direction, setDirection] = useState<Direction>("ascending");
+  const { sortKey, direction, sortBy } = useSortParam(columns, "rank");
   // The bars grow out from the line once, on load, and not again after a sort
   const [intro, setIntro] = useState(true);
   const [open, setOpen] = useState<string[]>([]);
   const scale = scoreScale(rows.flatMap((row) => [row.score, ...row.trend]));
 
-  function sortBy(column: Column) {
-    const flipped = direction === "ascending" ? "descending" : "ascending";
-    setDirection(column.key === sortKey ? flipped : column.bestFirst);
-    setSortKey(column.key);
+  function pickSort(key: string) {
+    sortBy(key);
     setIntro(false);
   }
 
@@ -101,10 +98,7 @@ export function RankingTable(props: Props) {
           Sort by
           <select
             value={sortKey}
-            onChange={(event) => {
-              const column = columns.find(({ key }) => key === event.target.value);
-              if (column) sortBy(column);
-            }}
+            onChange={(event) => pickSort(event.target.value)}
           >
             {columns.map((column) => (
               <option key={column.key} value={column.key}>
@@ -144,7 +138,7 @@ export function RankingTable(props: Props) {
                 className={columnClass(column)}
                 aria-sort={sortKey === column.key ? direction : undefined}
               >
-                <button type="button" onClick={() => sortBy(column)}>
+                <button type="button" onClick={() => pickSort(column.key)}>
                   {column.label}
                   <svg className={styles.arrow} viewBox="0 0 10 10" aria-hidden="true">
                     <path d="M1 7l4-5 4 5z" />
