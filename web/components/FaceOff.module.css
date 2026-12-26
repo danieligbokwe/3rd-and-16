@@ -1,0 +1,221 @@
+/* Without a color of its own, a half is pale: the team that lost */
+.faceOff {
+  --seam: 3px;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: var(--height);
+  overflow: hidden;
+  isolation: isolate;
+  container-type: inline-size;
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+  background: var(--shade);
+  color: var(--muted);
+}
+
+/* The home team's color runs from the seam to the right edge. The seam is white, because some
+   teams share a main color */
+.homeColor {
+  position: absolute;
+  z-index: -1;
+  inset: 0 -100% 0 50%;
+  border-left: var(--seam) solid var(--bg);
+  background: var(--shade);
+  transform: skewX(var(--slash-lean));
+  transform-origin: left;
+}
+
+.half {
+  --slash-right: var(--gap);
+  position: relative;
+  text-decoration: none;
+}
+
+.half[data-side="home"] {
+  --slash-right: calc(100% - var(--slash-width) - var(--gap) - var(--seam));
+  text-align: right;
+}
+
+/* The halves fill their box, so the focus ring goes inside it */
+.half:focus-visible {
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 5px var(--text);
+}
+
+.name,
+.record,
+.points {
+  position: relative;
+  font-family: var(--font-display), sans-serif;
+  line-height: 1;
+}
+
+.name {
+  font-size: var(--name);
+  font-weight: 700;
+}
+
+.half:hover .name {
+  text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.1em;
+}
+
+.record {
+  font-size: var(--record);
+  font-weight: 600;
+}
+
+.points {
+  font-size: var(--points);
+  font-weight: 700;
+}
+
+.city {
+  font-size: 0.65em;
+  font-weight: 600;
+}
+
+.place {
+  display: none;
+}
+
+/* Small: one line, with the two records or scores facing each other across the seam */
+
+.faceOff[data-size="small"] {
+  --height: 52px;
+  --name: 20px;
+  --record: 16px;
+  --points: 28px;
+  --slash-lean: -18deg;
+  --slash-width: 12px;
+  --gap: 7px;
+}
+
+[data-size="small"] .half {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  /* The last part leaves room for the slant */
+  padding: 0 calc(var(--slash-width) + 2 * var(--gap) + 10px) 0 12px;
+}
+
+[data-size="small"] .half[data-side="home"] {
+  flex-direction: row-reverse;
+  padding: 0 12px 0 calc(var(--slash-width) + 2 * var(--gap) + 12px);
+}
+
+/* Medium: for several games that kick off together */
+
+.faceOff[data-size="medium"] {
+  --height: 84px;
+  --record: 18px;
+  --points: 32px;
+  --slash-lean: -18deg;
+  --slash-width: 14px;
+  --gap: 7px;
+}
+
+[data-size="medium"] .half {
+  /* What is left of a half after the edge, the stripe and the slant, shared by the letters */
+  --name: min(34px, calc((50cqi - 56px) / (var(--letters) * 0.48)));
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  padding-inline: 14px;
+}
+
+/* Big: the next game, edge to edge. The names take opposite corners, where a steep seam leaves
+   them the most room */
+
+.faceOff[data-size="big"] {
+  --height: 236px;
+  --record: 24px;
+  --points: 56px;
+  --slash-lean: -36deg;
+  --slash-width: 24px;
+  --gap: 12px;
+  border-width: 0 0 1px;
+  border-radius: 0;
+}
+
+[data-size="big"] .half {
+  /* In line with the rest of the page */
+  --inset: max(var(--gutter), calc((100cqi - 1168px) / 2 + var(--gutter)));
+  --name: min(54px, calc((50cqi - 10px) / (var(--letters) * 0.48)));
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 18px var(--inset);
+}
+
+[data-size="big"] .half[data-side="home"] {
+  align-content: end;
+}
+
+[data-size="big"] .name {
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+}
+
+[data-size="big"] .city {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 18px;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+[data-size="big"] .place {
+  display: inline;
+}
+
+@media (width >= 760px) {
+  .faceOff[data-size="small"] {
+    --height: 56px;
+    --name: 26px;
+    --record: 18px;
+    --points: 32px;
+    --slash-width: 20px;
+    --gap: 10px;
+  }
+
+  [data-size="small"] .half,
+  [data-size="small"] .half[data-side="home"] {
+    --inset: 16px;
+  }
+
+  .faceOff[data-size="medium"] {
+    --height: 120px;
+    --record: 22px;
+    --points: 48px;
+    --slash-width: 28px;
+    --gap: 14px;
+  }
+
+  [data-size="medium"] .half {
+    --name: min(46px, calc((50cqi - 96px) / (var(--letters) * 0.48)));
+    padding-inline: 20px;
+  }
+
+  .faceOff[data-size="big"] {
+    --height: 340px;
+    --record: 36px;
+    --points: 120px;
+    --slash-lean: -28deg;
+    --slash-width: 72px;
+    --gap: 28px;
+    --seam: 4px;
+  }
+
+  [data-size="big"] .half {
+    --name: min(132px, calc((50cqi - var(--inset) - 100px) / (var(--letters) * 0.48)));
+    padding-block: 28px;
+  }
+
+  [data-size="big"] .city {
+    margin-bottom: 10px;
+    font-size: 32px;
+  }
+}

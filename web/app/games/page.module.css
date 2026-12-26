@@ -1,0 +1,396 @@
+/* Out of date, so out of sight until the live page takes over. If that never comes, an old page is
+   still better than none */
+.asWritten[data-out-of-date] {
+  visibility: hidden;
+  animation: give-up 0s 4s forwards;
+}
+
+@keyframes give-up {
+  to {
+    visibility: visible;
+  }
+}
+
+/* The menu of views, like the one on the rankings page */
+
+.views > div {
+  display: flex;
+  gap: 0 24px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.views a,
+.picker {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  border-bottom: 4px solid transparent;
+  font: 600 19px/1 var(--font-display), sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.views a:hover,
+.picker:hover {
+  border-color: var(--rule);
+}
+
+.views a[aria-current],
+.picker[data-current="true"] {
+  border-color: var(--line);
+  color: var(--brand);
+}
+
+.picker {
+  position: relative;
+  gap: 6px;
+}
+
+.picker svg {
+  width: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.picker select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font: 500 16px/1.5 var(--font-text), sans-serif;
+}
+
+.picker:has(:focus-visible) {
+  outline: 3px solid var(--line);
+  box-shadow: 0 0 0 5px var(--text);
+}
+
+/* A kickoff to come */
+
+.kickoffHead {
+  display: grid;
+  gap: 10px 40px;
+  padding-block: 24px 18px;
+}
+
+.kickoffHead h1 {
+  margin-top: 10px;
+  font-size: clamp(42px, 6vw, 72px);
+  line-height: 0.96;
+  letter-spacing: -0.01em;
+}
+
+.kickoffHead h1 span {
+  display: block;
+  margin-bottom: 4px;
+  font-size: clamp(22px, 2.6vw, 32px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.countdown {
+  min-height: 40px;
+  font: 600 20px/40px var(--font-display), sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.countdown strong {
+  font-size: 36px;
+}
+
+.facts {
+  padding-top: 8px;
+}
+
+.facts > div {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 0 12px;
+  align-items: baseline;
+  padding-block: 10px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.facts dt {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.facts dd {
+  font-weight: 600;
+}
+
+.facts a {
+  text-decoration-color: var(--control);
+}
+
+.together {
+  display: grid;
+  gap: 20px 40px;
+  list-style: none;
+}
+
+.together .game {
+  padding: 0;
+  border: 0;
+}
+
+/* Games by day */
+
+.day {
+  padding-top: 44px;
+}
+
+.day h2 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--text);
+  font-size: 34px;
+  line-height: 1;
+}
+
+.day h2 span {
+  flex: none;
+  color: var(--muted);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.note {
+  padding-top: 10px;
+  color: var(--muted);
+}
+
+.slot ul {
+  list-style: none;
+}
+
+.slot h3 {
+  padding-top: 14px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.game {
+  padding-block: 10px 12px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.about {
+  padding-top: 8px;
+  font-size: 15px;
+}
+
+.about p {
+  color: var(--muted);
+}
+
+.about strong {
+  margin-right: 6px;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.about a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  line-height: 1.35;
+  text-decoration-color: var(--control);
+}
+
+.pairs li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.pairs li > span {
+  color: var(--muted);
+}
+
+.more {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 28px;
+  border: 1px solid var(--control);
+  border-radius: 3px;
+  color: var(--brand);
+  font-weight: 600;
+}
+
+.more:hover {
+  background: var(--shade);
+}
+
+.weekLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+
+.weekLinks a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--brand);
+  font-weight: 600;
+}
+
+.off {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
+  padding-top: 8px;
+  list-style: none;
+}
+
+/* A team's whole season */
+
+.season {
+  padding-top: 52px;
+}
+
+.season h2 {
+  margin-bottom: 8px;
+  font-size: 34px;
+  line-height: 1;
+}
+
+.season table {
+  width: 100%;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.season caption {
+  padding-bottom: 8px;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: left;
+}
+
+.season td,
+.season tbody th {
+  height: 56px;
+  padding: 0;
+  border-bottom: 1px solid var(--rule);
+  font-weight: 500;
+  text-align: left;
+}
+
+.season thead th {
+  padding: 0 0 6px;
+  border-bottom: 2px solid var(--text);
+  font: 600 16px/1.1 var(--font-display), sans-serif;
+  text-align: left;
+}
+
+.season td:first-child span {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.season tbody th > span {
+  display: inline-block;
+  width: 28px;
+  color: var(--muted);
+}
+
+.season tr[data-next="true"] > * {
+  border-top: 3px solid var(--brand);
+}
+
+@media (width < 760px) {
+  .views > div {
+    justify-content: space-between;
+    gap: 0 10px;
+  }
+
+  .views a,
+  .picker {
+    font-size: 18px;
+  }
+}
+
+@media (width >= 760px) {
+  .kickoffHead {
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    padding-block: 28px 24px;
+  }
+
+  .countdown {
+    font-size: 24px;
+    line-height: 48px;
+  }
+
+  .countdown strong {
+    font-size: 48px;
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: 1fr 2fr 1fr;
+    gap: 40px;
+  }
+
+  .facts > div {
+    display: block;
+    border: 0;
+  }
+
+  .facts dd {
+    font-size: 20px;
+    line-height: 1.35;
+  }
+
+  .together {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* An odd game out takes the whole row */
+  .together > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .slot {
+    display: grid;
+    grid-template-columns: 112px 1fr;
+  }
+}
+
+@media (width >= 1000px) {
+  .slot .game {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 28px;
+    align-items: center;
+  }
+
+  .slot .about {
+    padding: 0;
+  }
+
+  .slot .about a {
+    min-height: 0;
+  }
+}
+
+/* None of these work without scripts */
+@media (scripting: none) {
+  .views,
+  .more {
+    display: none;
+  }
+}
