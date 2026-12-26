@@ -60,7 +60,7 @@ Trained on past seasons only, tested on 2021 to 2025 (160 team-seasons). The sco
 
 - **Every score carries some signal, but none clearly beats its plain stat yet.** Do not claim that it does. Today their value is one fair, opponent-adjusted number per unit.
 - **Run blocking** did worse than plain rushing success rate. Try adding success rate, or fewer inputs.
-- **Secondary is the weakest.** Pass defense swings a lot from year to year and half to half. Label it "how they have played," not a forecast.
+- **Secondary is the weakest.** Pass defense swings a lot from year to year and half to half. Like every score for now, it is labeled "how they have played," not a forecast (D-008).
 - The odd and even check used weights fitted on all seasons, so it is slightly generous.
 
 ## Improve in this order

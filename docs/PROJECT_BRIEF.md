@@ -139,8 +139,6 @@ The design is our own: do not copy another site's code, wording, logo, colors or
 | P-2 | How far back? | 2013; pbp files reach 1999 for later |
 | P-3 | Browser queries or a database server? | Browser, after a phone speed test |
 | P-4 | Pull the game predictor forward for the playoffs? | Yes, once stage 1 is live |
-| P-6 | How to combine pass and run into one line score or front score? | Start with equal halves, then test |
-| P-7 | Which unit scores get a "not a forecast" label? | Secondary, until it tests better |
 | P-8 | Move Start or Sit up to right after stage 1? | Suggested in the project chat; Daniel's call |
 | P-5 | How to handle routes and coverage with no 2026 data? | Show 2016 to 2025, labeled |
 

@@ -1,4 +1,4 @@
-"""What each unit score is made of. The method is in docs/UNIT_SCORES.md."""
+"""What each unit score is made of. The method is in docs/UNIT_SCORES.md (D-007)."""
 
 from dataclasses import dataclass
 from typing import Literal
@@ -46,7 +46,7 @@ UNITS = {
     "defense": Unit("def", PASS_PRESSURE + RUN_BLOCKING + PASS_COVERAGE, "epa", good=-1),
 }
 
-# Scores made from two others, in equal halves until Daniel decides P-6
+# Scores made from two others, in equal halves (D-007)
 COMBINED = {
     "offensive_line": ("pass_block", "run_block"),
     "defensive_front": ("pass_rush", "run_front"),
