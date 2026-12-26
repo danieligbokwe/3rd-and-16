@@ -20,7 +20,7 @@ Needs [uv](https://docs.astral.sh/uv/).
 - `uv run python -m pipeline.site_data` writes the data the site reads.
 - `cd web`, `npm ci`, then `npm run dev` opens the site at http://localhost:3000 (needs Node 24).
 
-To read the code, start with `pipeline/season.py` and `sql/plays.sql` for the data, and
+To read the code, start with `pipeline/site_data.py`, which runs every data step in order, and
 `web/app/page.tsx` for the site.
 
 ## Read more

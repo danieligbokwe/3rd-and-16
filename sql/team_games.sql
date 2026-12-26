@@ -77,7 +77,7 @@ giveaways as (
     from lost_balls
     group by all
 ),
--- Every charted game since 2018 has a blitz, hurry, hit, drop or bad throw, and yards after contact
+-- A game with none of these counts was never charted. Every charted game since 2018 has some.
 charted as (
     select game_id, max(passing_seen) as pass_charted, max(rushing_seen) as rush_charted
     from (
