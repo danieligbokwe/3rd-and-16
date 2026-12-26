@@ -9,15 +9,21 @@ from pipeline.tables import run_sql
 
 # What past seasons looked like after each week, saved by pipeline/expected_ranges.py
 EXPECTED_RANGES = ROOT / "pipeline" / "expected_ranges.csv"
-AVERAGES = ("plays_per_game", "epa_per_play", "yards_per_play", "completion_rate")
+AVERAGES = ("plays_per_game", "epa_per_play", "yards_per_play", "completion_rate", "pressure_rate")
 # Some game will be the shortest yet one day, so allow a little less than the record
 SHORTEST_GAME_SHARE = 0.9
+# The fewest in any quarter since 2018 is 27, kicks and penalties included
+FEWEST_PLAYS_IN_A_QUARTER = 20
+# Only one pass or run since 2018 has come without expected points
+MOST_PLAYS_WITHOUT_EPA = 1
 
 
 def find_problems(
     con: duckdb.DuckDBPyConnection, games: pd.DataFrame, state: SeasonState
 ) -> list[str]:
-    """List missing or cut-off games, duplicate plays and unknown team codes. Empty means none.
+    """List games that are missing, incomplete or disagree with the schedule, and damaged plays.
+
+    An empty list means there are none.
 
     Games in unfinished weeks are not checked, since the site does not count them.
     """
@@ -38,6 +44,39 @@ def find_problems(
     cut_off = sorted((set(expected["game_id"]) & found) - {row[0] for row in ended})
     if cut_off:
         problems.append(f"Games that stop before the end: {cut_off}")
+
+    finished = expected.loc[
+        expected["game_id"].isin(found), ["game_id", "home_score", "away_score"]
+    ]
+    con.register("finished_games", finished)
+    # The running score only ever goes up, so its highest value is the final score
+    wrong_scores = con.sql(
+        "select game_id from plays join finished_games using (game_id) "
+        "group by game_id, home_score, away_score "
+        "having max(total_home_score) is distinct from home_score "
+        "or max(total_away_score) is distinct from away_score order by game_id"
+    ).fetchall()
+    if wrong_scores:
+        games_found = [row[0] for row in wrong_scores]
+        problems.append(f"Final scores that differ from the schedule: {games_found}")
+
+    short_quarters = con.execute(
+        "select game_id from plays join finished_games using (game_id) group by game_id "
+        "having least(count(*) filter (qtr = 1), count(*) filter (qtr = 2), "
+        "count(*) filter (qtr = 3), count(*) filter (qtr = 4)) < $1 order by game_id",
+        [FEWEST_PLAYS_IN_A_QUARTER],
+    ).fetchall()
+    if short_quarters:
+        problems.append(
+            f"Games with part of a quarter missing: {[row[0] for row in short_quarters]}"
+        )
+
+    without_epa = con.sql(
+        "select count(*) from plays join finished_games using (game_id) "
+        "where play_type in ('pass', 'run') and epa is null"
+    ).fetchall()[0][0]
+    if without_epa > MOST_PLAYS_WITHOUT_EPA:
+        problems.append(f"Passes and runs with no expected points: {without_epa}")
 
     duplicates = con.sql(
         "select count(*) - count(distinct (game_id, play_id)) from plays"
@@ -60,8 +99,8 @@ def find_unusual_numbers(con: duckdb.DuckDBPyConnection) -> list[str]:
     """List half-loaded games and league averages unlike any past season's at the same week.
 
     An average may pass the lowest or highest past season by the width of that range. Leaving
-    out each season since 2018 in turn, that rule wrongly stopped 1 of 628 checks. With no extra
-    room it was 152.
+    out each season since 2018 in turn, that rule wrongly stopped 3 of 705 checks, all in week 18,
+    which only five seasons have had. With no extra room it was 180.
 
     Args:
         con: Holds `plays`, and `team_games` for the finished weeks only.

@@ -8,7 +8,7 @@ select
     home_team, away_team, posteam, defteam,
     qtr::int as qtr, down::int as down, ydstogo::int as ydstogo, goal_to_go,
     yardline_100, half_seconds_remaining, game_seconds_remaining,
-    score_differential, posteam_score, defteam_score,
+    score_differential, posteam_score, defteam_score, total_home_score, total_away_score,
     posteam_timeouts_remaining, defteam_timeouts_remaining,
     roof, surface, temp, wind, spread_line, total_line,
 

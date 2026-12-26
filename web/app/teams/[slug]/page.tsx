@@ -47,14 +47,18 @@ const JOBS: [ScoreKey, string][] = [
   ["secondary", "covering passes"],
 ];
 
-/** What the team has done best and worst, by league rank. */
+/** What the team has done best and worst of the jobs we rate, by league rank. */
 function answer({ nickname, scores }: Team): string {
-  const jobs = [...JOBS].sort(([a], [b]) => scores[a].rank - scores[b].rank);
-  const [best, bestWords] = jobs[0];
-  const [worst, worstWords] = jobs[jobs.length - 1];
+  const ranks = JOBS.map(([job]) => scores[job].rank);
+  const [best, worst] = [Math.min(...ranks), Math.max(...ranks)];
+  // Two jobs can share a rank, and then both are named
+  const ranked = (rank: number) =>
+    JOBS.filter(([job]) => scores[job].rank === rank)
+      .map(([, words]) => words)
+      .join(" and ");
   return (
-    `The ${nickname} have been at their best ${bestWords}, ${ordinal(scores[best].rank)} in the league, ` +
-    `and at their worst ${worstWords}, ${ordinal(scores[worst].rank)}`
+    `Of the five jobs we rate, the ${nickname} have been best at ${ranked(best)}, ` +
+    `${ordinal(best)} in the league, and worst at ${ranked(worst)}, ${ordinal(worst)}`
   );
 }
 
@@ -120,7 +124,7 @@ export default async function TeamPage(props: Props) {
                 <span>on {longDate(next.date)}</span>
               </>
             ) : (
-              "No games left on the schedule"
+              "No game on the schedule"
             )}
           </p>
         </div>

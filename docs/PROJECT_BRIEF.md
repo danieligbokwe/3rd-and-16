@@ -36,7 +36,7 @@ Tested 2026-12-26 with the free nflverse files:
 | 3 | Search | Players, teams, games, seasons | `players`, `games.csv` | Yes | 1 |
 | 4 | Player pages | Bio, season and career stats, game log, splits, percentiles, similar players | `players`, `stats_player`, `pbp` | Yes | 2 |
 | 5 | Pass and target maps | Depth by side, colored by EPA | `pbp` (`air_yards`, `pass_location`) | Yes, as 12 zones; no exact x/y points | 2 |
-| 6 | Team pages | Offense and defense ranks, splits, roster, depth chart, injuries | `stats_team`, `pbp`, `depth_charts`, `injuries` | Yes | 2 |
+| 6 | Team pages | Offense and defense ranks, splits, roster, depth chart, injuries | `stats_team`, `pbp`, `depth_charts`, `injuries` | Yes | Scores, stats, ranks and results in 1; the rest in 2 |
 | 7 | Next Gen boards | Separation, time to throw, rush yards over expected | `nextgen_stats` | Yes, from 2016 | 2 |
 | 8 | Usage and Movers | Snap share, risers and fallers | `snap_counts` | Yes; 2012 on | 2 |
 | 9 | Week slate | Scores, lines, referee | `games.csv` | Yes | 3 |
@@ -100,8 +100,8 @@ Every stage ends with something live and adds analysis, not only pages.
 
 | Stage | Pages | Analysis |
 |---|---|---|
-| 1. The engine goes live | Home, Explore, three leaderboards, search | **Offensive line and pass rush rankings**; automatic updates from day one |
-| 2. Players and teams | Player and team pages, field maps, Next Gen boards, usage | Defensive front, secondary and overall defense scores; similar players |
+| 1. The engine goes live | Home, five unit rankings, a page for every team (D-012), Explore, three leaderboards, search | **All five unit rankings** (D-002); automatic updates from day one |
+| 2. Players and teams | Player pages, the rest of the team pages, field maps, Next Gen boards, usage | Similar players |
 | 3. Games | Slate, recap, matchup preview | Unit against unit matchups |
 | 4. Predictions | Start or Sit, game predictor, scoreboard | Models tested against ESPN and the betting line |
 | 5. Fantasy, compare, combine | Share images people post | Expected points; what combine results say about careers |
@@ -119,8 +119,8 @@ The design is our own: do not copy another site's code, wording, logo, colors or
 - One idea per screen, with the answer in the headline.
 - Color carries meaning: one color for good, one for bad, grey for the rest.
 - Every number links to the plays behind it.
-- Light and dark themes, and phone first.
-- Team colors as accents. Team logos and player photos are owned by others, so start with colors and initials.
+- Light theme only (D-010), and phone first.
+- Every team's main colors, all over the site (D-011). No team logos or player photos: others own them.
 
 ## 8. Data rules
 

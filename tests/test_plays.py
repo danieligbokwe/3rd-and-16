@@ -1,5 +1,7 @@
 """Known-answer and data checks on the trimmed play-by-play."""
 
+from pathlib import Path
+
 import duckdb
 import pandas as pd
 import pytest
@@ -7,7 +9,7 @@ import pytest
 from pipeline.checks import AVERAGES, EXPECTED_RANGES, find_problems, find_unusual_numbers
 from pipeline.expected_ranges import expected_ranges
 from pipeline.season import SeasonState
-from pipeline.tables import run_sql
+from pipeline.tables import refuse_repeats, run_sql
 
 # Published top five for EPA per play, 2026 weeks 1 to 15, 100+ plays
 KNOWN_QBS = [
@@ -73,29 +75,59 @@ def test_real_weeks_look_like_past_seasons(
     assert find_unusual_numbers(con) == []
 
 
-def test_a_missing_last_quarter_is_caught(
-    plays_2026: pd.DataFrame, games_2026: pd.DataFrame, schedule: pd.DataFrame
+@pytest.mark.parametrize("quarter", [1, 2, 3, 4])
+def test_a_missing_quarter_is_caught(
+    plays_2026: pd.DataFrame, games_2026: pd.DataFrame, schedule: pd.DataFrame, quarter: int
 ) -> None:
-    last_quarter = (plays_2026["game_id"] == "2026_15_NE_KC") & (plays_2026["qtr"] >= 4)
-    con = database(plays_2026[~last_quarter], games_2026)
-    # Enough plays are left to look like a short game, so only the missing ending gives it away
-    assert find_unusual_numbers(con) == []
-    assert find_problems(con, schedule, WEEK_15) == [
-        "Games that stop before the end: ['2026_15_NE_KC']"
-    ]
+    lost = (plays_2026["game_id"] == "2026_15_NE_KC") & (plays_2026["qtr"] == quarter)
+    con = database(plays_2026[~lost], games_2026)
+    problems = find_problems(con, schedule, WEEK_15)
+    assert "Games with part of a quarter missing: ['2026_15_NE_KC']" in problems
+    cut_off = "Games that stop before the end: ['2026_15_NE_KC']"
+    assert (cut_off in problems) == (quarter == 4)
 
 
-def test_a_hole_in_the_middle_of_a_game_is_caught(
-    plays_2026: pd.DataFrame, games_2026: pd.DataFrame, schedule: pd.DataFrame
+def test_plays_missing_all_through_a_game_are_caught(
+    plays_2026: pd.DataFrame, games_2026: pd.DataFrame
 ) -> None:
     game = plays_2026[plays_2026["game_id"] == "2026_15_NE_KC"]
-    middle = game[game["qtr"].isin([2, 3]) & (game["desc"] != "END GAME")]
-    con = database(plays_2026.drop(middle.index), games_2026)
-    # The game is there and has its ending, so only the number of plays gives it away
-    assert find_problems(con, schedule, WEEK_15) == []
+    every_other = game.index[::2]
+    con = database(plays_2026.drop(every_other), games_2026)
     assert find_unusual_numbers(con) == [
-        f"Games with fewer than 122 plays: 2026_15_NE_KC has {len(game) - len(middle)}"
+        f"Games with fewer than 122 plays: 2026_15_NE_KC has {len(game) - len(every_other)}"
     ]
+
+
+def test_a_wrong_final_score_is_caught(
+    plays_2026: pd.DataFrame, games_2026: pd.DataFrame, schedule: pd.DataFrame
+) -> None:
+    game = schedule["game_id"] == "2026_15_NE_KC"
+    stuck = schedule.assign(home_score=schedule["home_score"].mask(game, 0))
+    assert find_problems(database(plays_2026, games_2026), stuck, WEEK_15) == [
+        "Final scores that differ from the schedule: ['2026_15_NE_KC']"
+    ]
+
+
+def test_missing_expected_points_are_caught(
+    plays_2026: pd.DataFrame, games_2026: pd.DataFrame, schedule: pd.DataFrame
+) -> None:
+    game = plays_2026["game_id"] == "2026_15_NE_KC"
+    lost = game & plays_2026["play_type"].isin(["pass", "run"]) & plays_2026["epa"].notna()
+    con = database(plays_2026.assign(epa=plays_2026["epa"].mask(lost)), games_2026)
+    assert find_problems(con, schedule, WEEK_15) == [
+        f"Passes and runs with no expected points: {lost.sum()}"
+    ]
+
+
+def test_a_player_listed_twice_in_a_game_is_refused(tmp_path: Path) -> None:
+    row = {"game_id": "2026_15_NE_KC", "team": "KC", "pfr_player_id": "MahoPa00"}
+    con = duckdb.connect()
+    for rows, name in [([row, row | {"team": "NE"}], "good"), ([row, row], "repeated")]:
+        con.register(name, pd.DataFrame(rows))
+        con.execute(f"copy {name} to '{(tmp_path / name).as_posix()}.parquet'")
+    refuse_repeats(con, tmp_path / "good.parquet")
+    with pytest.raises(ValueError, match="repeated.parquet lists a player twice in one game, 1"):
+        refuse_repeats(con, tmp_path / "repeated.parquet")
 
 
 def test_a_game_in_progress_is_not_a_problem(
@@ -126,6 +158,7 @@ def test_a_longer_season_uses_the_last_week_on_record(
         ("completions", lambda completions: completions * 0, "completion_rate"),
         ("epa_sum", lambda epa: epa + 10, "epa_per_play"),
         ("epa_sum", lambda epa: epa * float("nan"), "epa_per_play"),
+        ("pressures", lambda pressures: pressures * 2, "pressure_rate"),
     ],
 )
 def test_a_broken_column_is_caught(

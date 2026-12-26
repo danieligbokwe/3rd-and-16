@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { DefinitionLinks, Definitions, type Definition } from "@/components/Definitions";
-import { PageLink } from "@/components/PageLink";
 import { RankingTable } from "@/components/RankingTable";
 import {
   identity,
@@ -13,8 +12,8 @@ import {
 } from "@/lib/data";
 import { rankingHeadline } from "@/lib/headline";
 import { pageMetadata } from "@/lib/metadata";
-import { definitionId, MEASURES, SCALE_MEANING, UNITS, unitPath } from "@/lib/units";
-import styles from "./page.module.css";
+import { definitionId, MEASURES, SCALE_MEANING, UNITS } from "@/lib/units";
+import { UnitTabs } from "./UnitTabs";
 
 type Props = { params: Promise<{ unit: string }> };
 
@@ -62,17 +61,7 @@ export default async function RankingPage(props: Props) {
 
   return (
     <div className="wrap">
-      <nav className={styles.units} aria-label="Rankings">
-        {UNITS.map(({ slug, label }) => (
-          <PageLink
-            key={slug}
-            href={unitPath(slug)}
-            aria-current={slug === ranking.slug ? "page" : undefined}
-          >
-            {label}
-          </PageLink>
-        ))}
-      </nav>
+      <UnitTabs current={ranking.slug} />
 
       <section className="opening">
         <p className="when">

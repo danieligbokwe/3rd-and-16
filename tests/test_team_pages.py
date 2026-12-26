@@ -182,6 +182,13 @@ def test_next_game_is_the_first_one_not_finished(
     by_team: dict, con_2026: duckdb.DuckDBPyConnection, schedule: pd.DataFrame
 ) -> None:
     assert {page["next_game"]["week"] for page in by_team.values()} == {16}
+    assert by_team["CIN"]["next_game"] == {
+        "week": 16,
+        "date": "2026-12-26",
+        "opponent": "IND",
+        "home": False,
+    }
+    assert by_team["IND"]["next_game"]["home"]
     # Houston and Philadelphia played week 16 on a Thursday, so on Friday they look to week 17
     con_2026.register("schedule", schedule)
     friday = run_sql(con_2026, "team_results", season=2026, today="2026-12-25")

@@ -22,7 +22,7 @@ import { StatBar, statScale, StatScaleLabels } from "./StatBar";
 import { TeamCode } from "./TeamCode";
 import { teamPath } from "./TeamLink";
 import { useScreen } from "./useScreen";
-import { useTeamParam } from "./useTeamParam";
+import { useSortParam, useTeamParam } from "./useAddress";
 
 /** One player on a full list. `team` is a code, so the 32 teams are sent to the browser only once. */
 export type PlayerRow = PlayerIdentity & { team: string; stats: Record<string, Stat> };
@@ -36,6 +36,10 @@ const TABLET_STATS = 2;
 const ALWAYS = 4;
 
 type Sort = { key: string; direction: Direction };
+
+/** Names run from A to Z, and stats start with the best. */
+const firstOrder = (board: BoardKey, key: string): Direction =>
+  key === "name" ? "ascending" : bestFirst(board, key);
 
 function sortRows(rows: PlayerRow[], { key, direction }: Sort, board: BoardKey, main: string) {
   const sign = direction === "ascending" ? 1 : -1;
@@ -74,8 +78,8 @@ export function PlayerTable({ board, stats, rows, teams, caption, minimum, child
   const screen = useScreen();
   const [param, setTeam] = useTeamParam();
   const team = teams.find((one) => one.team === param);
-  const [sortKey, setSortKey] = useState(main);
-  const [direction, setDirection] = useState<Direction>(bestFirst(board, main));
+  const columns = ["name", ...stats].map((key) => ({ key, bestFirst: firstOrder(board, key) }));
+  const { sortKey, direction, sortBy } = useSortParam(columns, main);
   // The bars grow out from zero once, on load, and not again after a sort
   const [intro, setIntro] = useState(true);
   const [open, setOpen] = useState<string[]>([]);
@@ -100,11 +104,8 @@ export function PlayerTable({ board, stats, rows, teams, caption, minimum, child
     desktop: others.length,
   }[screen];
 
-  function sortBy(key: string) {
-    const first = key === "name" ? "ascending" : bestFirst(board, key);
-    const flipped = direction === "ascending" ? "descending" : "ascending";
-    setDirection(key === sortKey ? flipped : first);
-    setSortKey(key);
+  function pickSort(key: string) {
+    sortBy(key);
     setIntro(false);
   }
 
@@ -133,7 +134,7 @@ export function PlayerTable({ board, stats, rows, teams, caption, minimum, child
   const mainClass = `${shared.score} ${styles.main}`;
 
   const heading = (key: string, text: string) => (
-    <button type="button" onClick={() => sortBy(key)}>
+    <button type="button" onClick={() => pickSort(key)}>
       {text}
       <svg className={shared.arrow} viewBox="0 0 10 10" aria-hidden="true">
         <path d="M1 7l4-5 4 5z" />
@@ -158,7 +159,7 @@ export function PlayerTable({ board, stats, rows, teams, caption, minimum, child
         </label>
         <label className={`${shared.field} ${styles.sort}`}>
           Sort by
-          <select value={sortKey} onChange={(event) => sortBy(event.target.value)}>
+          <select value={sortKey} onChange={(event) => pickSort(event.target.value)}>
             {stats.map((key) => (
               <option key={key} value={key}>
                 {words[key].label}

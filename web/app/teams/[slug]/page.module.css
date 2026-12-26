@@ -108,6 +108,11 @@
   text-align: left;
 }
 
+/* Room for a thumb, without moving the lines apart */
+.section caption a {
+  padding-block: 14px;
+}
+
 .section td,
 .section tbody th {
   height: var(--row);

@@ -65,6 +65,17 @@ def test_both_files_describe_the_same_week(run_main) -> None:
     assert sorted(path.name for path in folder.iterdir()) == sorted(FILES)
 
 
+def test_a_half_finished_week_changes_nothing(run_main, games_2026: pd.DataFrame) -> None:
+    run, folder = run_main
+    run()
+    before = {name: (folder / name).read_text(encoding="utf-8") for name in FILES}
+    # A few week 15 games, played again in week 16 while the rest of that week is still to come
+    started = games_2026[games_2026["week"] == 15].head(6).assign(week=16)
+    started["game_id"] = started["game_id"].str.replace("2026_15_", "2026_16_")
+    run(games=pd.concat([games_2026, started]))
+    assert {name: (folder / name).read_text(encoding="utf-8") for name in FILES} == before
+
+
 def test_offseason_label_stops_at_the_regular_season(run_main) -> None:
     run, folder = run_main
     # The last complete week counts the playoffs, but the games given end at week 15
