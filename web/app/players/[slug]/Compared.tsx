@@ -1,15 +1,19 @@
 import type { CSSProperties } from "react";
-import { striped, type TeamColor } from "@/lib/colors";
 import { season, teamByCode, throughWeek } from "@/lib/data";
 import { boardWith, GROUPS } from "@/lib/player-page-words";
 import { groups, type Compared as Comparison } from "@/lib/player-pages";
-import { formatStat, PLAYER_STATS, splitName } from "@/lib/player-stats";
+import { PLAYER_STATS, splitName } from "@/lib/player-stats";
 import { minimumWords, positionPeople } from "@/lib/player-words";
 import { boardByKey, mainBoard, type Player } from "@/lib/players";
 import styles from "./Compared.module.css";
 import { Meanings } from "./Meanings";
+import { bigNumber } from "./numbers";
+import page from "./page.module.css";
 
 const SNAPS = groups.LB.minimum.at_least;
+/** Where a bar's number goes: inside its end, unless the bar is too short or the line is there. */
+const placeOf = (percentile: number) =>
+  percentile < 24 ? "after" : percentile > 50 && percentile < 69 ? "after-on-phones" : "inside";
 
 /** Why a player is not compared with anyone. */
 function reason(player: Player): string {
@@ -29,81 +33,58 @@ function reason(player: Player): string {
     : `The source does not say where ${player.name} lines up, so there is nobody to compare with.`;
 }
 
-/** "29 quarterbacks with at least 196 throws". */
-function groupWords({ group }: Comparison): string {
-  const { people, board } = GROUPS[group];
+/** "with at least 196 throws". */
+function minimumOf({ group }: Comparison): string {
+  const { board } = GROUPS[group];
   const { minimum } = boardByKey(board);
-  const least = minimum
+  return minimum
     ? `with at least ${minimumWords(board, minimum)}`
-    : `who played at least ${SNAPS}% of their team’s defensive snaps, missed games included`;
-  return `${groups[group].size} ${people} ${least}`;
+    : `with at least ${SNAPS}% of their team’s defensive snaps, missed games included`;
 }
 
 export const comparedTitle = (compare: Comparison | null) =>
-  compare ? `Against other ${GROUPS[compare.group].people}` : "Against others at the position";
+  `Compared with other ${compare ? GROUPS[compare.group].people : "players"}`;
 
 /** Where a player stands in the group at their position, one bar for each number. */
-export function Compared({
-  player,
-  compare,
-  colors,
-}: {
-  player: Player;
-  compare: Comparison | null;
-  colors: TeamColor[];
-}) {
-  if (!compare) return <p className={styles.reason}>{reason(player)}</p>;
+export function Compared({ player, compare }: { player: Player; compare: Comparison | null }) {
+  if (!compare) return <p className={`card ${styles.reason}`}>{reason(player)}</p>;
 
   const { last } = splitName(player.name);
-  const playsBothWays =
-    GROUPS[compare.group].board === "defense" && Object.keys(player.boards).length > 1;
+  const { people, board: main } = GROUPS[compare.group];
+  const playsBothWays = main === "defense" && Object.keys(player.boards).length > 1;
   return (
     <>
-      <p className={styles.about}>
-        {groupWords(compare)}. A bar shows how many of the others {last} is ahead of, and the yellow
-        line is the middle of the group.
+      <p className={page.note}>
+        How many of the other {groups[compare.group].size - 1} {people} {last} beats, {season} through
+        week {throughWeek}. The group is everyone {minimumOf(compare)}. The yellow line is the middle
+        of it, and being level counts as half.
         {playsBothWays && ` ${last} also plays on offense, but is compared as a defender.`}
       </p>
-      <table className={styles.table}>
-        <caption>
-          {season} regular season, through week {throughWeek}. Being level with someone counts as
-          half.
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col">Stat</th>
-            <th scope="col">Season</th>
-            <th scope="col">
-              Ahead of
-              <span className={styles.half} aria-hidden="true">
-                50%
-              </span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
+      <div className="card">
+        <ul className={styles.stats}>
           {compare.stats.map(({ stat, value, percentile }) => {
             const board = boardWith(compare.group, stat);
             return (
-              <tr key={stat}>
-                <th scope="row">{PLAYER_STATS[board][stat].label}</th>
-                <td>{formatStat(board, stat, value).replace(/^(\d+)\.0$/, "$1")}</td>
-                <td>
-                  <span className={styles.percent}>{percentile}%</span>
-                  <span
-                    className={styles.track}
-                    style={{ "--at": percentile } as CSSProperties}
-                    aria-hidden="true"
-                  >
-                    <span style={{ background: striped(colors) }} />
-                  </span>
-                </td>
-              </tr>
+              <li key={stat}>
+                <span>{PLAYER_STATS[board][stat].label}</span>
+                <b>{bigNumber(board, stat, value)}</b>
+                <span
+                  className={styles.track}
+                  style={{ "--at": `${percentile}%` } as CSSProperties}
+                  data-number={placeOf(percentile)}
+                >
+                  <span />
+                  <strong>
+                    <span className="sr-only">ahead of </span>
+                    {percentile}%
+                  </strong>
+                </span>
+              </li>
             );
           })}
-        </tbody>
-      </table>
-      <Meanings items={compare.stats.map(({ stat }) => [boardWith(compare.group, stat), stat])} />
+        </ul>
+        <Meanings items={compare.stats.map(({ stat }) => [boardWith(compare.group, stat), stat])} />
+      </div>
     </>
   );
 }

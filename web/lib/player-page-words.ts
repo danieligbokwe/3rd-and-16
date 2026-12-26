@@ -26,10 +26,10 @@ export function boardWith(group: GroupKey, stat: string): BoardKey {
 
 /** How many yards a throw went past the line in the air, furthest first, as the field is drawn. */
 export const DEPTHS = [
-  { key: "deep", label: "20+", name: "deep" },
+  { key: "deep", label: "20+ yards", name: "deep" },
   { key: "medium", label: "10 to 19", name: "10 to 19 yards out" },
   { key: "short", label: "0 to 9", name: "short" },
-  { key: "behind", label: "Behind", name: "behind the line" },
+  { key: "behind", label: "Behind the line", name: "behind the line" },
 ];
 export const SIDES = [
   { key: "left", label: "Left", name: "on the left" },
@@ -54,65 +54,66 @@ export const LANES = [
 ];
 
 /**
- * The situations a season is split into. Rows with the same `part` add up to the whole season.
- * `when` finishes a sentence, as in "best on first down".
+ * The situations a season is split into, and the card each is on. `when` finishes a sentence, as in
+ * "best on first down".
  */
-export const SPLITS: Record<string, { part: string; label: string; when: string }> = {
-  home: { part: "place", label: "At home", when: "at home" },
-  away: { part: "place", label: "Away", when: "away from home" },
-  first_down: { part: "down", label: "1st down", when: "on first down" },
-  second_down: { part: "down", label: "2nd down", when: "on second down" },
+export const SPLITS: Record<string, { card: string; label: string; when: string }> = {
+  home: { card: "Where", label: "At home", when: "at home" },
+  away: { card: "Where", label: "Away", when: "away from home" },
+  red_zone: { card: "Where", label: "Inside the 20", when: "inside the 20" },
+  first_down: { card: "Down", label: "First", when: "on first down" },
+  second_down: { card: "Down", label: "Second", when: "on second down" },
   third_fourth_down: {
-    part: "down",
-    label: "3rd and 4th",
+    card: "Down",
+    label: "Third and fourth",
     when: "on third and fourth down",
   },
-  ahead: { part: "score", label: "Ahead", when: "when ahead" },
-  level: { part: "score", label: "Level", when: "with the score level" },
-  behind: { part: "score", label: "Behind", when: "when behind" },
-  first_half: { part: "half", label: "1st half", when: "in the first half" },
-  second_half: { part: "half", label: "2nd half", when: "in the second half" },
-  red_zone: { part: "red zone", label: "Red zone", when: "in the red zone" },
+  ahead: { card: "Score", label: "Ahead", when: "when ahead" },
+  level: { card: "Score", label: "Level", when: "with the score level" },
+  behind: { card: "Score", label: "Behind", when: "when behind" },
+  first_half: { card: "Time", label: "First half", when: "in the first half" },
+  second_half: { card: "Time", label: "Second half", when: "in the second half" },
 };
+export const SPLIT_CARDS = [...new Set(Object.values(SPLITS).map(({ card }) => card))];
 
 /** A few words under each big number. The full meaning is in lib/player-stats.ts. */
 export const BRIEF: Record<BoardKey, Record<string, string>> = {
   passing: {
     yards: "Including the run after the catch",
     touchdowns: "Throws caught for a touchdown",
-    interceptions: "Fewest is best",
     completion_rate: "How often a throw was caught",
     yards_per_attempt: "Passing yards divided by throws",
     epa_per_play: "How much each throw or sack helped the offense score",
-    cpoe: "Extra catches per 100 throws, given how hard they were",
+    cpoe: "Extra catches per 100 throws, for how hard they were",
+    interceptions: "Fewest is best",
     sacks_taken: "Fewest is best",
   },
   rushing: {
     yards: "Minus the yards lost on runs",
     touchdowns: "Runs into the end zone",
-    carries: "Times running with the ball",
     yards_per_carry: "Rushing yards divided by carries",
     epa_per_carry: "How much each run helped the offense score",
-    runs_of_20: "Runs that gained at least 20",
     first_downs: "Runs that earned a new set of downs",
+    runs_of_20: "The big plays",
+    carries: "Times running with the ball",
   },
   receiving: {
     yards: "Including the run after the catch",
-    catches: "Passes caught",
     touchdowns: "Catches that scored",
-    targets: "Passes thrown their way, caught or not",
+    catches_of_20: "The big plays",
+    epa_per_target: "How much each throw this way helped the offense score",
+    catches: "Passes caught",
+    yards_after_catch: "Gained with the ball in hand",
     yards_per_catch: "Receiving yards divided by catches",
-    yards_after_catch: "Gained by running with the ball",
-    catches_of_20: "Catches that gained at least 20",
-    epa_per_target: "How much each pass their way helped the offense score",
+    targets: "Passes thrown this way, caught or not",
   },
   defense: {
+    tackles: "Alone or with a teammate",
     sacks: "Passer tackled before the throw",
     interceptions: "Throws by the other team caught",
-    tackles: "Alone or with a teammate",
     tackles_for_loss: "Where the offense lost ground",
-    qb_hits: "Times the passer was hit",
     passes_defended: "Throws knocked away or caught",
+    qb_hits: "Times the passer was hit",
     forced_fumbles: "Times the ball was knocked loose",
   },
 };

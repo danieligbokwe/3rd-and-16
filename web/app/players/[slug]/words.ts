@@ -16,12 +16,13 @@ function bestAndWorst({ group, stats }: Compared) {
     percentile < 25 || !hasNone(boardWith(group, stat), stat, value);
   const pick = (rows: Compared["stats"], percentile: number) => {
     // Several numbers can share a percentile. A long list is cut short
-    const names = rows
+    const level = rows
       .filter((row) => row.percentile === percentile)
-      .map(({ stat }) => PLAYER_STATS[boardWith(group, stat)][stat].name);
+      .map(({ stat }) => PLAYER_STATS[boardWith(group, stat)][stat]);
+    const names = level.map(({ name }) => name);
     const rest = names.length - 2;
     const what = listOf(rest > 1 ? [...names.slice(0, 2), `${rest} more numbers`] : names);
-    return { percentile, what };
+    return { percentile, what, isLowBest: level.every(({ fewestIsBest }) => fewestIsBest) };
   };
   const telling = stats.filter(isTelling);
   return {
@@ -32,33 +33,23 @@ function bestAndWorst({ group, stats }: Compared) {
 
 /**
  * The one thing to know, after the player's name: whichever of best and worst is further from the
- * middle. "is ahead of 96% of regular quarterbacks in completion rate".
+ * middle. "beats 96% of regular quarterbacks in completion rate".
  */
 export function standsOut(compare: Compared): string {
   const { best, worst } = bestAndWorst(compare);
   const people = GROUPS[compare.group].people;
   const all = `all ${groups[compare.group].size} regular ${people}`;
+  // To lead in sack rate could mean the most sacks, so there the words are lowest and highest
   if (best.percentile - 50 >= 50 - worst.percentile) {
-    return best.percentile === 100
-      ? `leads ${all} in ${best.what}`
-      : `is ahead of ${best.percentile}% of regular ${people} in ${best.what}`;
+    if (best.percentile < 100) {
+      return `beats ${best.percentile}% of regular ${people} in ${best.what}`;
+    }
+    return best.isLowBest ? `has the lowest ${best.what} of ${all}` : `leads ${all} in ${best.what}`;
   }
-  return worst.percentile === 0
-    ? `is last of ${all} in ${worst.what}`
-    : `is behind ${100 - worst.percentile}% of regular ${people} in ${worst.what}`;
-}
-
-/** Both ends, for the comparison itself: "best in sack rate, ahead of 96%, and worst in ...". */
-export function rangeWords(compare: Compared): string {
-  const { best, worst } = bestAndWorst(compare);
-  const ahead = (percentile: number) =>
-    percentile === 100
-      ? "ahead of everyone"
-      : percentile === 0
-        ? "behind everyone"
-        : `ahead of ${percentile}%`;
-  return (
-    `best in ${best.what}, ${ahead(best.percentile)}, ` +
-    `and worst in ${worst.what}, ${worst.percentile > 50 ? "still " : ""}${ahead(worst.percentile)}`
-  );
+  if (worst.percentile > 0) {
+    return `trails ${100 - worst.percentile}% of regular ${people} in ${worst.what}`;
+  }
+  return worst.isLowBest
+    ? `has the highest ${worst.what} of ${all}`
+    : `ranks last of ${all} in ${worst.what}`;
 }

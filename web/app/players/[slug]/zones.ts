@@ -1,6 +1,7 @@
 import { DEPTHS, LANES, SIDES } from "@/lib/player-page-words";
 import type { RunLane, Spot, ThrowZone } from "@/lib/player-pages";
 import { signed } from "@/lib/units";
+import { count } from "@/lib/words";
 import { ENOUGH_PLAYS } from "./words";
 
 /** How a part of the field reads against the league. With few plays it is unsure either way. */
@@ -12,14 +13,6 @@ export function look(plays: number, value: number | null, average: number): Look
   return value > average ? "better" : "worse";
 }
 
-/** Read out where the picture says it with color. */
-export const LOOK_WORDS: Record<Look, string> = {
-  better: "Better than the league",
-  worse: "Not better than the league",
-  unsure: "Too few to judge",
-  empty: "None",
-};
-
 /** "17%", or "<1%" where rounding would hide the only play. */
 export function shareWords(plays: number, share: number): string {
   return plays && share < 0.5 ? "<1%" : `${Math.round(share)}%`;
@@ -30,6 +23,28 @@ const find = <T extends { key: string }>(list: T[], key: string) =>
 
 /** "deep on the left", "behind the line in the middle". */
 const spotWords = ({ depth, side }: Spot) => `${find(DEPTHS, depth).name} ${find(SIDES, side).name}`;
+
+const againstLeague = (how: Look, usual: string) =>
+  how === "unsure"
+    ? "too few to judge"
+    : `${how === "better" ? "better than" : "not better than"} the league’s ${usual}`;
+
+/** What the picture shows in one part of the field, for screen readers. */
+export function zoneWords(zone: ThrowZone, usual: number, play: string): string {
+  const { plays, completions, touchdowns, epa } = zone;
+  const place = find(SIDES, zone.side).name;
+  if (epa === null) return `${place}: no ${play}s`;
+  const how = againstLeague(look(plays, epa, usual), signed(usual, 2));
+  return `${place}: ${signed(epa, 2)} expected points per ${play}, ${how}. ${completions} of ${plays} caught, ${count(touchdowns, "touchdown")}`;
+}
+
+/** The same for one running lane. */
+export function laneWords({ lane, plays, share, yards_per_carry: yards }: RunLane, usual: number) {
+  const place = find(LANES, lane).label;
+  if (yards === null) return `${place}: no runs`;
+  const how = againstLeague(look(plays, yards, usual), usual.toFixed(1));
+  return `${place}: ${yards.toFixed(1)} yards per carry, ${how}. ${shareWords(plays, share)} of the runs`;
+}
 
 /** The part of the field with enough plays that is furthest above the league, if any is. */
 function furthestAhead<T extends { plays: number }>(

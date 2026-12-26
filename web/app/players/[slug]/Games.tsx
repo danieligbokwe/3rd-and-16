@@ -1,11 +1,14 @@
 import { PageLink } from "@/components/PageLink";
 import { TeamCode } from "@/components/TeamCode";
+import { TeamLink } from "@/components/TeamLink";
 import { season, teamByCode, throughWeek } from "@/lib/data";
 import type { pageOf } from "@/lib/player-pages";
 import { BOARDS, formatStat, PLAYER_STATS, type BoardKey } from "@/lib/player-stats";
 import { resultWords } from "@/lib/player-words";
 import type { Player, PlayerGame } from "@/lib/players";
 import { count, listOf } from "@/lib/words";
+import { isNothing } from "./numbers";
+import page from "./page.module.css";
 import { shownBoards } from "./parts";
 import styles from "./Tables.module.css";
 
@@ -31,9 +34,6 @@ const MORE_COLUMNS: Record<BoardKey, string[]> = {
   defense: ["tackles", "interceptions"],
 };
 
-/** A nought or a dash, which is written lighter so the numbers that matter stand out. */
-export const isNothing = (text: string) => /^([0.]+|–|0 of 0)$/.test(text);
-
 /** One number from one game. A board is missing on a day with no throw, carry or target. */
 function cell(game: PlayerGame, board: BoardKey, stat: string): string {
   const numbers = game[board];
@@ -54,11 +54,12 @@ export function Games({ player }: { player: Player }) {
   const noCount = player.weeks.some(({ snap_share }) => snap_share === null);
   return (
     <>
-      <p className={styles.caption}>
+      <p className={page.note}>
         {season} regular season, through week {throughWeek}. Snaps are how much of the team’s
         offense or defense the player was on the field for.
+        {noCount && " A dash there means the count is not in yet."}
       </p>
-      <div className={styles.scroll} tabIndex={0} role="region" aria-label="Every game">
+      <div className={`card ${styles.scroll}`} tabIndex={0} role="region" aria-label="Every game">
         <table className={styles.table}>
           <thead>
             {boards.length > 1 && (
@@ -74,9 +75,11 @@ export function Games({ player }: { player: Player }) {
             <tr>
               <th scope="col">Week</th>
               <th scope="col" className={styles.left}>
+                Opponent
+              </th>
+              <th scope="col" className={styles.left}>
                 Result
               </th>
-              <th scope="col">Snaps</th>
               {boards.map(({ board, stats }) =>
                 stats.map((stat, i) => (
                   <th key={`${board} ${stat}`} scope="col" data-first={i === 0}>
@@ -84,27 +87,35 @@ export function Games({ player }: { player: Player }) {
                   </th>
                 )),
               )}
+              <th scope="col">Snaps</th>
             </tr>
           </thead>
           <tbody>
             {[...player.weeks].reverse().map((game) => {
-              const result = resultWords(game);
+              const [outcome, score] = resultWords(game).split(" ");
+              const opponent = teamByCode(game.opponent);
               return (
                 <tr key={game.week}>
                   <th scope="row">
-                    <span className={styles.where}>
-                      <PageLink href={`/games/?week=${game.week}`}>
-                        <span className="sr-only">Week </span>
-                        {game.week}
-                      </PageLink>
-                      <span>{game.home ? "vs" : "at"}</span>
-                      <TeamCode team={teamByCode(game.opponent)} />
-                    </span>
+                    <PageLink href={`/games/?week=${game.week}`}>
+                      <span className="sr-only">Week </span>
+                      {game.week}
+                    </PageLink>
                   </th>
-                  <td className={styles.left} data-result={result.split(" ")[0]}>
-                    {result}
+                  <td className={styles.left}>
+                    <span className={styles.opponent}>
+                      <span>{game.home ? "vs" : "at"}</span>
+                      <span className={styles.wide}>
+                        <TeamLink team={opponent} />
+                      </span>
+                      <span className={styles.narrow}>
+                        <TeamCode team={opponent} />
+                      </span>
+                    </span>
                   </td>
-                  <td>{game.snap_share === null ? "–" : `${game.snap_share}%`}</td>
+                  <td className={styles.left} data-lost={outcome === "Lost"}>
+                    <abbr title={outcome}>{outcome[0]}</abbr> {score}
+                  </td>
                   {boards.map(({ board, stats }) =>
                     stats.map((stat, i) => {
                       const text = cell(game, board, stat);
@@ -119,15 +130,13 @@ export function Games({ player }: { player: Player }) {
                       );
                     }),
                   )}
+                  <td>{game.snap_share === null ? "–" : `${game.snap_share}%`}</td>
                 </tr>
               );
             })}
           </tbody>
         </table>
       </div>
-      {noCount && (
-        <p className={styles.note}>A dash under snaps means the count is not in yet.</p>
-      )}
     </>
   );
 }

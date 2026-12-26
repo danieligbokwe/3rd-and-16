@@ -1,61 +1,185 @@
-/* The band */
-
-.role {
-  font: 600 20px/1.2 var(--font-display), sans-serif;
+/* Light from the team's color falls on the top of the page and fades out. The negative margin takes
+   the page's gray down to the footer */
+.page {
+  margin-bottom: -72px;
+  padding-bottom: 72px;
+  background:
+    radial-gradient(
+      90% 900px at 12% 420px,
+      color-mix(in srgb, var(--team) 16%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      70% 800px at 100% 700px,
+      color-mix(in srgb, var(--trim) 12%, transparent),
+      transparent 70%
+    ),
+    var(--page);
 }
 
-/* 44px tall to tap, without pushing the lines of text apart */
-.role a {
-  display: inline-block;
-  margin: -10px 0;
-  padding: 10px 0;
-}
-
-/* On a phone the team goes under the position, clear of the jersey number */
-@media (width < 760px) {
-  .role span {
-    display: block;
-  }
-}
-
-/* Links to the parts of the page. They stay in reach on the way down */
-
-.jump {
-  position: sticky;
-  z-index: 2;
-  top: 0;
-  margin-top: 20px;
+/* The site's card, until it is in globals.css */
+.page :global(.card) {
+  padding: 16px;
+  border-radius: var(--round);
   background: var(--bg);
+  box-shadow: var(--low);
 }
 
-.jump nav {
-  flex-wrap: nowrap;
+/* In the band */
+
+.team {
+  font: 600 18px/1.2 var(--font-display), sans-serif;
+}
+
+.team a {
+  display: inline-block;
+  margin: -11px 6px -11px 0;
+  padding-block: 11px;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+  list-style: none;
+}
+
+.facts li {
+  padding: 4px 11px;
+  border: 1px solid var(--clear-edge);
+  border-radius: 999px;
+  background: var(--clear);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Under the cards */
+
+.under {
+  display: grid;
+  gap: 4px 24px;
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* Links to each part, which stay in reach while scrolling */
+
+.parts {
+  position: sticky;
+  z-index: 10;
+  top: calc(var(--header) + 8px);
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  gap: 2px;
   overflow-x: auto;
+  margin: 26px auto 0;
+  padding: 5px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 999px;
+  background: var(--glass);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    var(--low);
+  backdrop-filter: var(--blur);
+  scrollbar-width: none;
 }
 
-.jump a {
+.parts a {
+  display: flex;
   flex: none;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 15px;
+  border-radius: 999px;
+  font-weight: 600;
+  text-decoration: none;
 }
 
-/* The parts */
+.parts a:hover {
+  background: rgb(17 17 17 / 0.07);
+}
+
+.parts a[aria-current] {
+  background: var(--brand);
+  color: #fff;
+}
+
+.parts a:focus-visible {
+  outline-offset: -3px;
+}
 
 .section {
-  padding-top: 52px;
+  margin-top: 46px;
 }
 
 .section > h2 {
-  margin-bottom: 12px;
-  padding-bottom: 8px;
-  border-bottom: 2px solid var(--text);
-  font-size: clamp(34px, 3.6vw, 42px);
+  font-size: 36px;
   line-height: 1;
 }
 
-.about {
-  max-width: 78ch;
-  color: var(--muted);
+.section > :global(.card),
+.section > fieldset {
+  margin-top: 14px;
 }
 
-.also {
-  margin-top: 16px;
+/* Under a heading: what the part shows, and how to read it */
+
+.finding {
+  max-width: 62ch;
+  margin-top: 12px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.note {
+  max-width: 78ch;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 15px;
+  text-wrap: pretty;
+}
+
+@media (width >= 760px) {
+  .page :global(.card) {
+    padding: 24px;
+  }
+
+  .team {
+    font-size: 22px;
+  }
+
+  .facts {
+    max-width: 500px;
+    gap: 8px;
+    margin-top: 20px;
+  }
+
+  .facts li {
+    padding: 5px 14px;
+    font-size: 15px;
+  }
+
+  .under {
+    grid-template-columns: 1fr auto;
+  }
+
+  .section {
+    margin-top: 60px;
+  }
+
+  .section > h2 {
+    font-size: 44px;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .parts {
+    background: var(--bg);
+    backdrop-filter: none;
+  }
 }

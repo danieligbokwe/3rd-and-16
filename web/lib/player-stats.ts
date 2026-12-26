@@ -99,8 +99,8 @@ export const PLAYER_STATS: Record<BoardKey, Record<string, PlayerStat>> = {
       format: "average",
     },
     epa_per_play: {
-      label: "Expected points added\u00a0per throw",
-      name: "expected points added per throw",
+      label: "Expected points per\u00a0throw",
+      name: "expected points per throw",
       meaning: `How much the average throw or sack ${MOVED} ${EXPECTED_POINTS} Analysts call this EPA per play.`,
       short:
         "How much each throw or sack moved the points the offense could expect to score. Analysts call it EPA.",
@@ -168,8 +168,8 @@ export const PLAYER_STATS: Record<BoardKey, Record<string, PlayerStat>> = {
       format: "average",
     },
     epa_per_carry: {
-      label: "Expected points added\u00a0per carry",
-      name: "expected points added per carry",
+      label: "Expected points per\u00a0carry",
+      name: "expected points per carry",
       meaning: `How much the average run ${MOVED} ${EXPECTED_POINTS} Analysts call this EPA per carry.`,
       short: "How much each run moved the points the offense could expect to score.",
       format: "points",
@@ -250,8 +250,8 @@ export const PLAYER_STATS: Record<BoardKey, Record<string, PlayerStat>> = {
       format: "count",
     },
     epa_per_target: {
-      label: "Expected points added\u00a0per target",
-      name: "expected points added per target",
+      label: "Expected points per\u00a0target",
+      name: "expected points per target",
       meaning: `How much the average pass to this player ${MOVED} ${EXPECTED_POINTS} Analysts call this EPA per target.`,
       short: "How much each pass their way moved the points the offense could expect to score.",
       format: "points",

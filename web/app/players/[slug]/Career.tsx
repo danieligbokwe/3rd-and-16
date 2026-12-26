@@ -1,14 +1,15 @@
-import { StatBar, statScale } from "@/components/StatBar";
+import type { CSSProperties } from "react";
 import { TeamCode } from "@/components/TeamCode";
+import { teamLight } from "@/lib/colors";
 import { season as thisSeason, teamByCode, throughWeek } from "@/lib/data";
 import type { CareerLine, pageOf } from "@/lib/player-pages";
 import { BOARDS, formatStat, PLAYER_STATS, type BoardKey } from "@/lib/player-stats";
 import { gameStat } from "@/lib/player-words";
 import type { Player } from "@/lib/players";
 import { count } from "@/lib/words";
-import { isNothing } from "./Games";
+import { bigNumber, isNothing, numberIn } from "./numbers";
+import page from "./page.module.css";
 import { shownBoards } from "./parts";
-import { bigNumber } from "./SeasonNumbers";
 import styles from "./Tables.module.css";
 import { ENOUGH_PLAYS } from "./words";
 
@@ -33,13 +34,6 @@ const COLUMNS: Record<BoardKey, string[]> = {
     "forced_fumbles",
   ],
 };
-/** Worked out from the other numbers in the same row. */
-const RATES: Record<string, { of: string; per: string; times: number }> = {
-  completion_rate: { of: "completions", per: "attempts", times: 100 },
-  yards_per_attempt: { of: "yards", per: "attempts", times: 1 },
-  yards_per_carry: { of: "yards", per: "carries", times: 1 },
-  yards_per_catch: { of: "yards", per: "catches", times: 1 },
-};
 /** Stats the source started to record later than the others. */
 const SINCE: Record<string, number> = { targets: 2009, qb_hits: 2006, tackles_for_loss: 2012 };
 /** How much a player has done on a board. It leaves out a receiver's three career throws. */
@@ -50,14 +44,7 @@ const VOLUME: Record<BoardKey, string> = {
   defense: "tackles",
 };
 
-function valueOf(line: CareerLine, board: BoardKey, stat: string): number | null {
-  const numbers = line[board];
-  if (!numbers) return null;
-  if (!RATES[stat]) return numbers[stat];
-  const { of, per, times } = RATES[stat];
-  const [top, bottom] = [numbers[of], numbers[per]];
-  return top === null || !bottom ? null : (top / bottom) * times;
-}
+const valueOf = (line: CareerLine, board: BoardKey, stat: string) => numberIn(line[board], stat);
 
 type Props = { player: Player; career: ReturnType<typeof pageOf>["career"] };
 
@@ -80,7 +67,6 @@ export function Career({ player, career: { seasons, total } }: Props) {
     stats.map((stat, i) => ({ key: `${board} ${stat}`, board, stat, isFirst: i === 0 })),
   );
 
-  const scale = statScale(seasons.map((line) => main(line) ?? 0));
   const best = [...seasons].sort((a, b) => (main(b) ?? 0) - (main(a) ?? 0))[0];
   const most = main(best) ?? 0;
 
@@ -107,16 +93,21 @@ export function Career({ player, career: { seasons, total } }: Props) {
   return (
     <>
       {seasons.length > 1 && most > 0 && (
-        <p className={styles.headline}>
+        <p className={page.finding}>
           Career high in {name}: {bigNumber(mainBoard, mainStat, most)},{" "}
           {best.season === thisSeason ? "this season" : `in ${best.season}`}.
         </p>
       )}
-      <p className={styles.caption}>
+      <p className={page.note}>
         Regular seasons, with {thisSeason} through week {throughWeek}. The team is the last one of
         that season.
       </p>
-      <div className={styles.scroll} tabIndex={0} role="region" aria-label="Season by season">
+      <div
+        className={`card ${styles.scroll}`}
+        tabIndex={0}
+        role="region"
+        aria-label="Season by season"
+      >
         <table className={styles.table}>
           <thead>
             {boards.length > 1 && (
@@ -153,14 +144,13 @@ export function Career({ player, career: { seasons, total } }: Props) {
                     <TeamCode team={team} />
                   </th>
                   <td>{line.games}</td>
-                  <td className={styles.main}>
-                    {value === null ? (
-                      "–"
-                    ) : (
-                      <StatBar value={value} scale={scale} colors={team.colors}>
-                        {formatStat(mainBoard, mainStat, value)}
-                      </StatBar>
-                    )}
+                  <td className={styles.main} style={teamLight(team.colors)}>
+                    <span
+                      className={styles.growth}
+                      style={{ "--size": `${((value ?? 0) / (most || 1)) * 100}%` } as CSSProperties}
+                    >
+                      {textOf(line, mainBoard, mainStat)}
+                    </span>
                   </td>
                   {cells(line)}
                 </tr>
@@ -178,7 +168,7 @@ export function Career({ player, career: { seasons, total } }: Props) {
         </table>
       </div>
       {hasBlanks && (
-        <p className={styles.note}>
+        <p className={page.note}>
           A dash means none that season.
           {late.map(
             ({ board, stat }) =>

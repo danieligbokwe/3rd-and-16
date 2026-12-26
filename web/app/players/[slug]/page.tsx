@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import { PageLink } from "@/components/PageLink";
+import { PhotoCredit } from "@/components/PlayerArt";
 import { BandHeading, PlayerBand } from "@/components/PlayerBand";
 import { teamPath } from "@/components/TeamLink";
+import { teamLight } from "@/lib/colors";
 import { season, smallSample, teamByCode, throughWeek } from "@/lib/data";
 import { pageMetadata } from "@/lib/metadata";
 import { pageOf } from "@/lib/player-pages";
-import { BOARDS } from "@/lib/player-stats";
+import { splitName } from "@/lib/player-stats";
 import { answer, minimumWords, positionWords } from "@/lib/player-words";
 import { boardByKey, players, type Player } from "@/lib/players";
-import { listOf } from "@/lib/words";
+import { count, listOf } from "@/lib/words";
 import { Career } from "./Career";
 import { Compared, comparedTitle } from "./Compared";
 import { Facts } from "./Facts";
@@ -19,8 +21,7 @@ import styles from "./page.module.css";
 import { shownBoards, sideJobs } from "./parts";
 import { Section } from "./Section";
 import { MainNumbers, OtherNumbers } from "./SeasonNumbers";
-import { MEASURED, splitBoards, Splits } from "./Splits";
-import splitStyles from "./Splits.module.css";
+import { splitBoards, Splits } from "./Splits";
 import { Teammates } from "./Teammates";
 import { WeekByWeek } from "./WeekByWeek";
 import { choicesFor, weeksOf } from "./weeks";
@@ -42,10 +43,11 @@ async function findPlayer({ params }: Props): Promise<Player> {
   return player;
 }
 
-/** The one thing to know about the player's season, after their name. */
+/** The one thing to know, after the player's name: a league lead, or how they compare. */
 function finding(player: Player): string {
   const { compare } = pageOf(player);
-  return compare ? standsOut(compare) : answer(player);
+  const best = answer(player);
+  return compare && !/^(leads|shares)/.test(best) ? standsOut(compare) : best;
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
@@ -62,83 +64,66 @@ export default async function PlayerPage(props: Props) {
   const { colors, ...team } = teamByCode(player.team);
   const [main, ...others] = shownBoards(player);
   const { minimum } = boardByKey(main);
-  const { qualified } = player.boards[main]!;
-  const { people } = BOARDS.find(({ key }) => key === main)!;
+  const { qualified, stats } = player.boards[main]!;
   const side = sideJobs(player);
-  const earlier = [...new Set(player.weeks.map((game) => game.team))]
-    .filter((code) => code !== player.team)
-    .map((code) => [code, teamByCode(code).colors]);
-  // Nobody records where a tackle happened, so defenders have no field and no splits
+  // Nobody records where a tackle happened, so defenders have no field and no situations
   const splits = splitBoards(player, page.splits);
 
   const parts = [
-    { href: "#season", label: "Season" },
-    { href: "#weeks", label: "Weeks" },
+    { href: "#weeks", label: "Week by week" },
     ...(splits.length ? [{ href: "#field", label: "Field" }] : []),
     { href: "#compared", label: "Compared" },
-    ...(splits.length ? [{ href: "#splits", label: "Splits" }] : []),
+    ...(splits.length ? [{ href: "#situations", label: "Situations" }] : []),
     { href: "#games", label: "Games" },
     { href: "#career", label: "Career" },
     { href: "#teammates", label: "Teammates" },
   ];
 
   return (
-    <>
-      <PlayerBand player={player}>
-        <p className={styles.role}>
-          <span>{positionWords(player.position)}, </span>
-          <PageLink href={teamPath(team.slug)}>{team.name}</PageLink>
+    <div className={styles.page} style={teamLight(colors)}>
+      <PlayerBand player={player} hasCards>
+        <p className={styles.team}>
+          <PageLink href={teamPath(team.slug)}>{team.name}</PageLink>{" "}
+          <span>{positionWords(player.position)}</span>
         </p>
         <BandHeading name={player.name}>{finding(player)}</BandHeading>
+        <Facts player={player} page={page} />
         {smallSample && <p className="early">{smallSample}</p>}
       </PlayerBand>
 
       <div className="wrap">
-        <Facts player={player} page={page} />
-        <JumpLinks links={parts} />
-
-        <Section id="season" title={`The ${season} season`}>
-          <p className={styles.about}>
-            Regular season, through week {throughWeek}, with the rank in the league.{" "}
-            {minimum &&
-              `Averages are ranked among ${people} with at least ${minimumWords(main, minimum)}${qualified ? "" : `, so ${player.name} has no rank for them`}.`}
-          </p>
+        <section aria-label={`The ${season} season`}>
           <MainNumbers player={player} board={main} colors={colors} />
           {others.map((board) => (
             <OtherNumbers key={board} player={player} board={board} colors={colors} />
           ))}
-          {side.length > 0 && <p className={styles.also}>Also {listOf(side)}.</p>}
-        </Section>
+          <div className={styles.under}>
+            <p>
+              {season} regular season, {count(player.games, "game")}, through week {throughWeek}.
+              {minimum &&
+                ` Averages need ${minimumWords(main, minimum)} to be ranked${qualified ? "" : `, and ${splitName(player.name).last} has ${stats[minimum.stat].value}`}.`}{" "}
+              Small bars show each game.
+              {side.length > 0 && ` Also ${listOf(side)}.`}
+            </p>
+            <PhotoCredit player={player} />
+          </div>
+        </section>
+
+        <JumpLinks links={parts} />
 
         <Section id="weeks" title="Week by week">
-          <WeekByWeek
-            weeks={weeksOf(player)}
-            choices={choicesFor(player)}
-            colors={colors}
-            earlier={Object.fromEntries(earlier)}
-          />
+          <WeekByWeek weeks={weeksOf(player)} choices={choicesFor(player)} />
         </Section>
 
-        <Fields player={player} zones={page.zones} colors={colors} />
+        <Fields player={player} zones={page.zones} />
 
         <Section id="compared" title={comparedTitle(page.compare)}>
-          <Compared player={player} compare={page.compare} colors={colors} />
+          <Compared player={player} compare={page.compare} />
         </Section>
 
         {splits.length > 0 && (
-          <Section id="splits" title="By situation">
-            <div className={splitStyles.splits}>
-              {splits.map((board) => (
-                <Splits
-                  key={board}
-                  board={board}
-                  rows={page.splits[board]!}
-                  average={player.boards[board]!.stats[MEASURED[board].points].value}
-                  colors={colors}
-                  isOnlyBoard={splits.length === 1}
-                />
-              ))}
-            </div>
+          <Section id="situations" title="By situation">
+            <Splits boards={splits} splits={page.splits} />
           </Section>
         )}
 
@@ -155,6 +140,6 @@ export default async function PlayerPage(props: Props) {
           <Teammates player={player} />
         </Section>
       </div>
-    </>
+    </div>
   );
 }

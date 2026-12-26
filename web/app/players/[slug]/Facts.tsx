@@ -2,51 +2,32 @@ import { teamByCode } from "@/lib/data";
 import type { pageOf } from "@/lib/player-pages";
 import type { Player } from "@/lib/players";
 import { birthday, listOf, ordinal } from "@/lib/words";
-import styles from "./Facts.module.css";
+import styles from "./page.module.css";
 
 type Props = { player: Player; page: ReturnType<typeof pageOf> };
 
-/** Who the player is, in one row under the band. A fact that is missing is left out. */
+/** Who the player is, as small glass pills on the band. A fact that is missing is left out. */
 export function Facts({ player, page }: Props) {
   const { age, height, weight, college } = player;
-  const { draft, born, career, first_season: since } = page;
+  const { draft, born, career } = page;
   const { seasons } = career.total;
-
-  const facts: [term: string, main: string | null, more?: string | false | null][] = [
-    ["Age", age !== null ? `${age}` : null, born && `born ${birthday(born)}`],
+  const facts = [
+    age !== null && `${age} years old${born ? `, born ${birthday(born)}` : ""}`,
     [
-      "Size",
-      height && height.replace(/^(\d+)-(\d+)$/, "$1 ft $2 in"),
+      height?.replace(/^(\d+)-(\d+)$/, "$1 ft $2 in"),
       weight !== null && `${weight} lb`,
-    ],
-    ["College", college && listOf(college.split(/;\s*/))],
+    ]
+      .filter(Boolean)
+      .join(", "),
+    college && listOf(college.split(/;\s*/)),
     draft
-      ? [
-          "Drafted",
-          `${draft.year}, round ${draft.round}`,
-          `pick ${draft.pick}, by the ${teamByCode(draft.team).nickname}`,
-        ]
-      : ["Drafted", "Undrafted"],
-    [
-      "In the league",
-      seasons === 1 ? "Rookie" : `${ordinal(seasons)} season`,
-      seasons > 1 && since !== null && `first in ${since}`,
-    ],
+      ? `Round ${draft.round}, pick ${draft.pick} in ${draft.year}, ${teamByCode(draft.team).nickname}`
+      : "Undrafted",
+    seasons === 1 ? "Rookie" : `${ordinal(seasons)} season`,
   ];
-
   return (
-    <dl className={styles.facts}>
-      {facts.map(
-        ([term, main, more]) =>
-          main && (
-            <div key={term}>
-              <dt>{term}</dt>
-              <dd>
-                {main} {more && <span>{more}</span>}
-              </dd>
-            </div>
-          ),
-      )}
-    </dl>
+    <ul className={styles.facts}>
+      {facts.map((fact) => fact && <li key={fact}>{fact}</li>)}
+    </ul>
   );
 }

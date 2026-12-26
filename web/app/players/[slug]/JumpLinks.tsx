@@ -1,14 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { SectionLinks } from "@/components/SectionLinks";
 import styles from "./page.module.css";
 
 type Props = { links: { href: string; label: string }[] };
 
-/** Links to the parts of the page, which stay on screen and mark the part being read. */
+/** A glass bar of links to the parts of the page. It stays in reach and marks the part being read. */
 export function JumpLinks({ links }: Props) {
-  const bar = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLElement>(null);
   const [current, setCurrent] = useState("");
 
   useEffect(() => {
@@ -18,7 +17,7 @@ export function JumpLinks({ links }: Props) {
         const reached = parts.find((part) => part.isIntersecting);
         if (reached) setCurrent(`#${reached.target.id}`);
       },
-      { rootMargin: "-90px 0px -75% 0px" },
+      { rootMargin: "-160px 0px -60% 0px" },
     );
     links.forEach(({ href }) => watcher.observe(document.querySelector(href)!));
     return () => watcher.disconnect();
@@ -26,14 +25,17 @@ export function JumpLinks({ links }: Props) {
 
   useEffect(() => {
     // On a phone the row is wider than the screen, so it slides along with the reader
-    const nav = bar.current!.querySelector("nav")!;
-    const link = nav.querySelector<HTMLElement>("[aria-current]");
-    if (link) nav.scrollTo({ left: link.offsetLeft - nav.offsetLeft - nav.clientWidth / 3 });
+    const link = bar.current!.querySelector<HTMLElement>("[aria-current]");
+    if (link) bar.current!.scrollTo({ left: link.offsetLeft - bar.current!.clientWidth / 3 });
   }, [current]);
 
   return (
-    <div className={styles.jump} ref={bar}>
-      <SectionLinks label="On this page" links={links} current={current} />
-    </div>
+    <nav className={styles.parts} aria-label="On this page" ref={bar}>
+      {links.map(({ href, label }) => (
+        <a key={href} href={href} aria-current={href === current ? "location" : undefined}>
+          {label}
+        </a>
+      ))}
+    </nav>
   );
 }
