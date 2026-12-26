@@ -5,7 +5,12 @@ import pandas as pd
 import pytest
 
 from pipeline.download import download_plays, load_schedule
-from pipeline.tables import build_plays, connect
+from pipeline.rankings import WeeklyScores, weekly_scores
+from pipeline.tables import build_plays, connect, load_team_games, run_sql
+from pipeline.teams import load_teams
+
+# Week 15 of 2026 ended on Monday, December 21
+DAY_AFTER_WEEK_15 = "2026-12-22"
 
 
 @pytest.fixture(scope="session")
@@ -18,3 +23,39 @@ def schedule() -> pd.DataFrame:
 def con_2026() -> duckdb.DuckDBPyConnection:
     """The trimmed 2026 plays, built from the real play-by-play."""
     return connect(build_plays(download_plays(2026), 2026))
+
+
+@pytest.fixture(scope="session")
+def games_2026() -> pd.DataFrame:
+    """What each offense did in each game, 2026 weeks 1 to 15."""
+    games = load_team_games(2026)
+    return games[games["week"] <= 15]
+
+
+@pytest.fixture(scope="session")
+def results_2026(con_2026: duckdb.DuckDBPyConnection, schedule: pd.DataFrame) -> pd.DataFrame:
+    """Every 2026 game from each team's side, as known the day after week 15."""
+    con_2026.register("schedule", schedule)
+    return run_sql(con_2026, "team_results", season=2026, today=DAY_AFTER_WEEK_15)
+
+
+@pytest.fixture(scope="session")
+def stats_2026(
+    con_2026: duckdb.DuckDBPyConnection, games_2026: pd.DataFrame, results_2026: pd.DataFrame
+) -> pd.DataFrame:
+    """Each team's season stats, 2026 weeks 1 to 15."""
+    con_2026.register("team_games", games_2026)
+    con_2026.register("team_results", results_2026)
+    return run_sql(con_2026, "team_stats")
+
+
+@pytest.fixture(scope="session")
+def weekly_2026(games_2026: pd.DataFrame) -> WeeklyScores:
+    """Unit scores after each week of 2026, up to week 15."""
+    return weekly_scores(games_2026, 2026)
+
+
+@pytest.fixture(scope="session")
+def teams() -> pd.DataFrame:
+    """The real team names and divisions."""
+    return load_teams()

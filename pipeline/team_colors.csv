@@ -1,0 +1,97 @@
+team,order,name,hex
+ARI,1,Cardinal red,#97233F
+ARI,2,White,#FFFFFF
+ARI,3,Black,#000000
+ATL,1,Red,#A71930
+ATL,2,Black,#000000
+ATL,3,Silver,#A5ACAF
+ATL,4,White,#FFFFFF
+BAL,1,Purple,#24135F
+BAL,2,Black,#000000
+BAL,3,Gold,#9A7611
+BUF,1,Royal blue,#00338D
+BUF,2,Red,#C60C30
+BUF,3,White,#FFFFFF
+CAR,1,Process blue,#0085CA
+CAR,2,Black,#000000
+CAR,3,Silver,#BFC0BF
+CHI,1,Navy blue,#0B162A
+CHI,2,Orange,#E64100
+CHI,3,White,#FFFFFF
+CIN,1,Orange,#FB4F14
+CIN,2,Black,#000000
+CIN,3,White,#FFFFFF
+CLE,1,Brown,#311D00
+CLE,2,Orange,#FF3C00
+CLE,3,White,#FFFFFF
+DAL,1,Navy blue,#002244
+DAL,2,Silver,#B0B7BC
+DAL,3,White,#FFFFFF
+DEN,1,Orange,#FC4C02
+DEN,2,Navy blue,#0A2343
+DEN,3,White,#FFFFFF
+DET,1,Honolulu blue,#0076B6
+DET,2,Silver,#B0B7BC
+DET,3,White,#FFFFFF
+GB,1,Dark green,#203731
+GB,2,Gold,#FFB612
+GB,3,White,#FFFFFF
+HOU,1,Deep steel blue,#021018
+HOU,2,Red,#EB0028
+HOU,3,White,#FFFFFF
+IND,1,Speed blue,#013369
+IND,2,White,#FFFFFF
+JAX,1,Teal,#006778
+JAX,2,Black,#000000
+JAX,3,Gold,#D7A22A
+KC,1,Red,#E31837
+KC,2,Gold,#FFB612
+KC,3,White,#FFFFFF
+LA,1,Royal blue,#003594
+LA,2,Yellow,#FFD100
+LA,3,Midnight blue,#000816
+LAC,1,Powder blue,#0080C6
+LAC,2,Gold,#FFC20E
+LAC,3,White,#FFFFFF
+LV,1,Black,#000000
+LV,2,Silver,#C8C7C7
+MIA,1,Aqua,#008E97
+MIA,2,Orange,#FC4C02
+MIA,3,White,#FFFFFF
+MIN,1,Purple,#4F2683
+MIN,2,Gold,#FFC62F
+MIN,3,White,#FFFFFF
+NE,1,Navy blue,#002244
+NE,2,Red,#C60C30
+NE,3,Silver,#B0B7BC
+NE,4,White,#FFFFFF
+NO,1,Old gold,#D3BC8D
+NO,2,Black,#000000
+NO,3,White,#FFFFFF
+NYG,1,Dark blue,#0B2265
+NYG,2,Red,#A71930
+NYG,3,White,#FFFFFF
+NYJ,1,Green,#115740
+NYJ,2,White,#FFFFFF
+NYJ,3,Black,#000000
+PHI,1,Midnight green,#004851
+PHI,2,Silver,#A2AAAD
+PHI,3,Black,#000000
+PHI,4,White,#FFFFFF
+PIT,1,Black,#000000
+PIT,2,Gold,#FFB612
+PIT,3,White,#FFFFFF
+SEA,1,Navy blue,#002244
+SEA,2,Action green,#69BE28
+SEA,3,Wolf gray,#A5ACAF
+SF,1,Red,#AA0000
+SF,2,Gold,#B3995D
+TB,1,Red,#A71930
+TB,2,Pewter,#322F2B
+TB,3,Orange,#DC4405
+TEN,1,Titans blue,#4495D2
+TEN,2,Red,#D50A0A
+TEN,3,White,#FFFFFF
+WAS,1,Burgundy,#5A1414
+WAS,2,Gold,#FFB612
+WAS,3,White,#FFFFFF

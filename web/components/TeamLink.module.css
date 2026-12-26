@@ -1,0 +1,43 @@
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  text-decoration: none;
+}
+
+.link:hover span:not(.stripe) {
+  text-decoration: underline;
+}
+
+/* The edge keeps white and pale bands visible on a light page */
+.stripe {
+  flex: none;
+  width: 21px;
+  height: 21px;
+  border: 1px solid var(--edge);
+}
+
+.narrow {
+  display: none;
+}
+
+@media (width < 760px) {
+  .link {
+    gap: 8px;
+  }
+
+  .stripe {
+    width: 18px;
+  }
+}
+
+@media (width < 1080px) {
+  .wide {
+    display: none;
+  }
+
+  .narrow {
+    display: inline;
+  }
+}

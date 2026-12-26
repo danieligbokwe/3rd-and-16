@@ -1,0 +1,20 @@
+.moved {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.moved svg {
+  width: 9px;
+  height: 9px;
+  fill: var(--down);
+  transform: rotate(180deg);
+}
+
+.moved svg[data-up="true"] {
+  fill: var(--up);
+  transform: none;
+}

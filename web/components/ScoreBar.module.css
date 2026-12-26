@@ -1,0 +1,92 @@
+/* --row and --number come from the table or list the bars sit in */
+.cell {
+  display: flex;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.number {
+  flex: none;
+  width: var(--number);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.track {
+  position: relative;
+  flex: 1;
+  height: var(--row);
+}
+
+.mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--grid);
+}
+
+/* Drawn over the row rules so it runs unbroken down the chart. The white edge parts it from
+   gold bars */
+.mark[data-average="true"] {
+  bottom: -1px;
+  z-index: 1;
+  width: 4px;
+  margin-left: -2px;
+  background: var(--line);
+  box-shadow: 0 0 0 1px var(--bg);
+}
+
+.bar {
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  /* The line covers the first 3px. On a phone that is three points, so this keeps a score close
+     to average visible on its own side */
+  min-width: 6px;
+  outline: 1px solid var(--edge);
+  outline-offset: -1px;
+  transform-origin: left;
+}
+
+.bar[data-side="left"] {
+  transform-origin: right;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-intro="true"] .bar {
+    animation: grow 450ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  @keyframes grow {
+    from {
+      transform: scaleX(0);
+    }
+  }
+}
+
+.labels {
+  position: absolute;
+  right: 0;
+  bottom: 6px;
+  left: var(--number);
+  color: var(--muted);
+  font: 500 14px/1 var(--font-text), sans-serif;
+}
+
+.labels span {
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-50%);
+}
+
+.labels [data-average="true"] {
+  color: var(--text);
+  font-weight: 600;
+}
+
+@media (width < 760px) {
+  .labels span:not([data-average="true"]) {
+    display: none;
+  }
+}

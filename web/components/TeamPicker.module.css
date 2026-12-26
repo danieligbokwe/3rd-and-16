@@ -1,0 +1,40 @@
+.divisions {
+  display: grid;
+  gap: 28px 20px;
+}
+
+.divisions h2,
+.divisions h3 {
+  margin-bottom: 8px;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.teams {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  list-style: none;
+}
+
+@media (width < 760px) {
+  .teams {
+    --slash-right: 10px;
+    --slash-width: 14px;
+  }
+
+  .teams a {
+    padding-right: 34px;
+  }
+}
+
+/* One column per division, one row per conference */
+@media (width >= 960px) {
+  .divisions {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .teams {
+    grid-template-columns: 1fr;
+  }
+}

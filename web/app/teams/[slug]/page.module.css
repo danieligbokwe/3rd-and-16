@@ -1,0 +1,322 @@
+.band {
+  --slash-width: clamp(30px, 8vw, 104px);
+  --slash-right: clamp(12px, 7vw, 110px);
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--edge);
+}
+
+.bandWords {
+  position: relative;
+  padding-block: 28px 24px;
+}
+
+.band h1 {
+  font-size: clamp(60px, 11vw, 132px);
+  line-height: 0.86;
+  letter-spacing: -0.015em;
+}
+
+.band h1 span {
+  display: block;
+  margin-bottom: 6px;
+  font-size: clamp(24px, 3vw, 36px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.division {
+  margin-bottom: 8px;
+  font: 600 20px/1.1 var(--font-display), sans-serif;
+}
+
+.record {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  margin-top: 16px;
+  font: 600 22px/1.1 var(--font-display), sans-serif;
+}
+
+.record strong {
+  font-size: 40px;
+}
+
+.next {
+  margin-top: 14px;
+}
+
+/* 44px tall to tap, without pushing the lines of text apart */
+.next a {
+  display: inline-block;
+  margin: -10px 0;
+  padding: 10px 0;
+  font-weight: 600;
+}
+
+.next span {
+  white-space: nowrap;
+}
+
+.answer {
+  padding-top: 28px;
+}
+
+.finding {
+  max-width: 26em;
+  font: 700 clamp(28px, 3.6vw, 42px)/1.06 var(--font-display), sans-serif;
+  text-wrap: balance;
+}
+.jobs {
+  max-width: 44em;
+  margin-top: 12px;
+}
+
+.section {
+  padding-top: 52px;
+}
+
+.section h2 {
+  margin-bottom: 8px;
+  font-size: 34px;
+  line-height: 1;
+}
+
+.columns {
+  display: grid;
+  gap: 0 64px;
+}
+
+.columns > * {
+  min-width: 0;
+}
+
+/* Tables */
+
+.scores,
+.stats,
+.results {
+  --row: 44px;
+  --number: 48px;
+  width: 100%;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.section caption {
+  padding-bottom: 8px;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: left;
+}
+
+/* Room for a thumb, without moving the lines apart */
+.section caption a {
+  padding-block: 14px;
+}
+
+.section td,
+.section tbody th {
+  height: var(--row);
+  padding: 0;
+  border-bottom: 1px solid var(--rule);
+  font-weight: 500;
+  text-align: left;
+}
+
+.section thead th {
+  position: relative;
+  height: 40px;
+  padding: 0 0 6px;
+  border-bottom: 2px solid var(--text);
+  font: 600 16px/1.1 var(--font-display), sans-serif;
+  text-align: left;
+  vertical-align: bottom;
+}
+
+.section tbody th > a {
+  display: flex;
+  align-items: center;
+  min-height: var(--row);
+  text-decoration-color: var(--control);
+}
+
+.scores {
+  table-layout: fixed;
+}
+
+.scores thead th:first-child {
+  width: 212px;
+}
+
+.scores tbody th {
+  font-weight: 600;
+}
+
+.scores tr[data-part="true"] th {
+  padding-left: 20px;
+  font-weight: 400;
+}
+
+.section .scores tr > :last-child {
+  width: 60px;
+  font-weight: 600;
+  text-align: right;
+}
+
+.section .stats tr > :not(:first-child) {
+  width: 132px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.stats tbody th > a {
+  padding-right: 8px;
+  line-height: 1.2;
+}
+
+.rank {
+  display: inline-block;
+  min-width: 46px;
+  margin-left: 6px;
+  padding: 2px 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+.rank[data-strong="true"] {
+  border-radius: 2px;
+  font-weight: 600;
+}
+
+.results tr > :first-child {
+  width: 56px;
+}
+
+.results tbody th[scope="row"] {
+  display: flex;
+  align-items: center;
+}
+
+.section .uncounted th[scope="rowgroup"] {
+  padding: 16px 0 8px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+  white-space: normal;
+}
+
+.uncounted strong {
+  color: var(--text);
+}
+
+.section .uncounted td,
+.section .uncounted th {
+  background: var(--chalk);
+}
+
+/* Lines the marked rows up with the rest, with a little color showing on each side */
+.uncounted tr > :first-child {
+  box-shadow: -10px 0 0 var(--chalk);
+}
+
+.uncounted tr > :last-child {
+  box-shadow: 10px 0 0 var(--chalk);
+}
+
+.uncounted tr > :only-child {
+  box-shadow:
+    -10px 0 0 var(--chalk),
+    10px 0 0 var(--chalk);
+}
+
+.where {
+  width: 28px;
+  color: var(--muted);
+}
+
+.results tr > :last-child {
+  width: 116px;
+  white-space: nowrap;
+}
+
+.outcome {
+  display: inline-block;
+  width: 42px;
+}
+
+.results tr[data-result="W"] td:last-child {
+  font-weight: 600;
+}
+
+.results tr[data-result="L"] td:last-child {
+  color: var(--muted);
+}
+
+.rivals {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+}
+
+.rivals a {
+  min-height: 72px;
+}
+
+@media (width < 760px) {
+  .scores {
+    --number: 40px;
+  }
+
+  .scores thead th:first-child {
+    width: 132px;
+  }
+
+  .scores tr[data-part="true"] th {
+    padding-left: 14px;
+  }
+
+  .section .scores tr > :last-child {
+    width: 48px;
+  }
+
+  .section .stats tr > :not(:first-child) {
+    width: 106px;
+  }
+
+  .rank {
+    min-width: 38px;
+    margin-left: 6px;
+  }
+}
+
+@media (width < 760px) {
+  .band {
+    --slash-lean: -9deg;
+  }
+
+  .bandWords > * {
+    max-width: calc(100% - 66px);
+  }
+}
+
+@media (width >= 760px) and (width < 1000px) {
+  .rivals {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* The rivals sit under the stats, beside the longer list of results */
+@media (width >= 1000px) {
+  .columns {
+    grid-template-rows: auto 1fr;
+    grid-template-columns: 7fr 5fr;
+  }
+
+  .resultsSection {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
+}

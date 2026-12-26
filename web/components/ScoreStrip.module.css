@@ -1,0 +1,67 @@
+.figure {
+  margin: 24px 0 0;
+}
+
+.strip {
+  position: relative;
+  display: flex;
+  align-items: end;
+  padding-top: 32px;
+  border-bottom: 2px solid var(--text);
+}
+
+.stack {
+  display: flex;
+  flex: 1;
+  flex-direction: column-reverse;
+  gap: 2px;
+  padding-inline: 1px;
+}
+
+.team {
+  height: 20px;
+  border: 1px solid var(--edge);
+}
+
+.average {
+  position: absolute;
+  top: 24px;
+  bottom: 0;
+  width: 4px;
+  margin-left: -2px;
+  background: var(--line);
+}
+
+.average span {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 22px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font: 700 20px/1.1 var(--font-display), sans-serif;
+}
+
+.figure figcaption {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+@media (width < 760px) {
+  .stack {
+    padding-inline: 0.5px;
+  }
+
+  .team {
+    height: 15px;
+  }
+}

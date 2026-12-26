@@ -22,6 +22,10 @@ MEASURES = {
     "rush_success": ("rush_success", "carries"),
 }
 
+# Measures people record by watching the game, and the team_games column that says if anyone did.
+# A game nobody charted is blank in these and still counts in the others (D-018).
+CHARTED = {"pressure": "pass_charted", "hit": "pass_charted", "before_contact": "rush_charted"}
+
 PASS_PRESSURE = ("pressure", "sack", "hit")
 RUN_BLOCKING = ("line_yards", "stuff", "before_contact")
 PASS_COVERAGE = ("clean_epa", "cpoe", "explosive_pass")

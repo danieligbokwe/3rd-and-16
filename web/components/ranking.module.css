@@ -1,0 +1,378 @@
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px 24px;
+  margin-bottom: 16px;
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.field select {
+  height: 44px;
+  padding-inline: 10px;
+  border: 1px solid var(--control);
+  border-radius: 3px;
+  background: var(--bg);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.answer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 16px;
+  min-height: 44px;
+}
+
+.answer button {
+  min-height: 44px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Table */
+
+.table {
+  --row: 44px;
+  --number: 44px;
+  width: 100%;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-variant-numeric: tabular-nums;
+}
+
+.table caption {
+  padding-bottom: 8px;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: left;
+}
+
+/* Room for a thumb, without moving the lines apart */
+.table caption a {
+  padding-block: 14px;
+}
+
+.table td,
+.table th {
+  height: var(--row);
+  padding: 0;
+  border-bottom: 1px solid var(--rule);
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 64px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--text);
+  background: var(--bg);
+  font: 600 16px/1.1 var(--font-display), sans-serif;
+  vertical-align: bottom;
+  white-space: normal;
+}
+
+.table thead button {
+  display: inline-flex;
+  align-items: end;
+  gap: 4px;
+  min-height: 44px;
+  text-align: inherit;
+}
+
+.table thead button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.arrow {
+  display: none;
+  flex: none;
+  width: 10px;
+  height: 14px;
+  fill: currentColor;
+}
+
+[aria-sort] .arrow {
+  display: block;
+}
+
+[aria-sort="descending"] .arrow {
+  transform: rotate(180deg);
+}
+
+.row {
+  cursor: pointer;
+}
+
+.row:hover {
+  background: var(--chalk);
+}
+
+.table [data-mine="true"] {
+  background: var(--chosen);
+}
+
+.table .rank {
+  width: 68px;
+  padding-left: 8px;
+  font-weight: 600;
+}
+
+.rank > * + * {
+  margin-left: 8px;
+}
+
+.table .name {
+  width: 240px;
+}
+
+.name a {
+  vertical-align: middle;
+}
+
+.table [data-mine="true"] .name {
+  font-weight: 600;
+}
+
+.table .measure {
+  width: 76px;
+  text-align: right;
+}
+.table .longTitle {
+  width: 124px;
+}
+
+.table .measure button {
+  padding-left: 12px;
+  justify-content: end;
+}
+
+.table .trend {
+  width: 108px;
+  padding-left: 24px;
+}
+
+.spark {
+  display: block;
+}
+
+.sparkAverage {
+  stroke: var(--line);
+  stroke-width: 2;
+}
+
+.sparkLine {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.sparkDot {
+  stroke: var(--bg);
+  stroke-width: 1.5;
+}
+
+.missing {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.2;
+  white-space: normal;
+}
+
+.table .more {
+  width: 48px;
+}
+
+.more button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+}
+
+.more svg {
+  width: 14px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.8;
+}
+
+.more [aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+/* Details */
+
+.table .details td {
+  white-space: normal;
+}
+
+.detailBox {
+  padding: 12px 8px 20px;
+}
+
+.detailBox h2 {
+  margin-bottom: 8px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.weeks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+  gap: 8px 4px;
+  font-weight: 600;
+  list-style: none;
+}
+
+.weeks span {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.teamPage {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 8px;
+  color: var(--leather);
+  font-weight: 600;
+}
+
+.phoneSort,
+.phoneStats,
+.phoneMeanings,
+.detailTrend {
+  display: none;
+}
+
+@media (width < 1080px) {
+  .table .rank {
+    width: 60px;
+    padding-left: 4px;
+  }
+
+  .table .name {
+    width: 140px;
+  }
+
+  .table .trend {
+    display: none;
+  }
+
+  .detailTrend {
+    display: block;
+    margin-bottom: 12px;
+  }
+}
+
+/* Phone: rank, team and one number. The rest opens on tap */
+@media (width < 760px) {
+  .table {
+    --row: 48px;
+    --number: 38px;
+  }
+
+  .phoneSort {
+    display: grid;
+  }
+
+  .phoneMeanings {
+    display: inline;
+    color: var(--leather);
+  }
+
+  .tools {
+    gap: 12px;
+  }
+
+  .field {
+    flex: 1;
+  }
+
+  .field select {
+    width: 100%;
+  }
+
+  .answer {
+    flex-basis: 100%;
+    min-height: 0;
+  }
+
+  .table .wide {
+    display: none;
+  }
+
+  .table[data-phone-extra="true"] .score {
+    display: none;
+  }
+
+  .table .measure {
+    width: auto;
+  }
+
+  .table tbody .measure {
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .table .rank {
+    width: 58px;
+  }
+
+  .rank > * + * {
+    margin-left: 5px;
+  }
+
+  .table .name {
+    width: 128px;
+  }
+
+  .table .more {
+    width: 40px;
+  }
+
+  .more button {
+    margin-right: -6px;
+  }
+
+  .detailBox {
+    padding-inline: 4px;
+  }
+
+  .phoneStats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 24px;
+    margin-bottom: 20px;
+  }
+
+  .phoneStats dt {
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .phoneStats dd {
+    font-size: 20px;
+    font-weight: 600;
+  }
+}

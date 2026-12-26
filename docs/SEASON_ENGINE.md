@@ -2,7 +2,7 @@
 
 The current season is the site. Every page opens on it. Older seasons, back to 2013, sit behind a season picker as an archive.
 
-**Built so far:** finding the season and week, downloading and trimming play-by-play, and checks for missing games, duplicate plays and team codes. The rest of this page is the plan.
+**Built so far:** finding the season and week, downloading and trimming play-by-play, the checks marked "built" below, and writing the site's data files. The rest of this page is the plan.
 
 ## No year is ever typed in
 
@@ -43,9 +43,22 @@ predictions/season=2026/week=15 saved before kickoff, never edited
 
 ## Checks before publishing
 
-- Every game in a complete week appears in play-by-play.
+If any check fails, the update stops and the last good files stay in place.
+
+**Built**
+
+- Every game in a complete week appears in play-by-play, and each team's plays and its schedule cover the same games.
 - No duplicate plays. Every team code is one of the 32 (older Pro Football Reference files use OAK for the Raiders).
-- Row counts and key averages stay within the range of past seasons (not built yet; needed before the first publish).
+- Every game has its end-of-game marker, which catches one that was cut off. Every regular-season game since 2019 has the marker; six from 2018 do not, so building that season will need an exception.
+- Every game has at least 90% as many plays as the shortest game on record, and every quarter has at least 20. The fewest in a quarter since 2018 is 27.
+- Final scores are the same in the plays and the schedule, as in all 2,452 games since 2018.
+- At most one pass or run has no expected points, the most in any season since 2018.
+- League averages look like past seasons: plays per game, expected points per play, yards per play, completion rate and the share of dropbacks with pressure. Each is compared with every season since 2018 at the same week, and may pass the lowest or highest by the width of that range.
+- No player is listed twice in one game of the pressure files.
+- Pressure counts are in for every game, apart from the few that nobody charts (D-018). When more than half of a week is blank, the counts are only late and the update waits.
+
+**Planned**
+
 - Unit scores average 100 in each season.
 - Known answers still match, such as the QB leaderboard in section 2 of `PROJECT_BRIEF.md`.
 
@@ -54,6 +67,7 @@ predictions/season=2026/week=15 saved before kickoff, never edited
 - `make build SEASON=2025 THROUGH_WEEK=9` rebuilds the site as it stood then. This is also how models get tested without seeing the future.
 - Pinned packages, fixed random seeds, and the source manifest saved with each build. Sources can revise old files, so the manifest shows why a number moved.
 - Model weights retrain once each summer and stay frozen in season, with a version number on every score.
+- The ranges behind the checks are in `pipeline/expected_ranges.csv`. Rebuild them each summer too, with `uv run python -m pipeline.expected_ranges`.
 
 ## Season start, handled ahead of time
 
