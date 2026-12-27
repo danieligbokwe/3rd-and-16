@@ -1,6 +1,5 @@
 import { identity, teams, throughWeek } from "@/lib/data";
 import { nicknameOf } from "@/lib/nicknames";
-import { pageOf } from "@/lib/player-pages";
 import { PLAYER_STATS } from "@/lib/player-stats";
 import { amount, positionWords } from "@/lib/player-words";
 import { players, weekBest, type Player } from "@/lib/players";
@@ -34,14 +33,12 @@ const HIGH_PLACE = 40;
  * career: each number that is among the league's top 40, and one more for every 2,500 yards, or for
  * every 12 sacks and interceptions, so far. Games settle a tie.
  */
-function knownFor(player: Player) {
-  const highPlaces = Object.values(player.boards)
+function knownFor({ boards, career }: Player) {
+  const highPlaces = Object.values(boards)
     .flatMap(({ stats }) => Object.values(stats))
     .filter(({ rank }) => rank !== null && rank <= HIGH_PLACE).length;
-  const { games, passing, rushing, receiving, defense } = pageOf(player).career.total;
-  const yards = (passing?.yards ?? 0) + (rushing?.yards ?? 0) + (receiving?.yards ?? 0);
-  const takenAway = (defense?.sacks ?? 0) + (defense?.interceptions ?? 0);
-  return { fame: highPlaces + yards / 2500 + takenAway / 12, games };
+  const fame = highPlaces + career.yards / 2500 + career.sacks_and_interceptions / 12;
+  return { fame, games: career.games };
 }
 
 /** The file leaves out addresses. A wrong one would lead nowhere, so this checks them all. */
@@ -55,7 +52,7 @@ function packed(player: Player) {
   return row;
 }
 
-/** Every career is a file of its own. Each is read once, and only two numbers of it are kept. */
+/** Everyone, the best known first. */
 function byFame(): Player[] {
   return players
     .map((player) => ({ player, ...knownFor(player) }))

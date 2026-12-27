@@ -4,7 +4,15 @@ import duckdb
 import pandas as pd
 import pytest
 
-from pipeline.player_pages import GROUPS, PLACES, SPLITS, career, compare, percentiles
+from pipeline.player_pages import (
+    GROUPS,
+    PLACES,
+    SPLITS,
+    career,
+    career_in_short,
+    compare,
+    percentiles,
+)
 from pipeline.players import BOARDS
 from pipeline.tables import PageTables, run_sql
 
@@ -353,3 +361,24 @@ def test_a_total_with_an_unknown_part_is_unknown() -> None:
     assert data["total"]["defense"]["sacks"] == 30.0
     assert data["total"]["defense"]["tackles_for_loss"] is None
     assert list(data["seasons"][0]) == ["season", "team", "games", "defense"]
+
+
+def test_a_career_in_three_numbers() -> None:
+    """The search puts Lamar Jackson ahead of the other Jacksons by these."""
+    both_ways = {
+        "seasons": 2,
+        "games": 24,
+        "rushing": {"carries": 3, "yards": -4, "touchdowns": 0},
+        "receiving": {"targets": 60, "catches": 40, "yards": 504, "touchdowns": 3},
+        "defense": {"tackles": 50, "sacks": 1.5, "interceptions": 2},
+    }
+    assert career_in_short(both_ways) == {
+        "games": 24,
+        "yards": 500,
+        "sacks_and_interceptions": 3.5,
+    }
+    # Someone who has only blocked so far has no board. An unknown number does not stop the site
+    blocker = {"seasons": 1, "games": 3}
+    unknown = blocker | {"defense": {"tackles": 1, "sacks": None, "interceptions": 1}}
+    assert career_in_short(blocker) == {"games": 3, "yards": 0, "sacks_and_interceptions": 0}
+    assert career_in_short(unknown)["sacks_and_interceptions"] == 1

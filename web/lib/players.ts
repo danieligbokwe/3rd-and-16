@@ -52,6 +52,8 @@ export type Player = {
   /** Years of experience, 0 for a rookie. */
   years: number | null;
   games: number;
+  /** All regular seasons together, only to put equal matches of the search in order. */
+  career: { games: number; yards: number; sacks_and_interceptions: number };
   /** At least the one for the player's position, with zeros where nothing has happened yet. */
   boards: Partial<Record<BoardKey, BoardStats>>;
   /** Every game, read from the player's own file when it is first asked for. */
@@ -120,6 +122,7 @@ function readPlayer(id: string, raw: RawPlayer): Player {
     }),
   );
   if (!Object.keys(boards).length) stop(FILE, `has no numbers for ${raw.name}`);
+  if (!raw.career) stop(FILE, `has no career for ${raw.name}`);
   return {
     ...player,
     id,

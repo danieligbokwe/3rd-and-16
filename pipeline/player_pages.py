@@ -353,6 +353,23 @@ def career(rows: list[Mapping]) -> dict:
     return {"seasons": seasons, "total": total}
 
 
+def career_in_short(total: Mapping) -> dict:
+    """A career in three numbers, by which the search puts equal matches in order (D-027).
+
+    Args:
+        total: All seasons together, from career. Boards that someone never played on are missing.
+    """
+
+    def add_up(boards: Iterable[str], stats: Iterable[str]) -> float:
+        return sum(total[board][stat] or 0 for board in boards if board in total for stat in stats)
+
+    return {
+        "games": total["games"],
+        "yards": add_up(("passing", "rushing", "receiving"), ["yards"]),
+        "sacks_and_interceptions": add_up(["defense"], ("sacks", "interceptions")),
+    }
+
+
 def total_or_none(values: Iterable[float | None]) -> float | None:
     """The sum, or None when a part of it is unknown and the sum would be too low."""
     values = list(values)

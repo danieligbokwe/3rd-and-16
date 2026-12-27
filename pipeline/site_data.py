@@ -22,7 +22,7 @@ from pipeline.checks import (
 from pipeline.config import ROOT
 from pipeline.download import download_past_seasons, download_player_files, load_schedule
 from pipeline.games import all_games
-from pipeline.player_pages import player_pages
+from pipeline.player_pages import career_in_short, player_pages
 from pipeline.players import all_players
 from pipeline.rankings import rankings, weekly_scores
 from pipeline.season import season_state, today_eastern
@@ -62,11 +62,13 @@ def player_files(players: dict, pages: dict) -> dict[str, dict]:
 
     Args:
         players: What all_players found. Everyone's games go to their own file.
-        pages: What player_pages found. Only what is about the whole league stays together.
+        pages: What player_pages found. Only what is about the whole league stays together, and each
+            career in three numbers, so that the search does not have to open every file.
     """
     covers = {"season": players["season"], "through_week": players["through_week"]}
     everyone = {
         player: {name: value for name, value in entry.items() if name != "weeks"}
+        | {"career": career_in_short(pages["players"][player]["career"]["total"])}
         for player, entry in players["players"].items()
     }
     own_files = {
