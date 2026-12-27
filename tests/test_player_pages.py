@@ -274,6 +274,25 @@ def test_yards_after_a_lateral_are_not_after_a_catch(page, players_2026: dict) -
     assert season["catches_of_20"]["value"] == 5
 
 
+def test_kneel_downs_are_carries_without_expected_points(page, players_2026: dict) -> None:
+    """Half of Young's carries are kneel-downs, and with them the average run seemed to hurt."""
+    rushing = {
+        player["name"]: player["stats"]["rushing"]
+        for player in players_2026["players"].values()
+        if player["position"] == "QB" and "rushing" in player["stats"]
+    }
+    right = {"Bryce Young": 0.7, "Joe Burrow": 0.21, "Aaron Rodgers": 0.34, "Josh Allen": 0.42}
+    assert {name: rushing[name]["epa_per_carry"]["value"] for name in right} == right
+    assert rushing["Bryce Young"]["carries"]["value"] == 18
+    assert rushing["Josh Allen"]["epa_per_carry"]["rank"] == 1
+
+    young = split(page("Bryce Young"), "rushing", "second_half")
+    assert (young["carries"], young["runs"], young["epa_per_carry"]) == (14, 6, 0.42)
+    allen = page("Josh Allen")
+    assert split(allen, "rushing", "ahead")["epa_per_carry"] == 0.32
+    assert split(allen, "rushing", "red_zone")["epa_per_carry"] == 0.23
+
+
 def test_penalties_add_up(page, pages_2026: dict) -> None:
     assert page("Ja'Marr Chase")["penalties"] == {
         "count": 2,

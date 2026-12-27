@@ -170,7 +170,7 @@ export const PLAYER_STATS: Record<BoardKey, Record<string, PlayerStat>> = {
     epa_per_carry: {
       label: "Expected points per\u00a0carry",
       name: "expected points per carry",
-      meaning: `How much the average run ${MOVED} ${EXPECTED_POINTS} Analysts call this EPA per carry.`,
+      meaning: `How much the average run ${MOVED} Kneel-downs are left out. ${EXPECTED_POINTS} Analysts call this EPA per carry.`,
       short: "How much each run moved the points the offense could expect to score.",
       format: "points",
     },

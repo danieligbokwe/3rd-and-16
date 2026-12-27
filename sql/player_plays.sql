@@ -11,7 +11,8 @@
 --   receiving: throws to a player, caught or not.
 -- Added up, the counts match official box scores. Two rules make that so:
 --   Two-point tries are not in official totals but do have expected points, so only epa is filled.
---     Spikes are the reverse: attempts without expected points, as in qb_leaderboard.sql.
+--     Spikes and kneel-downs are the reverse: an attempt or a carry without expected points, as in
+--     qb_leaderboard.sql and team_games.sql.
 --     passing_cpoe is the nflverse model's, and blank on sacks, tries, spikes and throws at no named receiver.
 --   Yards after a lateral, and a touchdown, count for the player who took the ball. That is no
 --     carry, target or catch. player_splits.sql deals with balls lateraled more than once.
@@ -51,7 +52,7 @@ rushing as (
            if(official, coalesce(rushing_yards, 0), null) as rushing_yards,
            if(official, if(lateral_rusher_player_id is null, rush_touchdown, 0), null)
                as rushing_touchdowns,
-           epa as rushing_epa
+           if(qb_kneel = 0, epa, null) as rushing_epa
     from regular
     where rusher_player_id is not null
     union all by name

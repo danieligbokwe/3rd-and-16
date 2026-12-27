@@ -315,7 +315,10 @@ def split_rows(rows: Iterable[Mapping], board: str) -> list[dict]:
     """A player's splits on one board. One without any plays is left out."""
     found = {row["split"]: row for row in rows if row["board"] == board}
     return [
-        {"key": key} | board_line(found[key], board, SPLIT_STATS[board])
+        {"key": key}
+        | board_line(found[key], board, SPLIT_STATS[board])
+        # Kneel-downs are carries, but the average is not about them
+        | ({"runs": int(found[key]["rushing_runs"])} if board == "rushing" else {})
         for key in SPLITS
         if key in found
     ]
