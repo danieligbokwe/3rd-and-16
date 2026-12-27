@@ -4,7 +4,16 @@ import duckdb
 import pandas as pd
 import pytest
 
-from pipeline.player_pages import GROUPS, PLACES, SPLITS, career, compare, percentiles
+from pipeline.player_pages import (
+    GROUPS,
+    PLACES,
+    SPLITS,
+    career,
+    career_in_short,
+    compare,
+    percentiles,
+    shares_beaten,
+)
 from pipeline.players import BOARDS
 from pipeline.tables import PageTables, run_sql
 
@@ -89,6 +98,21 @@ def test_percentiles_are_the_share_of_others_beaten() -> None:
     assert fewer_is_better.tolist() == [100, 62.5, 62.5, 25, 0]
     # Level apart from float noise
     assert percentiles(pd.Series([0.1 + 0.2, 0.3, 0.4])).tolist() == [25, 25, 100]
+
+
+def test_a_level_number_is_not_beaten(page) -> None:
+    assert shares_beaten(pd.Series([5, 7, 7, 9, 12])).tolist() == [0, 25, 25, 75, 100]
+    # 13 other edge rushers forced two fumbles as well. With half of them it was 81% of the 59
+    fumbles = next(
+        row for row in page("Alex Highsmith")["compare"]["stats"] if row["stat"] == "forced_fumbles"
+    )
+    assert fumbles == {
+        "stat": "forced_fumbles",
+        "value": 2,
+        "percentile": 81,
+        "beats": 69,
+        "trails": 8,
+    }
 
 
 def test_players_are_compared_with_their_position(page, pages_2026: dict) -> None:
@@ -188,24 +212,30 @@ def test_the_reason_uses_the_players_own_team_and_never_rounds_up() -> None:
 
 def test_shares_and_rates_are_worked_out_from_the_games_played() -> None:
     """A team with 40 targets and 60 snaps a game, and players who missed one of its two games."""
-    names = "player_id team game_id receiving_targets defense_snaps rushing_runs_of_10".split()
+    names = "player_id team game_id week receiving_targets defense_snaps rushing_runs_of_10"
     games = [
-        ("receiver", "KC", "one", 10, None, None),
-        ("other", "KC", "one", 30, None, None),
-        ("other", "KC", "two", 40, None, None),
-        ("runner", "KC", "two", None, None, 3),
-        ("safety", "KC", "one", None, 60, None),
-        ("ten others", "KC", "one", None, 600, None),
-        ("ten others", "KC", "two", None, 660, None),
+        ("receiver", "KC", "one", 1, 10, None, None),
+        ("other", "KC", "one", 1, 30, None, None),
+        ("other", "KC", "two", 2, 40, None, None),
+        ("runner", "KC", "two", 2, None, None, 3),
+        ("safety", "KC", "one", 1, None, 60, None),
+        ("ten others", "KC", "one", 1, None, 600, None),
+        ("ten others", "KC", "two", 2, None, 615, None),
+        # Was in for all 90 snaps in Las Vegas, then for 45 of Kansas City's 60
+        ("traded", "LV", "three", 1, None, 90, None),
+        ("traded", "KC", "two", 2, None, 45, None),
+        ("ten more", "LV", "three", 1, None, 900, None),
+        ("ten more", "LV", "four", 2, None, 880, None),
     ]
     stats = {
         "receiver": ("WR", 1, {"receiving_targets": 10, "receiving_catches": 5}),
         "runner": ("RB", 1, {"rushing_carries": 12, "rushing_yards": 60}),
         "safety": ("SS", 1, {"defense_tackles": 4}),
+        "traded": ("SS", 2, {"defense_tackles": 9}),
     }
     columns = [f"{board}_{stat}" for board in BOARDS for stat in BOARDS[board].stats]
     with duckdb.connect() as con:
-        con.register("player_games", pd.DataFrame(games, columns=names))
+        con.register("player_games", pd.DataFrame(games, columns=names.split()))
         con.register(
             "player_stats",
             pd.DataFrame(
@@ -217,14 +247,18 @@ def test_shares_and_rates_are_worked_out_from_the_games_played() -> None:
                 ]
             ).astype(dict.fromkeys(columns, float)),
         )
-        con.register("players", pd.DataFrame({"gsis_id": ["safety"], "ngs_position": ["SAFETY"]}))
+        safeties = pd.DataFrame({"gsis_id": ["safety", "traded"], "ngs_position": "SAFETY"})
+        con.register("players", safeties)
         table = run_sql(con, "player_comparison").set_index("player_id")
-    assert table["comparison_group"].to_dict() == {"receiver": "WR", "runner": "RB", "safety": "S"}
+    groups = {"receiver": "WR", "runner": "RB", "safety": "S", "traded": "S"}
+    assert table["comparison_group"].to_dict() == groups
     # Ten of the team's 40 targets that day, not of its 80 this season
     assert table.loc["receiver", "target_share"] == 25
     assert table.loc["receiver", "catch_rate"] == 50
     # But half of the season's 120 snaps, since playing time is what the minimum is about
     assert table.loc["safety", "snap_share"] == 50
+    # 135 of the 150 snaps of the team at the time. Of Kansas City's 120 it would be 112.5
+    assert table.loc["traded", "snap_share"] == 90
     assert table.loc["runner", "ten_yard_run_rate"] == 25
     # Nobody has thrown to him, which is a true zero
     assert table.loc["runner", "receiving_yards_per_game"] == 0
@@ -372,3 +406,24 @@ def test_a_total_with_an_unknown_part_is_unknown() -> None:
     assert data["total"]["defense"]["sacks"] == 30.0
     assert data["total"]["defense"]["tackles_for_loss"] is None
     assert list(data["seasons"][0]) == ["season", "team", "games", "defense"]
+
+
+def test_a_career_in_three_numbers() -> None:
+    """The search puts Lamar Jackson ahead of the other Jacksons by these."""
+    both_ways = {
+        "seasons": 2,
+        "games": 24,
+        "rushing": {"carries": 3, "yards": -4, "touchdowns": 0},
+        "receiving": {"targets": 60, "catches": 40, "yards": 504, "touchdowns": 3},
+        "defense": {"tackles": 50, "sacks": 1.5, "interceptions": 2},
+    }
+    assert career_in_short(both_ways) == {
+        "games": 24,
+        "yards": 500,
+        "sacks_and_interceptions": 3.5,
+    }
+    # Someone who has only blocked so far has no board. An unknown number does not stop the site
+    blocker = {"seasons": 1, "games": 3}
+    unknown = blocker | {"defense": {"tackles": 1, "sacks": None, "interceptions": 1}}
+    assert career_in_short(blocker) == {"games": 3, "yards": 0, "sacks_and_interceptions": 0}
+    assert career_in_short(unknown)["sacks_and_interceptions"] == 1

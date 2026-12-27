@@ -241,6 +241,48 @@ main {
   box-shadow: var(--high);
 }
 
+/* All 32 teams by division (components/TeamPicker.tsx). The page for a wrong address shows them, and
+   Next puts that page inside every other one. A stylesheet of their own would be loaded everywhere */
+.divisions {
+  display: grid;
+  gap: 28px 20px;
+}
+
+.divisions :is(h2, h3) {
+  margin-bottom: 8px;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.divisions ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  list-style: none;
+}
+
+@media (width < 760px) {
+  .divisions ul {
+    --slash-right: 10px;
+    --slash-width: 14px;
+  }
+
+  .divisions a {
+    padding-right: 34px;
+  }
+}
+
+/* One column per division, one row per conference */
+@media (width >= 960px) {
+  .divisions {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .divisions ul {
+    grid-template-columns: 1fr;
+  }
+}
+
 .skip {
   position: absolute;
   z-index: 30;
@@ -308,7 +350,43 @@ main {
   color: #fff;
 }
 
-@media (width >= 560px) {
+/* Opens the search (components/Search.tsx) */
+.search {
+  display: flex;
+  flex: none;
+  align-items: center;
+  align-self: center;
+  justify-content: center;
+  gap: 9px;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: rgb(17 17 17 / 0.06);
+  box-shadow: inset 0 1px 3px rgb(17 17 17 / 0.14);
+  font:
+    600 20px/1 var(--font-display),
+    sans-serif;
+  text-decoration: none;
+}
+
+.search:hover {
+  background: rgb(17 17 17 / 0.12);
+}
+
+.search svg {
+  width: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 2.6;
+}
+
+.search span,
+.search kbd {
+  display: none;
+}
+
+@media (width >= 640px) {
   :root {
     --header: 64px;
   }
@@ -325,25 +403,39 @@ main {
   .tabs {
     align-items: center;
     gap: 4px;
+    margin-left: auto;
   }
 
   .tabs a {
     min-height: 42px;
     border-radius: 999px;
   }
+
+  .search {
+    margin-left: 14px;
+  }
 }
 
-/* Four tabs do not fit beside the name on a phone, so they get their own row, edge to edge */
-@media (width < 560px) {
+/* The four tabs, the name and the search do not fit side by side on a phone. The tabs get their own
+   row there, edge to edge */
+@media (width < 640px) {
   .masthead .wrap {
     flex-wrap: wrap;
+    /* Reads the search before the tabs, as they are seen */
+    reading-flow: flex-visual;
   }
 
   .brand {
     min-height: 58px;
   }
 
+  .search {
+    order: 1;
+    margin-right: -6px;
+  }
+
   .tabs {
+    order: 2;
     flex: 1 0 100%;
     margin-inline: calc(-1 * var(--gutter));
     border-top: 1px solid var(--rule);
@@ -357,8 +449,48 @@ main {
   }
 }
 
-/* A little above phone width the tabs already sit beside the name, and the larger drawing would touch the first one */
-@media (width < 600px) {
+@media (640px <= width < 760px) {
+  .tabs a {
+    padding-inline: 14px;
+  }
+}
+
+@media (width >= 760px) {
+  .search {
+    width: auto;
+    padding-inline: 15px 18px;
+  }
+
+  .search span {
+    display: inline;
+  }
+}
+
+/* With room to spare it looks like the field it opens, and shows the key that does it too */
+@media (width >= 1080px) {
+  .search {
+    justify-content: start;
+    width: 190px;
+    margin-left: 20px;
+    padding-right: 10px;
+  }
+
+  .search kbd {
+    display: block;
+    margin-left: auto;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: var(--bg);
+    box-shadow: 0 1px 2px rgb(17 17 17 / 0.2);
+    color: var(--muted);
+    font:
+      600 14px/1.2 var(--font-text),
+      sans-serif;
+  }
+}
+
+/* The row of the name is lower where the tabs have their own */
+@media (width < 640px) {
   .brand img {
     height: 44px;
   }

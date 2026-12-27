@@ -6,6 +6,7 @@ import { teamByCode, throughWeek } from "@/lib/data";
 import { BOARDS } from "@/lib/player-stats";
 import { amount, gameLines, resultWords } from "@/lib/player-words";
 import { weekBest, type GameList } from "@/lib/players";
+import { Level } from "./Level";
 import styles from "./page.module.css";
 
 /** The best games anyone had in the latest week, three for each part of the game. */
@@ -24,7 +25,8 @@ export function BestGames() {
   );
 }
 
-function BestAt({ list: { board, stat, games } }: { list: GameList }) {
+function BestAt({ list }: { list: GameList }) {
+  const { board, stat, games } = list;
   return (
     <div className="card">
       <h3>{BOARDS.find(({ key }) => key === board)!.label}</h3>
@@ -51,6 +53,7 @@ function BestAt({ list: { board, stat, games } }: { list: GameList }) {
           );
         })}
       </ol>
+      <Level list={list} value={amount(games.at(-1)!.value, stat)} />
     </div>
   );
 }

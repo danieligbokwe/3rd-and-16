@@ -72,9 +72,9 @@ played as (
            coalesce(box_scores.week, snaps.week) as week,
            coalesce(box_scores.team, snaps.team) as team,
            box_scores.week is not null as in_box_score,
-           attempts > 0 or sacks_suffered > 0 as threw,
-           carries > 0 or rushing_yards <> 0 or rushing_tds > 0 as ran,
-           targets > 0 or receiving_yards <> 0 or receiving_tds > 0 as received,
+           threw(attempts, sacks_suffered) as threw,
+           had_ball(carries, rushing_yards, rushing_tds) as ran,
+           had_ball(targets, receiving_yards, receiving_tds) as received,
            player_id in (select player_id from defenders) as defends
     from box_scores
     left join own_catches using (player_id, game_id)

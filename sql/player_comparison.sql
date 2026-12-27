@@ -9,22 +9,33 @@
 --
 -- Rates are percentages unless they say otherwise. Those not listed here are in player_stats.sql.
 --   snap_share: the player's share of all the team's defensive snaps this season, missed games
---     included. A team's snaps are its players' added up and divided by the eleven on the field.
+--     included. After a trade that is the old team's snaps up to then and the new team's since. A
+--     team's snaps are its players' added up and divided by the eleven on the field.
 --   target_share: share of the team's targets, in the games the player was in.
 --   sack_rate: sacks per throw or sack.
 --   ten_yard_run_rate: share of carries that gained 10 yards or more.
 --   yac_per_catch: yards after the catch, per catch.
 with team_games as (
-    select team, game_id,
+    select team, week, game_id,
            sum(receiving_targets) as team_targets,
            sum(defense_snaps) / 11 as team_snaps
     from player_games
     group by all
 ),
+stints as (
+    -- Each game tells the team until the next one, and the first game also the team before it
+    select player_id, team,
+           if(lag(week) over games is null, 0, week) as first_week,
+           lead(week, 1, 100) over games as next_game
+    from player_games
+    window games as (partition by player_id order by week)
+),
 seasons as (
-    select team, sum(team_snaps) as team_snaps
-    from team_games
-    group by team
+    select player_id, sum(team_snaps) as team_snaps
+    from stints
+    join team_games using (team)
+    where week >= first_week and week < next_game
+    group by player_id
 ),
 own as (
     select player_id,
@@ -77,7 +88,7 @@ select player_id,
        defense_forced_fumbles as forced_fumbles
 from player_stats
 join own using (player_id)
-join seasons using (team)
+join seasons using (player_id)
 left join players on gsis_id = player_id
 where comparison_group is not null
 order by player_id

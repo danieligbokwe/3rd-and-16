@@ -249,6 +249,20 @@
   line-height: 1.4;
 }
 
+/* Who else has as much as the last one on a short list */
+
+.level {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 2;
+}
+
+/* 44px tall to tap, without pushing the lines of text apart */
+.level a {
+  padding-block: 14px;
+}
+
 /* The week's best games */
 
 .week {

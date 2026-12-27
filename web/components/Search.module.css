@@ -1,0 +1,198 @@
+/* The panel hangs just below the header, over the page */
+.panel {
+  width: min(700px, 100% - 32px);
+  max-width: none;
+  max-height: none;
+  margin: 76px auto auto;
+  padding: 0;
+  /* Room for the shadow of the glass */
+  overflow: visible;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+
+.panel::backdrop {
+  background: rgb(17 17 17 / 0.42);
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(var(--screen, 100dvh) - 100px);
+  padding: 8px;
+  overflow: hidden;
+}
+
+.top {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 6px 10px 14px;
+}
+
+.top svg {
+  flex: none;
+  width: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 2.4;
+}
+
+.top input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font:
+    600 30px/1 var(--font-display),
+    sans-serif;
+}
+
+/* Dark enough to be read on the glass, whatever lies behind it */
+.top input::placeholder {
+  color: #484848;
+  opacity: 1;
+}
+
+.close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  border-radius: 999px;
+}
+
+.close:hover {
+  background: rgb(17 17 17 / 0.08);
+}
+
+.close kbd {
+  padding: 5px 9px;
+  border: 1px solid rgb(17 17 17 / 0.3);
+  border-radius: 7px;
+  background: rgb(255 255 255 / 0.7);
+  font:
+    600 14px/1.2 var(--font-text),
+    sans-serif;
+}
+
+.close svg {
+  display: none;
+  width: 26px;
+}
+
+/* White enough for gray words, with a little of the page still showing through */
+.list {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.8);
+}
+
+.waiting {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding-top: 40px;
+}
+
+.waiting > div {
+  height: 198px;
+  border-radius: 12px;
+  background: rgb(17 17 17 / 0.06);
+}
+
+.notLoaded {
+  padding: 20px 14px;
+}
+
+.notLoaded button {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .panel[open] {
+    animation: drop 180ms ease-out;
+  }
+
+  @keyframes drop {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .list {
+    background: none;
+  }
+}
+
+/* On a phone it is the whole screen, down to the keyboard, and the page behind it stays put */
+@media (width < 640px) {
+  :global(html):has(.panel[open]) {
+    overflow: hidden;
+  }
+
+  .panel {
+    width: 100%;
+    height: var(--screen, 100dvh);
+    margin: 0;
+    background: var(--page);
+  }
+
+  .panel .sheet {
+    height: 100%;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    backdrop-filter: none;
+  }
+
+  .top {
+    padding: 6px 6px 6px 16px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .top input {
+    height: 52px;
+    font-size: 26px;
+  }
+
+  .close kbd {
+    display: none;
+  }
+
+  .close svg {
+    display: block;
+  }
+
+  .list {
+    flex: 1;
+    padding: 6px 8px 24px;
+    border-radius: 0;
+  }
+
+  .waiting {
+    grid-template-columns: 1fr;
+  }
+
+  .waiting > div {
+    height: 54px;
+  }
+}

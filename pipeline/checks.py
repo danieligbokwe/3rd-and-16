@@ -249,10 +249,11 @@ def find_page_problems(players: dict, pages: dict) -> list[str]:
         problems.append(f"Positions without {fewest} to {most} players to compare: {odd}")
 
     percentiles = [
-        stat["percentile"]
+        stat[share]
         for _, page in everyone
         if page["compare"]
         for stat in page["compare"]["stats"]
+        for share in ("percentile", "beats", "trails")
     ]
     wrong = sum(value is None or not 0 <= value <= 100 for value in percentiles)
     if wrong:

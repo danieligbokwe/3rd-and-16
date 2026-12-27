@@ -1,6 +1,5 @@
 import { divisions } from "@/lib/data";
 import { ordinal, record } from "@/lib/words";
-import styles from "./TeamPicker.module.css";
 import { TeamTile } from "./TeamTile";
 
 type Props = {
@@ -13,11 +12,11 @@ type Props = {
 /** All 32 teams in their colors, by division, in standings order. */
 export function TeamPicker({ detailed = false, heading: Heading = "h2" }: Props) {
   return (
-    <div className={styles.divisions}>
+    <div className="divisions">
       {divisions.map(({ name, teams }) => (
         <section key={name} aria-label={name}>
           <Heading>{name}</Heading>
-          <ul className={styles.teams}>
+          <ul>
             {teams.map((team) => (
               <li key={team.team}>
                 <TeamTile team={team}>

@@ -32,9 +32,9 @@ past_snaps as (
 ),
 past as (
     select *,
-           attempts > 0 or sacks_suffered > 0 as threw,
-           carries > 0 or rushing_yards <> 0 or rushing_tds > 0 as ran,
-           targets > 0 or receiving_yards <> 0 or receiving_tds > 0 as received,
+           threw(attempts, sacks_suffered) as threw,
+           had_ball(carries, rushing_yards, rushing_tds) as ran,
+           had_ball(targets, receiving_yards, receiving_tds) as received,
            position_group in ('DL', 'LB', 'DB') or most_defense >= 0.5 as defends
     from past_stats
     full join past_snaps using (player_id, season)

@@ -29,11 +29,16 @@ export function numberFrom(game: PlayerGame, board: BoardKey, stat: string): num
   return !game[board] && isCounted(board, stat) ? 0 : numberIn(game[board], stat);
 }
 
-/** A whole number of sacks needs no decimal outside a column. */
-export const bigNumber = (board: BoardKey, stat: string, value: number | null) =>
-  PLAYER_STATS[board][stat].format === "half" && value !== null
+/**
+ * A number on its own, outside a column. Whole sacks need no decimal there. Someone without a catch
+ * has no yards per catch, which is a dash, because "Not available" does not fit on a phone's card.
+ */
+export function bigNumber(board: BoardKey, stat: string, value: number | null): string {
+  if (value === null) return "–";
+  return PLAYER_STATS[board][stat].format === "half"
     ? String(value)
     : formatStat(board, stat, value);
+}
 
 /** A nought or a dash, which is written lighter so the numbers that matter stand out. */
 export const isNothing = (text: string) => /^([0.]+|–|0 of 0)$/.test(text);
