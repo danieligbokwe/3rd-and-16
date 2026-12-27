@@ -52,6 +52,8 @@ export function Compared({ player, compare }: { player: Player; compare: Compari
   const { last } = splitName(player.name);
   const { people, board: main } = GROUPS[compare.group];
   const playsBothWays = main === "defense" && Object.keys(player.boards).length > 1;
+  // The groups go by where someone lines up, and some safeties cover the slot receiver
+  const isListedSafety = compare.group === "CB" && ["FS", "SS", "S", "SAF"].includes(player.position);
   return (
     <>
       <p className={page.note}>
@@ -59,6 +61,7 @@ export function Compared({ player, compare }: { player: Player; compare: Compari
         week {throughWeek}. The group is everyone {minimumOf(compare)}. The yellow line is the middle
         of it, and being level counts as half.
         {playsBothWays && ` ${last} also plays on offense, but is compared as a defender.`}
+        {isListedSafety && ` ${last} is listed as a safety, but lines up mostly as a cornerback.`}
       </p>
       <div className="card">
         <ul className={styles.stats}>
