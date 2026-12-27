@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Barlow, Barlow_Condensed } from "next/font/google";
 import { Logo } from "@/components/Logo";
 import { PageLink } from "@/components/PageLink";
+import { Search } from "@/components/Search";
 import { SiteTabs } from "@/components/SiteTabs";
 import { site } from "@/lib/site";
 import "./globals.css";
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Logo />
             </PageLink>
             <SiteTabs />
+            <Search />
           </div>
         </header>
         <main id="main">{children}</main>
