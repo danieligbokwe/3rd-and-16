@@ -121,8 +121,8 @@ def test_totals_must_match_the_plays(
 
 
 def test_games_after_the_last_finished_week_are_ignored(tables: dict) -> None:
-    """Some of week 16 has been played, so the plays hold games the players do not."""
-    assert tables["plays"]["week"].max() == 16
+    """Games of week 16 and later are in the plays, but not in the player tables given here."""
+    assert tables["plays"]["week"].max() > 15
     assert problems(tables) == []
 
 
