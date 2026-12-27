@@ -11,6 +11,7 @@ from pipeline import site_data
 from pipeline.download import PastFiles, PlayerFiles, download_past_seasons
 from pipeline.season import SeasonState
 from pipeline.site_data import write_json_files
+from pipeline.tables import connect
 from tests.conftest import DAY_AFTER_WEEK_15
 
 FILES = ("rankings.json", "teams.json", "players.json", "player_pages.json", "games.json")
@@ -69,7 +70,7 @@ def run_main(
         (tmp_path / name).write_text(LAST_GOOD, encoding="utf-8")
 
     def plays_through_week_15(path: Path) -> duckdb.DuckDBPyConnection:
-        con = duckdb.connect()
+        con = connect(path)
         con.read_parquet(path.as_posix()).filter("week <= 15").create_view("plays")
         return con
 

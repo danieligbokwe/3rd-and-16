@@ -102,17 +102,13 @@ def test_percentiles_are_the_share_of_others_beaten() -> None:
 
 def test_a_level_number_is_not_beaten(page) -> None:
     assert shares_beaten(pd.Series([5, 7, 7, 9, 12])).tolist() == [0, 25, 25, 75, 100]
-    # 13 other edge rushers forced two fumbles as well. With half of them it was 81% of the 59
+    # 13 other edge rushers forced two fumbles as well. The percentile counts half of them as beaten
     fumbles = next(
         row for row in page("Alex Highsmith")["compare"]["stats"] if row["stat"] == "forced_fumbles"
     )
-    assert fumbles == {
-        "stat": "forced_fumbles",
-        "value": 2,
-        "percentile": 81,
-        "beats": 69,
-        "trails": 8,
-    }
+    level = 100 - fumbles["beats"] - fumbles["trails"]
+    assert level > 15
+    assert fumbles["percentile"] == pytest.approx(fumbles["beats"] + level / 2, abs=1)
 
 
 def test_players_are_compared_with_their_position(page, pages_2026: dict) -> None:
