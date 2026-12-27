@@ -1,4 +1,5 @@
 import { load, season, stop, teamByCode, throughWeek } from "./data";
+import { faceOf } from "./photos";
 import { BOARDS, PLAYER_STATS, type BoardKey } from "./player-stats";
 
 export type Stat = {
@@ -39,6 +40,8 @@ export type Player = {
   /** The last team they played for. */
   team: string;
   number: number | null;
+  /** The address of their small photo. Null without one, and then the number takes its place. */
+  face: string | null;
   position: string;
   height: string | null;
   weight: number | null;
@@ -69,7 +72,7 @@ export type LeaderList = { board: BoardKey; stat: string; leaders: Leader[] };
 /** The best few games of the latest week by one stat. */
 export type GameList = { board: BoardKey; stat: string; games: { player: Player; value: number }[] };
 
-type RawPlayer = Omit<Player, "id" | "boards"> & {
+type RawPlayer = Omit<Player, "id" | "face" | "boards"> & {
   stats: Partial<Record<BoardKey, Record<string, Stat> & { qualified?: unknown }>>;
 };
 type PlayersFile = {
@@ -106,7 +109,7 @@ function readPlayer(id: string, raw: RawPlayer): Player {
       return [board, { qualified: qualified !== false, stats }];
     }),
   );
-  return { ...player, id, boards };
+  return { ...player, id, face: faceOf({ id }), boards };
 }
 
 /** Everyone who has a page. */

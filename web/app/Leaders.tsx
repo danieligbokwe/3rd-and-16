@@ -1,5 +1,7 @@
+import type { CSSProperties } from "react";
 import { BigNumber, jerseyBlock } from "@/components/Jersey";
 import { PageLink } from "@/components/PageLink";
+import { PlayerFace } from "@/components/PlayerFace";
 import { PlayerLink } from "@/components/PlayerLink";
 import { TeamCode } from "@/components/TeamCode";
 import { teamPath } from "@/components/TeamLink";
@@ -18,7 +20,7 @@ import { minimumWords } from "@/lib/player-words";
 import { boardByKey, leadersOf, type LeaderList, type Player } from "@/lib/players";
 import styles from "./page.module.css";
 
-/** One part of the game: three lists of leaders, the main one first and biggest. */
+/** One part of the game: three lists of leaders, the main one first. */
 export function Leaders({ board }: { board: (typeof BOARDS)[number] }) {
   const { key, label, people } = board;
   const { players, minimum } = boardByKey(key);
@@ -51,7 +53,7 @@ export function Leaders({ board }: { board: (typeof BOARDS)[number] }) {
 
 const sentenceCase = (words: string) => words[0].toUpperCase() + words.slice(1);
 
-/** First place as a block of team color, then the next four with bars. */
+/** First place with a photo on the team's color, then the next four with bars. */
 function TopFive({ list }: { list: LeaderList }) {
   const { board, stat, leaders } = list;
   const [first, ...others] = leaders;
@@ -84,14 +86,25 @@ function TopFive({ list }: { list: LeaderList }) {
   );
 }
 
+/** Two halves, as at the top of a player's page: the whole photo, then the words on the team's color. */
 function First({ player, value }: { player: Player; value: string }) {
   const team = teamByCode(player.team);
   const { first, last } = splitName(player.name);
   return (
     <div className={`lit ${styles.first}`} style={jerseyBlock(team.colors)}>
-      <HelmetSlash colors={team.colors} />
-      <BigNumber number={player.number} position={player.position} colors={team.colors} />
-      <PageLink className={styles.firstName} href={playerPath(player.slug)}>
+      <span className={player.face ? styles.photoHalf : styles.numberHalf}>
+        {player.face ? (
+          <PlayerFace player={player} colors={team.colors} />
+        ) : (
+          <BigNumber number={player.number} position={player.position} colors={team.colors} />
+        )}
+        <HelmetSlash colors={team.colors} />
+      </span>
+      <PageLink
+        className={styles.firstName}
+        href={playerPath(player.slug)}
+        style={{ "--letters": last.length } as CSSProperties}
+      >
         <span>{first}</span> {last}
       </PageLink>
       <PageLink className={styles.firstTeam} href={teamPath(team.slug)}>

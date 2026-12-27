@@ -1,30 +1,32 @@
+/* A chip, unless the place it sits in sets another size. What is on it is measured against its width */
 .patch {
   --slash-lean: -14deg;
-  --slash-shadow: 4px;
-  --slash-right: 2px;
-  --slash-width: 11px;
+  --slash-right: 4.5cqw;
+  --slash-shadow: 9cqw;
+  --slash-width: 25cqw;
   position: relative;
-  display: inline-block;
+  display: inline-grid;
   flex: none;
-  width: 46px;
-  height: 34px;
+  width: var(--patch-width, 46px);
+  height: var(--patch-height, 34px);
+  align-items: center;
   overflow: hidden;
+  container-type: inline-size;
   border: 1px solid var(--edge);
-  border-radius: 8px;
+  border-radius: var(--face-corners, 8px);
   box-shadow: 0 4px 8px -4px rgb(17 17 17 / 0.5);
 }
 
 .number {
-  display: block;
-  width: calc(29px - (var(--scale) - 1) * var(--slash-width));
+  width: calc(66cqw - (var(--scale) - 1) * var(--slash-width));
   font:
-    700 21px/32px var(--font-display),
+    700 48cqw/1 var(--font-display),
     sans-serif;
   text-align: center;
 }
 
 .number[data-letters="true"] {
-  font-size: 17px;
+  font-size: 39cqw;
 }
 
 /* The block it sits in sets the size and place */
