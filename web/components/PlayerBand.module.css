@@ -104,11 +104,6 @@
   text-transform: uppercase;
 }
 
-.credit p {
-  margin-top: 18px;
-  color: inherit;
-}
-
 /* Two halves with the helmet stripe between them: the photo, then the words in the shade. Nothing runs
    behind the words */
 @media (width >= 760px) {

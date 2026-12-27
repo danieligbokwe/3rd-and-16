@@ -14,7 +14,8 @@
 --   rushing_epa_per_carry, receiving_epa_per_target: average expected points added (nflverse model)
 --     on every run by the player, or every throw to them. Two-point tries are included, as they are
 --     for passers and teams, though not in carries or targets.
---   receiving_yards_after_catch: yards the receiver added after the catch.
+--   receiving_yards_after_catch: yards the player added after their own catches. Yards after a
+--     teammate's lateral are in receiving_yards only.
 --   rushing_runs_of_20, receiving_catches_of_20: plays of 20 yards or more.
 --   defense_tackles: solo plus assisted.
 -- A board is blank for a player it does not suit. It takes a throw, a carry or a target this

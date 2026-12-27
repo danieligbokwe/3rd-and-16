@@ -1,16 +1,18 @@
 import type { CSSProperties, ReactNode } from "react";
 import { stripeScale, teamLight } from "@/lib/colors";
 import { teamByCode } from "@/lib/data";
-import { photoOf } from "@/lib/photos";
+import type { Photo } from "@/lib/photos";
 import { splitName } from "@/lib/player-stats";
 import type { Player } from "@/lib/players";
-import { jerseyNumber, PhotoCredit, PlayerArt, PlayerPhoto } from "./PlayerArt";
+import { jerseyNumber, PlayerArt, PlayerPhoto } from "./PlayerArt";
 import styles from "./PlayerBand.module.css";
 
 type Props = {
   player: Player;
   children: ReactNode;
-  /** Leaves room at the bottom for cards that hang over the edge. The page then shows the credit. */
+  /** Only a player's own page has one, and shows its credit further down (D-025). */
+  photo?: Photo;
+  /** Leaves room at the bottom for cards that hang over the edge. */
   hasCards?: boolean;
 };
 
@@ -18,31 +20,25 @@ type Props = {
  * The full width of the page in a player's team colors: the photo or the jersey number on one side of
  * the helmet stripe, and the words in the shade on the other. On a phone the words come below.
  */
-export function PlayerBand({ player, children, hasCards = false }: Props) {
+export function PlayerBand({ player, children, photo, hasCards = false }: Props) {
   const { colors } = teamByCode(player.team);
-  const hasPhoto = Boolean(photoOf(player));
   return (
     <section
       className={styles.band}
       style={{ ...teamLight(colors), "--scale": stripeScale(colors) } as CSSProperties}
       data-cards={hasCards}
-      data-photo={hasPhoto}
+      data-photo={Boolean(photo)}
     >
-      <PlayerArt player={player} colors={colors} />
+      <PlayerArt player={player} colors={colors} hasPhoto={Boolean(photo)} />
       <div className="wrap">
-        <PlayerPhoto player={player} colors={colors} />
+        {photo && <PlayerPhoto colors={colors} player={player} photo={photo} />}
         <div className={styles.plate}>
-          {hasPhoto && (
+          {photo && (
             <span className={styles.number} aria-hidden="true">
               {jerseyNumber(player)}
             </span>
           )}
           {children}
-          {!hasCards && (
-            <div className={styles.credit}>
-              <PhotoCredit player={player} />
-            </div>
-          )}
         </div>
       </div>
     </section>

@@ -13,7 +13,7 @@
   overflow: hidden;
   container-type: inline-size;
   border: 1px solid var(--edge);
-  border-radius: var(--face-corners, 8px);
+  border-radius: var(--patch-corners, 8px);
   box-shadow: 0 4px 8px -4px rgb(17 17 17 / 0.5);
 }
 

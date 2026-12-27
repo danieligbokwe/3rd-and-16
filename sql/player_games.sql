@@ -16,6 +16,8 @@
 --   passing: no throw or sack taken in the game.
 --   rushing, receiving: no carry or target, and no yards after a teammate's lateral. Those yards
 --     count for whoever gains them, without a carry, a target or a catch.
+--     receiving_yards_after_catch and receiving_catches_of_20 are about the player's own catches,
+--     so they leave those yards out.
 --   defense: not a defender. A defender has a defensive position, or was in for half of the
 --     team's defensive snaps in some game, so someone who plays both ways gets both sides. Others
 --     make a tackle after a turnover, or go in to knock down one last throw.
@@ -46,6 +48,15 @@ averages as (
     from player_plays
     group by all
 ),
+own_catches as (
+    -- The box scores count yards after a teammate's lateral in both of these too
+    select player_id, game_id,
+           sum(receiving_yards_after_catch) as yards_after_own_catches,
+           count(*) filter (receiving_yards >= 20) as catches_of_20
+    from player_plays
+    where receiving_catches = 1
+    group by all
+),
 defenders as (
     select player_id from box_scores where position_group in ('DL', 'LB', 'DB')
     union
@@ -66,6 +77,7 @@ played as (
            targets > 0 or receiving_yards <> 0 or receiving_tds > 0 as received,
            player_id in (select player_id from defenders) as defends
     from box_scores
+    left join own_catches using (player_id, game_id)
     full join snaps using (player_id, game_id)
     left join averages using (player_id, game_id)
 )
@@ -93,8 +105,8 @@ select player_id, game_id, week, team, player_display_name as name, position, in
        if(received, receptions, null) as receiving_catches,
        if(received, receiving_tds, null) as receiving_touchdowns,
        if(received, targets, null) as receiving_targets,
-       if(received, receiving_yards_after_catch, null) as receiving_yards_after_catch,
-       if(received, receiving_20, null) as receiving_catches_of_20,
+       if(received, coalesce(yards_after_own_catches, 0), null) as receiving_yards_after_catch,
+       if(received, coalesce(catches_of_20, 0), null) as receiving_catches_of_20,
        if(received, receiving_epa_per_target, null) as receiving_epa_per_target,
 
        -- A defender who played and is not in the box score has a true zero

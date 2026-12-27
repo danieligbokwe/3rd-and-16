@@ -5,7 +5,6 @@ import { homeMetadata } from "@/lib/metadata";
 import { BOARDS } from "@/lib/player-stats";
 import { BestGames } from "./BestGames";
 import { Leaders } from "./Leaders";
-import styles from "./page.module.css";
 import { finding, Standout, standout } from "./Standout";
 
 export const metadata: Metadata = homeMetadata(
@@ -19,9 +18,7 @@ export default function Home() {
     <>
       <Standout />
       <div className="wrap">
-        <div className={styles.jump}>
-          <BoardLinks />
-        </div>
+        <BoardLinks />
         {BOARDS.map((board) => (
           <Leaders key={board.key} board={board} />
         ))}

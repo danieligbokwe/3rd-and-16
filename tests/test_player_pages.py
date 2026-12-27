@@ -257,6 +257,23 @@ def test_lateraled_yards_go_to_whoever_gained_them(page) -> None:
     assert sum(zone["touchdowns"] for zone in after["zones"]["receiving"]) == 3
 
 
+def test_yards_after_a_lateral_are_not_after_a_catch(page, players_2026: dict) -> None:
+    """Those 80 yards made Samuel first in yards after each catch, with 10.8."""
+    samuel, shakir = (
+        next(row for row in page(name)["compare"]["stats"] if row["stat"] == "yac_per_catch")
+        for name in ("Deebo Samuel Sr.", "Khalil Shakir")
+    )
+    assert (shakir["value"], shakir["percentile"]) == (9.5, 100)
+    assert (samuel["value"], samuel["percentile"]) == (8.7, 99)
+    season = next(
+        player["stats"]["receiving"]
+        for player in players_2026["players"].values()
+        if player["name"] == "Deebo Samuel Sr."
+    )
+    assert season["yards_after_catch"]["value"] == 330
+    assert season["catches_of_20"]["value"] == 5
+
+
 def test_penalties_add_up(page, pages_2026: dict) -> None:
     assert page("Ja'Marr Chase")["penalties"] == {
         "count": 2,

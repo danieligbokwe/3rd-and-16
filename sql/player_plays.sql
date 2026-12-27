@@ -69,6 +69,7 @@ receiving as (
            if(official, 1, null) as receiving_targets,
            if(official, complete_pass, null) as receiving_catches,
            if(official, coalesce(receiving_yards, 0), null) as receiving_yards,
+           if(official, yards_after_catch, null) as receiving_yards_after_catch,
            if(official, if(lateral_receiver_player_id is null, pass_touchdown, 0), null)
                as receiving_touchdowns,
            if(official, interception, null) as receiving_interceptions,

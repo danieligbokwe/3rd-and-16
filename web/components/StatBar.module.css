@@ -67,6 +67,7 @@
   right: var(--after-bars, 0);
   bottom: 6px;
   left: var(--number);
+  container-type: inline-size;
   color: var(--muted);
   font:
     500 14px/1 var(--font-text),
@@ -77,6 +78,13 @@
   position: absolute;
   bottom: 0;
   transform: translateX(-50%);
+}
+
+/* Where the bars are short of room, one mark is enough to read them by */
+@container (width < 110px) {
+  .labels span:not(:last-child) {
+    display: none;
+  }
 }
 
 @media (width < 760px) {

@@ -1,5 +1,5 @@
 import { load, season, stop, teamByCode, throughWeek } from "./data";
-import { faceOf } from "./photos";
+import { photoOf } from "./photos";
 import { ownFile } from "./player-files";
 import { BOARDS, PLAYER_STATS, type BoardKey } from "./player-stats";
 
@@ -44,8 +44,6 @@ export type Player = {
   /** The last team they played for. */
   team: string;
   number: number | null;
-  /** The address of their small photo. Null without one, and then the number takes its place. */
-  face: string | null;
   position: string;
   height: string | null;
   weight: number | null;
@@ -84,7 +82,7 @@ export type LeaderList = ShortList & { leaders: Leader[] };
 /** The best few games of the latest week by one stat. */
 export type GameList = ShortList & { games: { player: Player; value: number }[] };
 
-type RawPlayer = Omit<Player, "id" | "face" | "boards" | "weeks"> & {
+type RawPlayer = Omit<Player, "id" | "boards" | "weeks"> & {
   stats: Partial<Record<BoardKey, Record<string, Stat> & { qualified?: unknown }>>;
 };
 type RawList<Row> = { board: BoardKey; stat: string; players: Row[]; level: string[] };
@@ -125,7 +123,6 @@ function readPlayer(id: string, raw: RawPlayer): Player {
   return {
     ...player,
     id,
-    face: faceOf({ id }),
     boards,
     get weeks() {
       return ownFile(id).weeks;
@@ -138,6 +135,9 @@ export const players: Player[] = Object.entries(data.players).map(([id, raw]) =>
   readPlayer(id, raw),
 );
 const byId = new Map(players.map((player) => [player.id, player]));
+
+/** Everyone with a photo. */
+export const photographed = players.filter((player) => photoOf(player));
 
 if (new Set(players.map(({ slug }) => slug)).size !== players.length) {
   stop(FILE, "gives two players the same address");

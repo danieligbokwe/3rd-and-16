@@ -25,10 +25,6 @@
   font-weight: 600;
 }
 
-.jump {
-  padding-top: 16px;
-}
-
 /* A part of the game: its name, then three lists */
 
 .board {
@@ -80,7 +76,7 @@
 }
 
 /* First place, in two halves. The whole block opens the player's page, apart from the link to the team.
-   Everything is measured against the width of the block, and the photo sets its height */
+   Everything is measured against the width of the block, and the number sets its height */
 
 .first {
   --half: min(48cqw, 190px);
@@ -101,45 +97,19 @@
   transform: translateY(-2px);
 }
 
-.photoHalf,
-.numberHalf {
-  position: relative;
-  grid-area: 1 / 1 / 4 / 2;
-}
-
-/* The whole photo, then the helmet stripe, upright so that it covers none of the photo */
-.photoHalf {
-  --face: var(--half);
-  --face-corners: 0;
-  --slash-lean: 0deg;
-  --slash-right: 0;
-  --slash-shadow: 8px;
-  --slash-width: 10px;
-  display: flex;
-}
-
-/* Whatever happens beside it, the photo keeps its shape */
-.photoHalf > :first-child {
-  align-self: center;
-}
-
-.photoHalf > :last-child {
-  position: relative;
-  flex: none;
-}
-
-/* Without a photo, the jersey number and a slanted stripe take the same space. A wider stripe leaves
-   the number less room */
-.numberHalf {
+/* The jersey number, then a slanted stripe. A wider stripe leaves the number less room */
+.number {
   --big-number: calc(var(--half) * (0.74 - var(--scale) * 0.1));
   --slash-lean: -16deg;
   --slash-right: 12px;
   --slash-width: calc(var(--half) * 0.15);
+  position: relative;
   width: calc(var(--half) + 10px);
   height: calc(var(--half) / 1.2);
+  grid-area: 1 / 1 / 4 / 2;
 }
 
-.numberHalf > :first-child {
+.number > :first-child {
   top: 50%;
   left: calc(var(--half) * (0.375 - var(--scale) * 0.03));
   transform: translate(-50%, -50%);
@@ -215,7 +185,7 @@
 }
 
 .others li > :nth-child(2) > :first-child {
-  --face-corners: 9px 0 0 9px;
+  --patch-corners: 9px 0 0 9px;
   --patch-height: 42px;
   padding-bottom: 8px;
 }
@@ -287,16 +257,17 @@
 }
 
 .week li {
-  --face: 60px;
+  --patch-width: 60px;
+  --patch-height: 50px;
   position: relative;
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  padding: 4px 0 10px calc(var(--face) + 12px);
+  padding: 4px 0 10px calc(var(--patch-width) + 12px);
   border-top: 1px solid var(--rule);
 }
 
-/* The photo stands beside all of the lines, and is still part of the link */
+/* The number stands beside all of the lines, and is still part of the link */
 .week li > :first-child > :first-child {
   position: absolute;
   top: 14px;
@@ -334,7 +305,8 @@
 
 @media (width < 350px) {
   .week li {
-    --face: 46px;
+    --patch-width: 46px;
+    --patch-height: 38px;
   }
 }
 

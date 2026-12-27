@@ -51,6 +51,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               and betting lines from <a href="https://github.com/nflverse/nfldata">nfldata</a>.
             </p>
             <p>
+              Who took each player photo, and its license, is on the page with{" "}
+              <PageLink href="/players/photos/">all photos</PageLink>.
+            </p>
+            <p>
               {site.name} is an independent fan site. It is not affiliated with the NFL or its
               teams.
             </p>
