@@ -64,7 +64,7 @@ export function amount(value: number, many: string): string {
 const nameOf = (board: BoardKey, stat: string) => PLAYER_STATS[board][stat].name;
 const names = (leaders: Leader[]) => leaders.map(({ player }) => player.name);
 
-/** "196 throws", the least it takes to be listed right now. */
+/** "196 throws", the least it takes to be ranked right now. */
 export function minimumWords(board: BoardKey, { stat, now }: Minimum): string {
   return `${wholeNumber(now)} ${PLAYER_STATS[board][stat].label.toLowerCase()}`;
 }

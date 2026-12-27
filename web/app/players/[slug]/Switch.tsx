@@ -1,8 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { Choices } from "@/components/Choices";
 import { useChoiceParam } from "@/components/useAddress";
-import { Choices } from "./Choices";
 
 type Props = {
   /** What it is called in the address, as in ?field=rushing. */

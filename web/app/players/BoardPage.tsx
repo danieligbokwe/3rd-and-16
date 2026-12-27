@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { BoardLinks } from "@/components/BoardLinks";
 import { DefinitionLinks, Definitions, type Definition } from "@/components/Definitions";
-import { PlayerTable, type PlayerRow } from "@/components/PlayerTable";
+import { PlayerTable } from "@/components/PlayerTable";
+import type { PlayerRow } from "@/components/PlayerTableRow";
 import { identity, season, smallSample, teams, throughWeek } from "@/lib/data";
 import { pageMetadata } from "@/lib/metadata";
 import {
@@ -9,44 +10,53 @@ import {
   hasNone,
   PLAYER_STATS,
   statId,
+  wholeNumber,
   type BoardKey,
 } from "@/lib/player-stats";
 import { leadSentence, listHeadline, minimumWords, rankedWithMinimum } from "@/lib/player-words";
-import { boardByKey, leadersOf, type Player } from "@/lib/players";
+import { boardByKey, leadersOf, type Board, type Player } from "@/lib/players";
 
 const wordsFor = (board: BoardKey) => BOARDS.find(({ key }) => key === board)!;
 
 export function boardMetadata(board: BoardKey): Metadata {
   const { label, people } = wordsFor(board);
+  const { players, ranked } = boardByKey(board);
   return pageMetadata(
     `${label} leaders, ${season} week ${throughWeek}`,
-    `${listHeadline(leadersOf(board)[0])}. All ${boardByKey(board).players.length} ${people} ranked.`,
+    `${listHeadline(leadersOf(board)[0])}. All ${wholeNumber(players.length)} ${people}, ${ranked.length} of them ranked.`,
   );
 }
 
 /** Only what the table needs, so the page stays small. */
-function toRow(board: BoardKey, player: Player): PlayerRow {
+function toRow({ key, stats, ranked }: Board, player: Player): PlayerRow {
   const { slug, name, number, position, team, boards } = player;
-  const stats = Object.entries(boards[board]!.stats).map(([key, { value, rank }]) => [
-    key,
-    { value, rank: hasNone(board, key, value) ? null : rank },
-  ]);
-  return { slug, name, number, position, team, stats: Object.fromEntries(stats) };
+  const numbers = stats.map((stat) => ({ stat, ...boards[key]!.stats[stat] }));
+  const row = { slug, name, number, position, team, values: numbers.map(({ value }) => value) };
+  if (!ranked.includes(player)) return row;
+  return {
+    ...row,
+    ranks: numbers.map(({ stat, value, rank }) => (hasNone(key, stat, value) ? null : rank)),
+  };
 }
 
-/** A full list of players at one part of the game. */
+/** A full list of players at one part of the game (D-026). */
 export function BoardPage({ board }: { board: BoardKey }) {
-  const { label, person } = wordsFor(board);
-  const { stats, players, minimum } = boardByKey(board);
+  const { person } = wordsFor(board);
+  const list = boardByKey(board);
+  const { stats, players, minimum } = list;
   const [mainList, ...otherLists] = leadersOf(board);
   const definitions: Definition[] = stats.map((stat) => ({
     id: statId(board, stat),
     term: PLAYER_STATS[board][stat].label,
     meaning: PLAYER_STATS[board][stat].meaning,
   }));
-  const listed = minimum
-    ? `At least ${minimumWords(board, minimum)} to be listed, the league’s own minimum: ${minimum.per_team_game} for each game the team has played.`
-    : "Listed: everyone in the league’s top 25 in at least one of these numbers.";
+  const rule = minimum
+    ? {
+        minimum: `at least ${minimumWords(board, minimum)}`,
+        reason: `, the league’s own minimum of ${minimum.per_team_game} per team game`,
+        tooFew: `Fewer than ${minimumWords(board, minimum)}, too few to be ranked`,
+      }
+    : { minimum: "a place in the league’s top 25 in at least one of these numbers" };
 
   return (
     <div className="wrap">
@@ -66,14 +76,10 @@ export function BoardPage({ board }: { board: BoardKey }) {
       <PlayerTable
         board={board}
         stats={stats}
-        rows={players.map((player) => toRow(board, player))}
+        rows={players.map((player) => toRow(list, player))}
         teams={teams.map(identity)}
-        caption={`${season} regular season, through week ${throughWeek}. ${listed}`}
-        minimum={
-          minimum
-            ? `The minimum is ${minimumWords(board, minimum)}.`
-            : `It takes a place in the league’s top 25.`
-        }
+        when={`${season} regular season, through week ${throughWeek}.`}
+        {...rule}
       >
         <DefinitionLinks items={definitions} />
       </PlayerTable>
@@ -82,8 +88,8 @@ export function BoardPage({ board }: { board: BoardKey }) {
         items={definitions}
         closing={
           minimum
-            ? `Totals are ranked among every player in the league, so a rank can be skipped here when a ${person} without enough ${PLAYER_STATS[board][minimum.stat].label.toLowerCase()} holds it. ${rankedWithMinimum(board)} are ranked only among the players listed. Players who are level share a rank.`
-            : `${label} ranks count every defender in the league, so some are skipped here. Players who are level share a rank.`
+            ? `Totals are ranked among every player in the league, so a rank is skipped where a ${person} with too few ${PLAYER_STATS[board][minimum.stat].label.toLowerCase()} holds it. ${rankedWithMinimum(board)} are ranked only among players with enough. Players who are level share a rank.`
+            : `Ranks count every ${person} in the league, so one is skipped where a ${person} with a dash holds it. Players who are level share a rank.`
         }
       />
     </div>

@@ -8,20 +8,20 @@ import styles from "./page.module.css";
 const MOST = 4;
 
 type Props = {
-  /** Any short list. `level` names everyone with as much as the last player shown who did not fit. */
-  list: { stat: string; level?: Player[] };
+  /** Everyone with as much as the last player shown who did not fit. */
+  players: Player[];
   /** What the last player shown has. */
   value: string;
 };
 
 /** Under a short list: "Level with 28: Dak Prescott". Nothing where nobody is. */
-export function Level({ list: { level = [] }, value }: Props) {
-  if (!level.length) return null;
-  const others = level.length - MOST;
+export function Level({ players, value }: Props) {
+  if (!players.length) return null;
+  const others = players.length - MOST;
   return (
     <p className={styles.level}>
       Level with {value}:{" "}
-      {level.slice(0, MOST).map(({ id, slug, name }, i) => (
+      {players.slice(0, MOST).map(({ id, slug, name }, i) => (
         <Fragment key={id}>
           {i > 0 && ", "}
           <PageLink href={playerPath(slug)}>{name}</PageLink>

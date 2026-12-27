@@ -53,7 +53,7 @@ export function Standout() {
       <p className={styles.storyLinks}>
         <PageLink href={playerPath(player.slug)}>Every {splitName(player.name).last} game</PageLink>
         <PageLink href={boardPath(standout.board)}>
-          All {boardByKey(standout.board).players.length} {people}
+          All {wholeNumber(boardByKey(standout.board).players.length)} {people}
         </PageLink>
       </p>
     </PlayerBand>
