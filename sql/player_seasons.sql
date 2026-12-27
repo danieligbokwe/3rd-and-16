@@ -5,8 +5,8 @@
 --   Variables: season, and past_stats and past_snaps, which are lists of files.
 --
 -- Columns mean the same as in player_games, and a board is blank for the same reasons. So these are
--- complete official totals, down to a quarterback's one touchdown after a lateral. The source is a
--- little off in a few old games: Matthew Stafford's 2011 has 53 passing yards too many.
+-- complete official totals, down to a quarterback's one touchdown after a lateral. Where the source
+-- is wrong about an old season, the league's own numbers in official_passing take its place.
 --   team: the last one of that season, under its present code.
 --   games: the season stats leave out games in which a player did not make the box score. Snap
 --     counts have those, so the higher of the two is used. Snap counts start in 2013.
@@ -14,10 +14,30 @@
 -- They have no expected points here because they count those in another way.
 -- The source has 0 for what was not recorded at the time, which is blank here: targets from 2003
 -- to 2008, hits on the quarterback from 2003 to 2005, and tackles for loss from 2003 to 2011.
-with past_stats as (
-    select *
-    from read_parquet(getvariable('past_stats'), union_by_name = true)
-    where player_id in (select player_id from player_stats)
+with official_passing as (
+    -- The seasons that nflverse has wrong, of the quarterbacks who played before 2012 and still do.
+    -- In 2011 it counts eight plays by Stafford twice (week 13, at New Orleans) and lacks a
+    -- completion of 7 yards by Rodgers (week 14). The other four seasons are one sack off.
+    -- From nfl.com/players/matthew-stafford/stats/career, and the same for the other two.
+    from (values
+        ('00-0026498', 2009, 201, 377, 2267, 24),  -- Matthew Stafford
+        ('00-0026498', 2011, 421, 663, 5038, 36),
+        ('00-0023459', 2009, 350, 541, 4434, 50),  -- Aaron Rodgers
+        ('00-0023459', 2011, 343, 502, 4643, 36),
+        ('00-0026158', 2008, 257, 428, 2971, 32),  -- Joe Flacco
+        ('00-0026158', 2009, 315, 499, 3613, 36)
+    ) as official(player_id, season, completions, attempts, passing_yards, sacks_suffered)
+),
+past_stats as (
+    select source.* replace (
+               coalesce(official.completions, source.completions) as completions,
+               coalesce(official.attempts, source.attempts) as attempts,
+               coalesce(official.passing_yards, source.passing_yards) as passing_yards,
+               coalesce(official.sacks_suffered, source.sacks_suffered) as sacks_suffered
+           )
+    from read_parquet(getvariable('past_stats'), union_by_name = true) as source
+    left join official_passing as official using (player_id, season)
+    where source.player_id in (select player_id from player_stats)
 ),
 past_snaps as (
     select gsis_id as player_id, season,

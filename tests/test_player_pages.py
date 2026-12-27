@@ -13,8 +13,8 @@ CAREERS_THROUGH_2024 = [
     ("Travis Kelce", "receiving", {"catches": 1004, "yards": 12151, "touchdowns": 77}, 175),
     ("Derrick Henry", "rushing", {"yards": 11423, "touchdowns": 106}, 136),
     ("T.J. Watt", "defense", {"sacks": 108}, 121),
-    ("Matthew Stafford", "passing", {"touchdowns": 377, "interceptions": 188}, 222),
-    ("Aaron Rodgers", "passing", {"touchdowns": 503, "interceptions": 116}, 248),
+    ("Matthew Stafford", "passing", {"yards": 59809, "touchdowns": 377, "interceptions": 188}, 222),
+    ("Aaron Rodgers", "passing", {"yards": 62952, "touchdowns": 503, "interceptions": 116}, 248),
 ]
 
 
@@ -298,12 +298,19 @@ def test_careers_match_official_totals(
         assert sum(season[board][stat] for season in seasons if board in season) == total
 
 
-def test_past_yards_can_be_a_little_off(page) -> None:
-    """The source counts some 2011 plays twice and misses others, which nothing here can repair."""
-    for name, official in [("Aaron Rodgers", 62952), ("Matthew Stafford", 59809)]:
-        seasons = page(name)["career"]["seasons"]
-        yards = sum(s["passing"]["yards"] for s in seasons if s["season"] <= 2024)
-        assert yards == pytest.approx(official, rel=0.001)
+def test_official_numbers_replace_those_the_source_has_wrong(page) -> None:
+    """The source has 5,091 yards for Stafford's best season, and 4,636 for Rodgers'."""
+    for name, year, official in [
+        ("Matthew Stafford", 2011, (421, 663, 5038, 36)),
+        ("Aaron Rodgers", 2011, (343, 502, 4643, 36)),
+        ("Aaron Rodgers", 2009, (350, 541, 4434, 50)),
+    ]:
+        seasons = {season["season"]: season for season in page(name)["career"]["seasons"]}
+        passing = seasons[year]["passing"]
+        columns = ("completions", "attempts", "yards", "sacks_taken")
+        assert tuple(passing[column] for column in columns) == official
+    assert page("Matthew Stafford")["career"]["total"]["passing"]["yards"] == 67821
+    assert page("Aaron Rodgers")["career"]["total"]["passing"]["yards"] == 68515
 
 
 def test_careers_have_every_official_number(page) -> None:
