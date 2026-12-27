@@ -19,8 +19,9 @@ const placeOf = (percentile: number) =>
 function reason(player: Player, missing: NotCompared | null): string {
   const { name } = player;
   if (!missing) {
+    // Most of these have a role on special teams there, and a few a mix of rusher and linebacker
     return mainBoard(player) === "defense"
-      ? `The source does not say where ${name} lines up, so there is nobody to compare with.`
+      ? `Defenders are compared by where they line up, and the league’s tracking data does not place ${name} in any of our groups.`
       : `${name} does not play a position we compare.`;
   }
   const { group, stat, has, needs } = missing;
