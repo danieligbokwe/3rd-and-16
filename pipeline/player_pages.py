@@ -254,8 +254,12 @@ def compare(
         members = everyone[reaches]
         groups[name] = {"size": len(members), "minimum": minimum}
 
-        beaten = {
-            stat: percentiles(members[stat], how.more_is_better)
+        shares = {
+            stat: {
+                "percentile": percentiles(members[stat], how.more_is_better),
+                "beats": shares_beaten(members[stat], how.more_is_better),
+                "trails": shares_beaten(members[stat], not how.more_is_better),
+            }
             for stat, how in group.stats.items()
         }
         for player, row in members.to_dict("index").items():
@@ -265,7 +269,7 @@ def compare(
                     {
                         "stat": stat,
                         "value": shown(row[stat], how.decimals),
-                        "percentile": shown(beaten[stat][player]),
+                        **{kind: shown(share[player]) for kind, share in shares[stat].items()},
                     }
                     for stat, how in group.stats.items()
                 ],
@@ -280,6 +284,12 @@ def percentiles(values: pd.Series, more_is_better: bool = True) -> pd.Series:
     """
     # Rounded for the same reason as in rank_with_ties
     places = values.round(9).rank(ascending=more_is_better, method="average")
+    return 100 * (places - 1) / (values.count() - 1)
+
+
+def shares_beaten(values: pd.Series, more_is_better: bool = True) -> pd.Series:
+    """What share of the others each number really beats, out of 100. A level one is not beaten."""
+    places = values.round(9).rank(ascending=more_is_better, method="min")
     return 100 * (places - 1) / (values.count() - 1)
 
 
