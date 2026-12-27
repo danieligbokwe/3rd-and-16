@@ -5,6 +5,7 @@ Run:   uv run python -m models.unit_scores.scores
 """
 
 import json
+from collections.abc import Mapping
 
 import pandas as pd
 
@@ -35,7 +36,16 @@ def unit_scores(games: pd.DataFrame, season: int) -> pd.DataFrame:
     if waiting:
         raise ValueError(f"No pressure counts yet for {sorted(waiting)}")
     weights = json.loads((WEIGHTS_DIR / f"{season}.json").read_text(encoding="utf-8"))
-    features = team_features(games)
+    return apply_weights(team_features(games), weights)
+
+
+def apply_weights(features: pd.DataFrame, weights: Mapping[str, Mapping]) -> pd.DataFrame:
+    """Turn adjusted ratings into unit scores: one row per team, one column per unit.
+
+    Args:
+        features: The adjusted ratings from team_features.
+        weights: For each unit, how much each of its ratings counts.
+    """
     scores = pd.DataFrame(
         {
             name: to_scale(unit.good * (features[list(weights[name])] @ pd.Series(weights[name])))

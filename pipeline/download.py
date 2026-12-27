@@ -83,19 +83,22 @@ def download_past_seasons(season: int) -> PastFiles:
     """
     return PastFiles(
         stats=[
-            _download_once(f"stats_player/stats_player_reg_{year}.parquet")
+            download_once(f"stats_player/stats_player_reg_{year}.parquet")
             for year in range(FIRST_STATS_SEASON, season)
         ],
         snaps=[
-            _download_once(f"snap_counts/snap_counts_{year}.parquet")
+            download_once(f"snap_counts/snap_counts_{year}.parquet")
             for year in range(FIRST_SNAPS_SEASON, season)
         ],
     )
 
 
-def _download_once(name: str) -> Path:
-    # Kept apart from this season's files. Otherwise the copy of the snap counts made during a
-    # season would pass for the final one when the next season starts.
+def download_once(name: str) -> Path:
+    """Get a finished season's file, for example pbp/play_by_play_2025.parquet, the first time only.
+
+    It is kept apart from this season's files. Otherwise the copy of the snap counts made during a
+    season would pass for the final one when the next season starts.
+    """
     path = RAW_DIR / "past" / Path(name).name
     return path if path.exists() else download(f"{RELEASES_URL}/{name}", path)
 
