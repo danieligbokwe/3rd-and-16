@@ -343,10 +343,6 @@ main {
     min-height: 58px;
   }
 
-  .brand img {
-    height: 44px;
-  }
-
   .tabs {
     flex: 1 0 100%;
     margin-inline: calc(-1 * var(--gutter));
@@ -358,6 +354,13 @@ main {
     justify-content: center;
     min-height: 44px;
     padding-inline: 4px;
+  }
+}
+
+/* A little above phone width the tabs already sit beside the name, and the larger drawing would touch the first one */
+@media (width < 600px) {
+  .brand img {
+    height: 44px;
   }
 }
 

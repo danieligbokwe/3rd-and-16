@@ -13,7 +13,7 @@ export function Logo() {
   return (
     <picture>
       {/* The small letters are bolder here, so they stay readable on a phone */}
-      <source media="(width < 560px)" srcSet="/logo/phone.svg" />
+      <source media="(width < 600px)" srcSet="/logo/phone.svg" />
       <img src="/logo/header.svg" alt={site.name} width="158" height="54" />
     </picture>
   );
