@@ -1,6 +1,7 @@
 """Rank every player, for the front page, the full lists and the player pages.
 
-Decisions: D-014 (the front page shows who leads in passing, rushing, receiving and defense).
+Decisions: D-014 (the front page shows who leads in passing, rushing, receiving and defense),
+D-026 (everyone who has played on offense or defense has a page).
 
 Reads: player_stats, player_games and team_results for the finished weeks. Every stat here is a
 column in the first two, named after its board and defined in the header of its SQL file.
@@ -42,6 +43,8 @@ COUNT = Stat()
 RATE = Stat(1, needs_minimum=True)
 EXPECTED_POINTS = Stat(2, needs_minimum=True)
 FEWER_IS_BETTER = Stat(more_is_better=False, needs_minimum=True)
+# Blank for someone without a play, who has a true zero in everything else
+AVERAGES = (RATE, EXPECTED_POINTS)
 
 # The minimums are the league's own for a rate title. It has none for defense.
 BOARDS = {
@@ -100,6 +103,16 @@ BOARDS = {
 # So the defense list takes everyone who is this high in the league in any of its stats
 DEFENSE_PLACES = 25
 
+# What someone at each position is there to do. Defenders always have a board of their own
+FIRST_BOARD = {
+    "QB": "passing",
+    "RB": "rushing",
+    "HB": "rushing",
+    "FB": "rushing",
+    "WR": "receiving",
+    "TE": "receiving",
+}
+
 # The lists on the front page, and how long they are
 LEADERS = {
     "passing": ("yards", "touchdowns", "epa_per_play"),
@@ -110,8 +123,9 @@ LEADERS = {
 LEADERS_SHOWN = 5
 WEEK_BEST_SHOWN = 3
 
-# What a line for one game says
-GAME_STATS = {
+# What a line for one split of the season says. One for a season of a career has the same, without
+# expected points
+SPLIT_STATS = {
     "passing": (
         "completions",
         "attempts",
@@ -132,6 +146,14 @@ GAME_STATS = {
         "qb_hits",
         "forced_fumbles",
     ),
+}
+# A line for one game also has the rest of the board, so every number of the season has its weeks.
+# Only what the site divides by itself is left out, such as yards per carry.
+GAME_STATS = {
+    "passing": (*SPLIT_STATS["passing"], "cpoe"),
+    "rushing": (*SPLIT_STATS["rushing"], "first_downs", "runs_of_20"),
+    "receiving": (*SPLIT_STATS["receiving"], "yards_after_catch", "catches_of_20"),
+    "defense": SPLIT_STATS["defense"],
 }
 
 
@@ -160,22 +182,15 @@ def all_players(
         for board in BOARDS
     ]
     leaders = [
-        {
-            "board": board,
-            "stat": stat,
-            "players": [
-                {"id": player, **lines[board][player][stat]}
-                for player in best_first(ranks[board], stats["name"], stat)[:LEADERS_SHOWN]
-            ],
-        }
+        leader_list(board, stat, ranks[board], lines[board], stats["name"])
         for board, names in LEADERS.items()
         for stat in names
     ]
     best = week_best(games[games["week"] == through_week].set_index("player_id"))
 
-    named = {player for board in boards for player in board["players"]}
-    named |= {player["id"] for group in (*leaders, *best) for player in group["players"]}
-    games_of = games_by_player(games[games["player_id"].isin(named)], results)
+    on_a_list = {player for board in boards for player in board["players"]} | named(leaders)
+    with_page = on_a_list | named(best) | set(stats.index[stats["has_page"]])
+    games_of = games_by_player(games[games["player_id"].isin(with_page)], results)
     return {
         "season": season,
         "through_week": through_week,
@@ -186,11 +201,24 @@ def all_players(
             player: player_entry(
                 player,
                 stats.loc[player],
-                {board: lines[board][player] for board in BOARDS if player in lines[board]},
+                season_boards(
+                    {board: lines[board][player] for board in BOARDS if player in lines[board]},
+                    stats.loc[player, "position"],
+                    on_a_list=player in on_a_list,
+                ),
                 games_of[player],
             )
-            for player in sorted(named)
+            for player in sorted(with_page)
         },
+    }
+
+
+def named(groups: list[dict]) -> set[str]:
+    """Everyone on short lists such as the leaders, with those who are level with the last place."""
+    return {
+        player
+        for group in groups
+        for player in (*(row["id"] for row in group["players"]), *group["level"])
     }
 
 
@@ -266,6 +294,25 @@ def listed(stats: pd.DataFrame, board: str, ranks: pd.DataFrame) -> pd.Series:
     return ((ranks <= DEFENSE_PLACES) & (counts > 0)).any(axis=1)
 
 
+def leader_list(
+    board: str, stat: str, ranks: pd.DataFrame, lines: dict[str, dict], names: pd.Series
+) -> dict:
+    """The best few players of the season at one stat."""
+    first, level = first_few(best_first(ranks, names, stat), ranks[stat], LEADERS_SHOWN)
+    return {
+        "board": board,
+        "stat": stat,
+        "players": [{"id": player, **lines[player][stat]} for player in first],
+        "level": level,
+    }
+
+
+def first_few(players: list[str], places: pd.Series, number: int) -> tuple[list[str], list[str]]:
+    """The top of a list, and everyone who is level with its last player but does not fit."""
+    first, others = players[:number], players[number:]
+    return first, [player for player in others if places[player] == places[first[-1]]]
+
+
 def season_lines(stats: pd.DataFrame, board: str, ranks: pd.DataFrame) -> dict[str, dict]:
     """The season of every player on a board: each stat with their place in the league."""
     qualifies = qualified(stats, board)
@@ -279,6 +326,39 @@ def season_lines(stats: pd.DataFrame, board: str, ranks: pd.DataFrame) -> dict[s
             },
         }
         for player, row in stats[has_board(stats, board)].to_dict("index").items()
+    }
+
+
+def season_boards(lines: dict[str, dict], position: str, on_a_list: bool) -> dict[str, dict]:
+    """A player's season on the boards that apply, the one for their position always among them.
+
+    Args:
+        lines: Their line from season_lines on every board that has one.
+        position: Their position. One that is not known goes with the receivers, since someone who
+            is neither a lineman nor a defender can at least catch a pass.
+        on_a_list: Whether they are on a full list or among the leaders. Others get no places in the
+            league: a place means little next to three carries, and no list shows it (D-026).
+    """
+    first = FIRST_BOARD.get(position) or (None if lines else "receiving")
+    found = {first: nothing_on(first)} | lines if first else lines
+    if not on_a_list:
+        found = {board: without_places(line) for board, line in found.items()}
+    return {board: found[board] for board in BOARDS if board in found}
+
+
+def nothing_on(board: str) -> dict:
+    """The season of someone who has played but has nothing on a board yet, such as no targets."""
+    return {"qualified": False} | {
+        name: {"value": None if stat in AVERAGES else 0, "rank": None}
+        for name, stat in BOARDS[board].stats.items()
+    }
+
+
+def without_places(line: dict) -> dict:
+    """The same numbers without the player's places in the league."""
+    numbers = {stat: number for stat, number in line.items() if stat != "qualified"}
+    return {"qualified": False} | {
+        stat: {"value": number["value"], "rank": None} for stat, number in numbers.items()
     }
 
 
@@ -299,10 +379,10 @@ def week_best(week: pd.DataFrame) -> list[dict]:
     for board in BOARDS:
         stat = main_stat(board)
         ranks = board_ranks(week, board, has_board(week, board))
-        players = best_first(ranks, week["name"])[:WEEK_BEST_SHOWN]
-        lines = {player: board_line(week.loc[player], board, [stat]) for player in players}
+        first, level = first_few(best_first(ranks, week["name"]), ranks[stat], WEEK_BEST_SHOWN)
+        lines = {player: board_line(week.loc[player], board, [stat]) for player in first}
         entries = [{"id": player, "value": line[stat]} for player, line in lines.items()]
-        best.append({"board": board, "stat": stat, "players": entries})
+        best.append({"board": board, "stat": stat, "players": entries, "level": level})
     return best
 
 

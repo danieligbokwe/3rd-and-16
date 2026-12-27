@@ -1,6 +1,5 @@
-import { existsSync, readFileSync } from "node:fs";
-import path from "node:path";
 import type { TeamColor } from "./colors";
+import { load, stop } from "./load";
 import { MEASURES, UNITS, type ScoreKey, type Unit, type UnitKey } from "./units";
 
 const LEAGUE_SIZE = 32;
@@ -81,21 +80,7 @@ type Teams = { season: number; through_week: number; teams: Team[] };
 /** What a team needs to be shown and linked anywhere on the site. */
 export type TeamIdentity = Pick<Team, "team" | "slug" | "name" | "nickname" | "colors">;
 
-export function stop(file: string, problem: string): never {
-  throw new Error(
-    `web/data/${file} ${problem}. From the repo root, run: uv run python -m pipeline.site_data`,
-  );
-}
-
-/** Read one data file at build time. A bad file stops the build, so the live site stays as it was. */
-export function load<T extends { season: number; through_week: number }>(file: string): T {
-  const full = path.join(process.cwd(), "data", file);
-  if (!existsSync(full)) stop(file, "is missing");
-  const data: T = JSON.parse(readFileSync(full, "utf8"));
-  if (!data.season) stop(file, "has no season");
-  if (!data.through_week) stop(file, "has no through_week");
-  return data;
-}
+export { load, stop };
 
 function checkLeague(file: string, what: string, teams: { team: string }[] | undefined) {
   const found = new Set(teams?.map(({ team }) => team)).size;

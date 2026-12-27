@@ -11,7 +11,7 @@ import { photoOf } from "@/lib/photos";
 import { pageOf } from "@/lib/player-pages";
 import { splitName } from "@/lib/player-stats";
 import { minimumWords, positionWords, rankedWithMinimum } from "@/lib/player-words";
-import { boardByKey, players, type Player } from "@/lib/players";
+import { boardByKey, hasPlaces, players, type Player } from "@/lib/players";
 import { count, listOf } from "@/lib/words";
 import { Career } from "./Career";
 import { Compared, comparedTitle } from "./Compared";
@@ -25,6 +25,7 @@ import { Section } from "./Section";
 import { MainNumbers, OtherNumbers } from "./SeasonNumbers";
 import { splitBoards, Splits } from "./Splits";
 import { Teammates } from "./Teammates";
+import { noPlacesWords } from "./unranked";
 import { WeekByWeek } from "./WeekByWeek";
 import { choicesFor, earlierTeams, weeksOf } from "./weeks";
 import { finding } from "./words";
@@ -64,9 +65,12 @@ export default async function PlayerPage(props: Props) {
   const side = sideJobs(player);
   // Nobody records where a tackle happened, so defenders have no field and no situations
   const splits = splitBoards(player, page.splits);
+  const choices = choicesFor(player);
+  // Someone can have played without a catch, a run or a tackle so far
+  const hasWeeks = choices.some(({ games }) => games.some((game) => game && game.value));
 
   const parts = [
-    { href: "#weeks", label: "Week by week" },
+    ...(hasWeeks ? [{ href: "#weeks", label: "Week by week" }] : []),
     ...(splits.length ? [{ href: "#field", label: "Field" }] : []),
     { href: "#compared", label: "Compared" },
     ...(splits.length ? [{ href: "#situations", label: "Situations" }] : []),
@@ -98,9 +102,14 @@ export default async function PlayerPage(props: Props) {
           <div className={styles.under}>
             <p>
               {season} regular season, {count(player.games, "game")}, through week {throughWeek}.
-              {minimum &&
-                ` ${rankedWithMinimum(main)} need ${minimumWords(main, minimum)} to be ranked${qualified ? "" : `, and ${splitName(player.name).last} has ${stats[minimum.stat].value}`}.`}{" "}
-              Ranks include every position. Small bars show each game.
+              {!hasPlaces(player)
+                ? ` ${noPlacesWords(player)}`
+                : `${
+                    minimum
+                      ? ` ${rankedWithMinimum(main)} need ${minimumWords(main, minimum)} to be ranked${qualified ? "" : `, and ${splitName(player.name).last} has ${stats[minimum.stat].value}`}.`
+                      : ""
+                  } Ranks include every position.`}
+              {hasWeeks && " Small bars show each game."}
               {side.length > 0 && ` Also ${listOf(side)}.`}
             </p>
             {photo && <PhotoCredit photo={photo} />}
@@ -109,18 +118,16 @@ export default async function PlayerPage(props: Props) {
 
         <JumpLinks links={parts} />
 
-        <Section id="weeks" title="Week by week">
-          <WeekByWeek
-            weeks={weeksOf(player)}
-            choices={choicesFor(player)}
-            earlier={earlierTeams(player)}
-          />
-        </Section>
+        {hasWeeks && (
+          <Section id="weeks" title="Week by week">
+            <WeekByWeek weeks={weeksOf(player)} choices={choices} earlier={earlierTeams(player)} />
+          </Section>
+        )}
 
         <Fields player={player} zones={page.zones} />
 
         <Section id="compared" title={comparedTitle(page.compare)}>
-          <Compared player={player} compare={page.compare} />
+          <Compared player={player} compare={page.compare} missing={page.not_compared} />
         </Section>
 
         {splits.length > 0 && (

@@ -269,8 +269,10 @@ def page_gaps(player: dict, page: dict) -> list[str]:
     ]
     for board, season in player["stats"].items():
         splits = {row["key"]: row for row in page["splits"].get(board, [])}
+        # The board of someone's position is there without a play too, and then it is all zeros
+        nothing = dict.fromkeys(CAREER_STATS[board], 0)
         for stat in CAREER_STATS[board]:
-            parts = [latest.get(board, {}).get(stat)]
+            parts = [latest.get(board, nothing).get(stat)]
             if board != "defense":
                 parts += [
                     sum(splits[key][stat] for key in keys if key in splits)

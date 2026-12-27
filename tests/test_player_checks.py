@@ -121,8 +121,8 @@ def test_totals_must_match_the_plays(
 
 
 def test_games_after_the_last_finished_week_are_ignored(tables: dict) -> None:
-    """Some of week 16 has been played, so the plays hold games the players do not."""
-    assert tables["plays"]["week"].max() == 16
+    """Games of week 16 and later are in the plays, but not in the player tables given here."""
+    assert tables["plays"]["week"].max() > 15
     assert problems(tables) == []
 
 
@@ -201,10 +201,11 @@ def test_a_damaged_past_season_is_caught(players_2026: dict, pages_2026: dict) -
 def test_missing_facts_are_caught(players_2026: dict, pages_2026: dict) -> None:
     """One player in fifty without a birth date is more than can be left blank."""
     pages = copy.deepcopy(pages_2026)
-    for page in list(pages["players"].values())[::50]:
+    blank = list(pages["players"].values())[::50]
+    for page in blank:
         page["born"] = None
     assert find_page_problems(players_2026, pages) == [
-        "Players without a birth date or first season: 7"
+        f"Players without a birth date or first season: {len(blank)}"
     ]
 
 

@@ -66,11 +66,12 @@ lost_balls as (
     where season_type = 'REG' and fumble_lost = 1 and two_point_attempt = 0
       and fumble_recovery_1_team is distinct from fumbled_1_team
     union all
-    -- The second fumble was lost if the other team got it, or if the first one was not lost
-    select game_id, fumbled_2_team
+    -- The second fumble was lost if the other team got it, or if the first one was not lost. Files
+    -- up to 2023 leave its team blank when one player fumbles twice, so it is the first one's team.
+    select game_id, coalesce(fumbled_2_team, fumbled_1_team) as team
     from plays
     where season_type = 'REG' and fumble_lost = 1 and two_point_attempt = 0
-      and (fumble_recovery_2_team <> fumbled_2_team or fumble_recovery_1_team = fumbled_1_team)
+      and (fumble_recovery_2_team <> team or fumble_recovery_1_team = fumbled_1_team)
 ),
 giveaways as (
     select game_id, team, count(*) as turnovers

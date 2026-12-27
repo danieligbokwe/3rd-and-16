@@ -103,10 +103,22 @@ def test_all_files_describe_the_same_week(run_main) -> None:
     for data in files.values():
         assert (data["season"], data["through_week"]) == (2026, 15)
     assert files["games.json"]["scores_before"] == DAY_AFTER_WEEK_15
-    assert sorted(path.name for path in folder.iterdir()) == sorted(FILES)
+    players = files["players.json"]["players"]
+    own_files = [f"player_pages/{player}.json" for player in players]
+    written = [path.relative_to(folder).as_posix() for path in folder.rglob("*.json")]
+    assert sorted(written) == sorted([*FILES, *own_files])
+    # Each player's own file covers the same week and has what only their page shows
+    pages = {
+        player: json.loads((folder / name).read_text(encoding="utf-8"))
+        for player, name in zip(players, own_files, strict=True)
+    }
+    for player, page in pages.items():
+        assert (page["season"], page["through_week"]) == (2026, 15)
+        assert len(page["weeks"]) == players[player]["games"]
+        assert "weeks" not in players[player]
+    assert "players" not in files["player_pages.json"]
     # Every team a page needs to know is in teams.json
     known = {team["team"] for team in files["teams.json"]["teams"]}
-    players, pages = (files[name]["players"] for name in ("players.json", "player_pages.json"))
     assert {player["team"] for player in players.values()} <= known
     careers = [page["career"]["seasons"] for page in pages.values()]
     assert {season["team"] for seasons in careers for season in seasons} <= known
@@ -116,7 +128,12 @@ def test_all_files_describe_the_same_week(run_main) -> None:
 
 def test_a_half_finished_week_changes_nothing(run_main, games_2026: pd.DataFrame) -> None:
     run, folder = run_main
+    # Someone who has not played this season, from the last run of the season before
+    last_year = folder / "player_pages" / "00-0000001.json"
+    last_year.parent.mkdir()
+    last_year.write_text(LAST_GOOD, encoding="utf-8")
     run()
+    assert not last_year.exists()
     before = {name: (folder / name).read_text(encoding="utf-8") for name in FILES}
     # A few week 15 games, played again in week 16 while the rest of that week is still to come
     started = games_2026[games_2026["week"] == 15].head(6).assign(week=16)

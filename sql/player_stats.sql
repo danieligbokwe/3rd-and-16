@@ -1,7 +1,12 @@
 -- player_stats: each player's regular season so far, with the facts shown on their page.
--- Grain: one row per player with a line in a box score (player_id).
+-- Grain: one row per player with a line in a box score or a snap on offense or defense
+--   (player_id).
 -- Reads: player_games, player_plays, qb_leaderboard (with min_plays = 1), and roster and players
 --   (nflverse). Variable: today (YYYY-MM-DD).
+--
+-- has_page: whether the player has a page on the site (D-026). It takes a snap on offense or
+--   defense, and it leaves out offensive linemen, kickers, punters and long snappers, who have no
+--   numbers of their own here.
 --
 -- Stats are named after the site's leaderboards. Counts are official totals.
 --   games: games played, also those without a box score line.
@@ -31,6 +36,7 @@ with totals as (
            arg_max(position, week) as position,
            arg_max(team, week) as team,
            count(*) as games,
+           coalesce(sum(offense_snaps + defense_snaps), 0) > 0 as on_field,
            sum(defense_sacks) as defense_sacks,
            sum(defense_interceptions) as defense_interceptions,
            sum(defense_tackles) as defense_tackles,
@@ -40,7 +46,7 @@ with totals as (
            sum(defense_forced_fumbles) as defense_forced_fumbles
     from player_games
     group by player_id
-    having bool_or(in_box_score)
+    having bool_or(in_box_score) or on_field
 ),
 passers as (
     select player_id,
@@ -89,13 +95,20 @@ team_games as (
     from player_games
     group by team
 ),
-beginnings as (
-    select gsis_id as player_id, draft_year, draft_round, draft_pick, draft_team,
-           rookie_season as first_season
+records as (
+    select gsis_id as player_id, display_name, position, position_group,
+           draft_year, draft_round, draft_pick, draft_team, rookie_season as first_season
     from players
 )
-select totals.* exclude (position),
-       coalesce(depth_chart_position, roster.position, totals.position) as position,
+select totals.* exclude (name, position, on_field),
+       -- Someone who is in no box score has neither in totals
+       coalesce(name, display_name) as name,
+       coalesce(depth_chart_position, roster.position, totals.position, records.position)
+           as position,
+       coalesce(
+           (on_field or passing_attempts > 0 or rushing_carries > 0 or receiving_targets > 0)
+               and coalesce(position_group, '') not in ('OL', 'SPEC'),
+           false) as has_page,
        team_games,
 
        passers.* exclude (player_id),
@@ -121,7 +134,7 @@ select totals.* exclude (position),
        -- Some seasons have blank colleges, or web code for the & in Texas A&M
        nullif(replace(college, '&amp;', '&'), '') as college,
        years_exp as years,
-       beginnings.* exclude (player_id)
+       draft_year, draft_round, draft_pick, draft_team, first_season
 from totals
 join team_games using (team)
 left join passers using (player_id)
@@ -130,5 +143,5 @@ left join receivers using (player_id)
 left join expected_points using (player_id)
 left join qb_leaderboard using (player_id)
 left join roster on roster.gsis_id = totals.player_id
-left join beginnings using (player_id)
+left join records using (player_id)
 order by player_id
