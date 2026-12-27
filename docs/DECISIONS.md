@@ -32,5 +32,6 @@ Choices Daniel approved. Cite the ID in code. Open questions are in section 9 of
 | D-026 | 2026-12-26 | Product | Everyone who has played a snap on offense or defense this season has a page, not only the players on a leaderboard. Linemen and kickers follow once we have numbers of their own for them. Leaderboards, ranks and comparisons keep their minimums, and a page below one says so | Daniel: Shedeur Sanders was nowhere to be found. The old rule also hid Lamar Jackson, Jalen Hurts and Micah Parsons |
 | D-027 | 2026-12-26 | Product | A search button in the header finds any player or team by name, nickname or abbreviation | Daniel: there should be a search button |
 | D-028 | 2026-12-27 | Data | A kneel-down is left out of a player's expected points per carry, as the team pages already do. It still counts as a carry, with its yards | Kneeling to run out the clock is not a run. With them Bryce Young stood at -0.30 a carry, without them at +0.70 |
+| D-029 | 2026-12-27 | Product | The four full lists show everyone who has played, ranked or not. A player below the minimum has a dash instead of a rank, and in an average comes after the last ranked one. Ranks and comparisons keep their minimums | Daniel: players like Shedeur Sanders, Lamar Jackson and Jameis Winston were nowhere to be found |
 
 Next for the scores: improve run blocking.
