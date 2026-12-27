@@ -5,12 +5,8 @@ label.sort {
   display: none;
 }
 
-/* A row is as tall as a face with a little air around it */
 table.table {
-  --face: 54px;
-  --row: 54px;
   --number: 52px;
-  --above-bars: 13px;
   --after-bars: 20px;
 }
 
@@ -68,21 +64,8 @@ table.table {
     padding-right: 16px;
   }
 
-  /* The team goes under the name, beside the face, which leaves the bars more room */
   .table .player > div {
-    position: relative;
     padding-right: 12px;
-  }
-
-  .table .player > div > :first-child > :last-child {
-    margin-bottom: 20px;
-  }
-
-  .table .player > div > :last-child {
-    position: absolute;
-    bottom: 1px;
-    left: calc(var(--face) + 2px);
-    min-height: 24px;
   }
 
   /* The arrow goes in the gap beside the label, so sorting moves nothing */
@@ -100,7 +83,6 @@ table.table {
 /* Phone: the name takes two lines if it has to, and the team is in the details */
 @media (width < 760px) {
   table.table {
-    --face: 50px;
     --number: 50px;
   }
 
@@ -129,16 +111,5 @@ table.table {
 
   .table .more button {
     margin-right: -14px;
-  }
-}
-
-/* The smallest phones: a smaller face and less room for the name leave something for the bars */
-@media (width < 350px) {
-  table.table {
-    --face: 40px;
-  }
-
-  .table .player {
-    width: 146px;
   }
 }

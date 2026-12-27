@@ -1,5 +1,5 @@
 import { load, season, stop, teamByCode, throughWeek } from "./data";
-import { faceOf } from "./photos";
+import { photoOf } from "./photos";
 import { BOARDS, PLAYER_STATS, type BoardKey } from "./player-stats";
 
 export type Stat = {
@@ -40,8 +40,6 @@ export type Player = {
   /** The last team they played for. */
   team: string;
   number: number | null;
-  /** The address of their small photo. Null without one, and then the number takes its place. */
-  face: string | null;
   position: string;
   height: string | null;
   weight: number | null;
@@ -72,7 +70,7 @@ export type LeaderList = { board: BoardKey; stat: string; leaders: Leader[] };
 /** The best few games of the latest week by one stat. */
 export type GameList = { board: BoardKey; stat: string; games: { player: Player; value: number }[] };
 
-type RawPlayer = Omit<Player, "id" | "face" | "boards"> & {
+type RawPlayer = Omit<Player, "id" | "boards"> & {
   stats: Partial<Record<BoardKey, Record<string, Stat> & { qualified?: unknown }>>;
 };
 type PlayersFile = {
@@ -109,7 +107,7 @@ function readPlayer(id: string, raw: RawPlayer): Player {
       return [board, { qualified: qualified !== false, stats }];
     }),
   );
-  return { ...player, id, face: faceOf({ id }), boards };
+  return { ...player, id, boards };
 }
 
 /** Everyone who has a page. */
@@ -119,7 +117,7 @@ export const players: Player[] = Object.entries(data.players).map(([id, raw]) =>
 const byId = new Map(players.map((player) => [player.id, player]));
 
 /** Everyone with a photo. */
-export const photographed = players.filter(({ face }) => face);
+export const photographed = players.filter((player) => photoOf(player));
 
 if (new Set(players.map(({ slug }) => slug)).size !== players.length) {
   stop(FILE, "gives two players the same address");
@@ -141,14 +139,6 @@ export const boards: Board[] = BOARDS.map(({ key }) => {
 export function boardByKey(key: BoardKey): Board {
   return boards.find((board) => board.key === key)!;
 }
-
-/** The players a team's lists name: everyone on a full list or with a photo (D-026). */
-export const knownPlayers = (team: string) =>
-  players.filter(
-    (player) =>
-      player.team === team &&
-      (player.face || boards.some((board) => board.players.includes(player))),
-  );
 
 /** The front page's lists: three for each board, the main stat first. */
 export const leaderLists: LeaderList[] = data.leaders.map(({ board, stat, players: rows }) => {

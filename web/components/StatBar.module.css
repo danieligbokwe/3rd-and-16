@@ -1,5 +1,4 @@
-/* The table the bars sit in sets --row, --number, and --after-bars for any space to their right. In a
-   tall row it can also set --above-bars, which keeps them slim */
+/* The table the bars sit in sets --row, --number, and --after-bars for any space to their right */
 .cell {
   display: flex;
   align-items: center;
@@ -31,8 +30,8 @@
 
 .bar {
   position: absolute;
-  top: var(--above-bars, 8px);
-  bottom: var(--above-bars, 8px);
+  top: 8px;
+  bottom: 8px;
   left: 0;
   min-width: 3px;
   border-radius: 0 7px 7px 0;

@@ -22,7 +22,6 @@ import styles from "./page.module.css";
 import { Results } from "./Results";
 import { SCORE_ROWS, scoreLabel, Scores, unitWords } from "./Scores";
 import { Stats } from "./Stats";
-import { MorePlayers, TopPlayers } from "./TopPlayers";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -141,7 +140,6 @@ export default async function TeamPage(props: Props) {
 
       <div className="wrap">
         <KeyNumbers team={team} />
-        <TopPlayers team={team} />
 
         <section className={styles.answer}>
           <p className={styles.finding}>{answer(team)}.</p>
@@ -183,8 +181,6 @@ export default async function TeamPage(props: Props) {
             </ul>
           </section>
         </div>
-
-        <MorePlayers team={team} />
 
         <Definitions
           items={DEFINITIONS}

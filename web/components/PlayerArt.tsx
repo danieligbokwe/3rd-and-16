@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { helmetBands, type TeamColor } from "@/lib/colors";
-import { photoOf, photoPath } from "@/lib/photos";
+import { photoPath, type Photo } from "@/lib/photos";
 import type { Player } from "@/lib/players";
 import styles from "./PlayerArt.module.css";
 
@@ -19,9 +19,8 @@ export const jerseyNumber = ({ number, position }: Player) => number ?? position
  * Behind the photo in a player's band: a light, and the helmet stripe that keeps it apart from the
  * words. Without a photo the jersey number stands in that light, giant.
  */
-export function PlayerArt({ player, colors }: Props) {
+export function PlayerArt({ player, colors, hasPhoto }: Props & { hasPhoto: boolean }) {
   const number = jerseyNumber(player);
-  const hasPhoto = Boolean(photoOf(player));
   return (
     <div className={styles.art} data-photo={hasPhoto} aria-hidden="true">
       <div className={styles.slant}>
@@ -47,9 +46,7 @@ export function PlayerArt({ player, colors }: Props) {
 }
 
 /** The player's photo, whole: nothing lies over it and nothing is cut off (D-023). */
-export function PlayerPhoto({ player, colors }: Props) {
-  const photo = photoOf(player);
-  if (!photo) return null;
+export function PlayerPhoto({ player, colors, photo }: Props & { photo: Photo }) {
   return (
     <div className={styles.photo}>
       {/* eslint-disable-next-line @next/next/no-img-element -- it is already the right size */}
@@ -61,10 +58,8 @@ export function PlayerPhoto({ player, colors }: Props) {
   );
 }
 
-/** Who took the photo, for the pages that show it. Nothing where there is none. */
-export function PhotoCredit({ player }: { player: Player }) {
-  const photo = photoOf(player);
-  if (!photo) return null;
+/** Who took the photo, and what its license allows. */
+export function PhotoCredit({ photo }: { photo: Photo }) {
   return (
     <p className={styles.credit}>
       Photo: <a href={photo.page}>{photo.by}</a>, <a href={photo.licensePage}>{photo.license}</a>,

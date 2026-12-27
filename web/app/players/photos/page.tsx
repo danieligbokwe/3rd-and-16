@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { BoardLinks } from "@/components/BoardLinks";
-import { PlayerCard } from "@/components/PlayerCard";
 import { TeamLink } from "@/components/TeamLink";
 import { teamBlock } from "@/lib/colors";
 import { teams } from "@/lib/data";
 import { pageMetadata } from "@/lib/metadata";
-import { photoOf } from "@/lib/photos";
 import { splitName } from "@/lib/player-stats";
 import { photographed, type Player } from "@/lib/players";
 import styles from "./page.module.css";
+import { PhotoCard } from "./PhotoCard";
 
 export const metadata: Metadata = pageMetadata(
   `Photos of ${photographed.length} NFL players`,
@@ -55,7 +54,7 @@ function shape(photos: number) {
   } as CSSProperties;
 }
 
-/** Every photo on the site, which is also where the small ones on other pages have their credit (D-025). */
+/** Every photo on the site, each with its credit (D-025). */
 export default function Photos() {
   return (
     <div className="wrap">
@@ -94,16 +93,9 @@ export default function Photos() {
             <h2>
               <TeamLink team={team} />
             </h2>
-            {players.map((player) => {
-              const { alt, by, page, license, licensePage } = photoOf(player)!;
-              return (
-                <PlayerCard key={player.id} player={player} colors={team.colors} alt={alt}>
-                  <p className={styles.credit}>
-                    <a href={page}>{by}</a> <a href={licensePage}>{license}</a>
-                  </p>
-                </PlayerCard>
-              );
-            })}
+            {players.map((player) => (
+              <PhotoCard key={player.id} player={player} colors={team.colors} />
+            ))}
           </section>
         ))}
       </div>

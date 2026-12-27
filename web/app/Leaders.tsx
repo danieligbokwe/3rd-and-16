@@ -1,7 +1,6 @@
 import type { CSSProperties } from "react";
 import { BigNumber, jerseyBlock } from "@/components/Jersey";
 import { PageLink } from "@/components/PageLink";
-import { PlayerFace } from "@/components/PlayerFace";
 import { PlayerLink } from "@/components/PlayerLink";
 import { TeamCode } from "@/components/TeamCode";
 import { teamPath } from "@/components/TeamLink";
@@ -86,18 +85,14 @@ function TopFive({ list }: { list: LeaderList }) {
   );
 }
 
-/** Two halves, as at the top of a player's page: the whole photo, then the words on the team's color. */
+/** Two halves, as at the top of a player's page: the jersey number, then the words. */
 function First({ player, value }: { player: Player; value: string }) {
   const team = teamByCode(player.team);
   const { first, last } = splitName(player.name);
   return (
     <div className={`lit ${styles.first}`} style={jerseyBlock(team.colors)}>
-      <span className={player.face ? styles.photoHalf : styles.numberHalf}>
-        {player.face ? (
-          <PlayerFace player={player} colors={team.colors} />
-        ) : (
-          <BigNumber number={player.number} position={player.position} colors={team.colors} />
-        )}
+      <span className={styles.number}>
+        <BigNumber number={player.number} position={player.position} colors={team.colors} />
         <HelmetSlash colors={team.colors} />
       </span>
       <PageLink

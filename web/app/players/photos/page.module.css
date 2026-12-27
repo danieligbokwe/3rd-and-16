@@ -54,14 +54,6 @@
   text-decoration: none;
 }
 
-/* Who took it, and under it the license, each with a little room for a finger */
-.credit a {
-  display: block;
-  width: fit-content;
-  padding-block: 3px;
-  color: var(--muted);
-}
-
 @media (width >= 680px) {
   .index {
     grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));

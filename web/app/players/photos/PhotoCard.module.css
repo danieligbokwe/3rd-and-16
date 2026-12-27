@@ -1,6 +1,4 @@
 .card {
-  --face: 100%;
-  --face-corners: 0;
   position: relative;
   display: flex;
   min-width: 0;
@@ -17,6 +15,15 @@
 .card:hover {
   box-shadow: var(--high);
   transform: translateY(-2px);
+}
+
+/* 1.2 to 1, the shape of every photo. The hairline gives a pale one an edge */
+.card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  outline: 1px solid var(--edge);
+  outline-offset: -1px;
 }
 
 /* The team's colors under the photo, lit from above like the bars */
@@ -71,6 +78,14 @@
 .words :not(.name) a {
   position: relative;
   z-index: 1;
+}
+
+/* Who took it, and under it the license, each with a little room for a finger */
+.credit a {
+  display: block;
+  width: fit-content;
+  padding-block: 3px;
+  color: var(--muted);
 }
 
 @media (prefers-reduced-motion: reduce) {

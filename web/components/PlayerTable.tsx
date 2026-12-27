@@ -244,7 +244,7 @@ export function PlayerTable({ board, stats, rows, teams, caption, minimum, child
                     <td className={styles.rank}>{row.stats[rankKey].rank}</td>
                     <th scope="row" className={styles.player}>
                       <div>
-                        <PlayerLink player={row} colors={rowTeam.colors} withFace />
+                        <PlayerLink player={row} colors={rowTeam.colors} />
                         <TeamCode team={rowTeam} />
                       </div>
                     </th>

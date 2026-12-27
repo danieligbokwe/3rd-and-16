@@ -17,7 +17,7 @@ export function jerseyBlock(colors: TeamColor[]): CSSProperties {
 
 /**
  * A player's number on a patch of the team's main color, with the helmet stripe beside it. It is a
- * chip beside a name in a list, or it stands in for a photo. The name says the same in words.
+ * chip beside a name in a list. The name says the same in words.
  */
 export function Jersey({ number, position, colors }: Props) {
   return (

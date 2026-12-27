@@ -7,6 +7,7 @@ import { teamLight } from "@/lib/colors";
 import { season, smallSample, teamByCode, throughWeek } from "@/lib/data";
 import { pageMetadata } from "@/lib/metadata";
 import { nicknameOf } from "@/lib/nicknames";
+import { photoOf } from "@/lib/photos";
 import { pageOf } from "@/lib/player-pages";
 import { splitName } from "@/lib/player-stats";
 import { minimumWords, positionWords } from "@/lib/player-words";
@@ -55,6 +56,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 export default async function PlayerPage(props: Props) {
   const player = await findPlayer(props);
   const page = pageOf(player);
+  const photo = photoOf(player);
   const { colors, ...team } = teamByCode(player.team);
   const [main, ...others] = shownBoards(player);
   const { minimum } = boardByKey(main);
@@ -75,7 +77,7 @@ export default async function PlayerPage(props: Props) {
 
   return (
     <div className={styles.page} style={teamLight(colors)}>
-      <PlayerBand player={player} hasCards>
+      <PlayerBand player={player} photo={photo} hasCards>
         <p className={styles.team}>
           <PageLink href={teamPath(team.slug)}>{team.name}</PageLink>{" "}
           <span>{positionWords(player.position)}</span>
@@ -101,7 +103,7 @@ export default async function PlayerPage(props: Props) {
               Ranks include every position. Small bars show each game.
               {side.length > 0 && ` Also ${listOf(side)}.`}
             </p>
-            <PhotoCredit player={player} />
+            {photo && <PhotoCredit photo={photo} />}
           </div>
         </section>
 

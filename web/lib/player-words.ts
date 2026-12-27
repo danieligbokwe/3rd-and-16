@@ -7,7 +7,6 @@ import {
   type BoardKey,
 } from "./player-stats";
 import {
-  boards,
   mainBoard,
   type Leader,
   type LeaderList,
@@ -112,19 +111,6 @@ export function leadSentence(list: LeaderList, named?: Player): string {
   if (top.length === 1) return `${top[0].player.name} leads with ${what}.`;
   // A list stops at five players, so with more than two level there may be others
   return `${top.length === 2 ? listOf(names(top)) : "Several players"} share the lead with ${what} each.`;
-}
-
-/** What a player ranks best in across the league. Several numbers can share that rank. */
-export function bestRank(player: Player) {
-  const listed = boards.filter((board) => board.players.includes(player)).map(({ key }) => key);
-  const ranked = (listed.length ? listed : [mainBoard(player)]).flatMap((board) =>
-    Object.entries(player.boards[board]!.stats)
-      // Being thrown to a lot is not something to be best at
-      .filter(([stat, { rank }]) => rank !== null && !PLAYER_STATS[board][stat].isWorkload)
-      .map(([stat, { value, rank }]) => ({ board, stat, value, rank: rank! })),
-  );
-  const rank = Math.min(...ranked.map((row) => row.rank));
-  return { rank, best: ranked.filter((row) => row.rank === rank) };
 }
 
 /** "Won 27–13", from the player's side. */
