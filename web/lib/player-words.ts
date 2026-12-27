@@ -49,9 +49,6 @@ const POSITIONS: Record<string, string> = {
 
 /** A new code shows as it is rather than stopping the weekly update. */
 export const positionWords = (code: string) => POSITIONS[code] ?? code;
-/** "cornerbacks", "free safeties". */
-export const positionPeople = (code: string) =>
-  `${positionWords(code).toLowerCase().replace(/y$/, "ie")}s`;
 
 /** "4,016 passing yards", "1 carry", "half a sack". For things that are counted, not averaged. */
 export function amount(value: number, many: string): string {

@@ -4,7 +4,7 @@ import duckdb
 import pandas as pd
 import pytest
 
-from pipeline.player_pages import GROUPS, PLACES, SPLITS, career, percentiles
+from pipeline.player_pages import GROUPS, PLACES, SPLITS, career, compare, percentiles
 from pipeline.players import BOARDS
 from pipeline.tables import PageTables, run_sql
 
@@ -52,7 +52,9 @@ def test_fields_are_those_the_site_reads(players_2026: dict, pages_2026: dict) -
     run = "lane plays share yards touchdowns yards_per_carry epa"
     assert players_2026["players"].keys() == pages_2026["players"].keys()
     for player, page in pages_2026["players"].items():
-        assert " ".join(page) == ("born draft first_season compare zones splits penalties career")
+        assert " ".join(page) == (
+            "born draft first_season compare not_compared zones splits penalties career"
+        )
         on = [board for board in players_2026["players"][player]["stats"] if board != "defense"]
         assert sorted(page["zones"]) == sorted(page["splits"]) == sorted(on)
         for board, rows in page["zones"].items():
@@ -117,6 +119,54 @@ def test_nobody_is_compared_below_the_minimum(page) -> None:
     # Garrett missed half the season, and Kamara has catches but too few carries
     assert page("Myles Garrett")["compare"] is None
     assert page("Alvin Kamara")["compare"] is None
+
+
+def test_everyone_is_compared_or_told_why_not(page, pages_2026: dict) -> None:
+    """Missing shows as blank with a reason."""
+    pages = pages_2026["players"]
+    assert not any(player["compare"] and player["not_compared"] for player in pages.values())
+    reasons = [player["not_compared"] for player in pages.values() if player["not_compared"]]
+    assert all(reason["has"] < reason["needs"] for reason in reasons)
+    # The source only says where Siran Neal lines up on kickoffs, so there is no group to compare
+    nobody = [player for player in pages.values() if not player["compare"]]
+    assert len(nobody) - len(reasons) == 1 and page("Siran Neal") in nobody
+    assert page("Siran Neal")["not_compared"] is None
+    # Pittsburgh has played 14 games, and 6.25 carries for each is 87.5
+    assert page("Rico Dowdle")["not_compared"] == {
+        "group": "RB",
+        "stat": "carries",
+        "has": 87,
+        "needs": 88,
+    }
+    garrett = page("Myles Garrett")["not_compared"]
+    assert (garrett["group"], garrett["stat"], garrett["needs"]) == ("EDGE", "snap_share", 50)
+
+
+def test_the_reason_uses_the_players_own_team_and_never_rounds_up() -> None:
+    """One team has played a game less, so its players need fewer carries."""
+    comparison = pd.DataFrame(
+        {
+            "comparison_group": ["RB", "RB", "RB", "LB", "LB"],
+            "snap_share": [None, None, None, 49.99, None],
+        },
+        index=["bye", "no bye", "no carry", "linebacker", "no count"],
+    )
+    for group in GROUPS.values():
+        comparison[[stat for stat in group.stats if stat not in comparison]] = 0.0
+    stats = pd.DataFrame(
+        {"team_games": [13, 14, 14, 14, 14], "rushing_carries": [81, 81, None, None, None]},
+        index=comparison.index,
+    ).reindex(columns=["team_games", "rushing_carries", "passing_attempts", "receiving_catches"])
+    groups, places, short = compare(stats, comparison)
+    assert not places and all(group["size"] == 0 for group in groups.values())
+    assert {player: (row["has"], row["needs"]) for player, row in short.items()} == {
+        "bye": (81, 82),
+        "no bye": (81, 88),
+        "no carry": (0, 88),
+        "linebacker": (49.9, 50),
+        # Missing stays missing
+        "no count": (None, 50),
+    }
 
 
 def test_shares_and_rates_are_worked_out_from_the_games_played() -> None:

@@ -9,6 +9,7 @@ import pytest
 from pipeline.download import PlayerFiles
 from pipeline.players import (
     BOARDS,
+    GAME_STATS,
     LEADERS,
     all_players,
     best_first,
@@ -101,9 +102,11 @@ def test_fields_are_those_the_site_reads(data: dict) -> None:
         (board, main_stat(board), 3) for board in BOARDS
     ]
     game_fields = {
-        "passing": "completions attempts yards touchdowns interceptions epa_per_play sacks_taken",
-        "rushing": "carries yards touchdowns epa_per_carry",
-        "receiving": "targets catches yards touchdowns epa_per_target",
+        "passing": "completions attempts yards touchdowns interceptions epa_per_play "
+        "sacks_taken cpoe",
+        "rushing": "carries yards touchdowns epa_per_carry first_downs runs_of_20",
+        "receiving": "targets catches yards touchdowns epa_per_target "
+        "yards_after_catch catches_of_20",
         "defense": "tackles sacks interceptions passes_defended "
         "tackles_for_loss qb_hits forced_fumbles",
     }
@@ -121,6 +124,22 @@ def test_fields_are_those_the_site_reads(data: dict) -> None:
             for board in list(game)[7:]:
                 assert board in player["stats"]
                 assert " ".join(game[board]) == game_fields[board]
+
+
+def test_every_number_of_the_season_has_its_weeks(data: dict) -> None:
+    """The small bars under each number show all of its games, and add up to it."""
+    divided_by_the_site = {
+        *("completion_rate", "yards_per_attempt", "yards_per_carry", "yards_per_catch")
+    }
+    averages = {"cpoe", "epa_per_play", "epa_per_carry", "epa_per_target"}
+    for board, stats in GAME_STATS.items():
+        assert BOARDS[board].stats.keys() - set(stats) <= divided_by_the_site
+    for player in data["players"].values():
+        for board, season in player["stats"].items():
+            games = [game[board] for game in player["weeks"] if board in game]
+            for stat in set(GAME_STATS[board]) - averages:
+                total = sum(game[stat] for game in games)
+                assert total == season[stat]["value"], (player["name"], board, stat)
 
 
 def test_full_lists_hold_those_who_qualify_best_first(data: dict) -> None:
@@ -212,6 +231,9 @@ def test_yards_after_a_lateral_count_but_make_nobody_a_receiver(
         "yards": 80,
         "touchdowns": 1,
         "epa_per_target": None,
+        "yards_after_catch": 80,
+        # The source counts every gain of 20 yards, also this one without a catch
+        "catches_of_20": 1,
     }
     # Goff took a lateral for three yards, and Flowers was once sacked on a trick play
     stats = player_stats_2026.set_index("name")
@@ -238,19 +260,21 @@ def test_plays_add_up_to_the_official_lines(
     assert official.drop(plays.index).sum().sum() == 0
 
 
-def test_passers_epa_is_the_same_everywhere(
+def test_passers_averages_are_the_same_everywhere(
     con_2026: duckdb.DuckDBPyConnection, player_games_2026: pd.DataFrame
 ) -> None:
     """player_plays feeds the weekly numbers, and qb_leaderboard the season's."""
     assert len(player_games_2026)
     leaderboard = run_sql(con_2026, "qb_leaderboard", through_week=15, min_plays=1)
     plays = con_2026.sql(
-        "select player_id, avg(passing_epa) as epa, count(passing_epa) as plays "
+        "select player_id, avg(passing_epa) as epa, count(passing_epa) as plays, "
+        "avg(passing_cpoe) as cpoe "
         "from player_plays where board = 'passing' group by player_id having count(passing_epa) > 0"
     ).df()
     both = leaderboard.merge(plays, on="player_id", how="outer", validate="one_to_one")
     assert both["epa"].to_numpy() == pytest.approx(both["epa_per_play"].to_numpy())
     assert (both["plays_x"] == both["plays_y"]).all()
+    assert both["cpoe_y"].to_numpy() == pytest.approx(both["cpoe_x"].to_numpy(), nan_ok=True)
 
 
 def test_after_week_1_nobody_is_listed_for_nothing(

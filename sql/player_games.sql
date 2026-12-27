@@ -19,6 +19,7 @@
 --     team's defensive snaps in some game, so someone who plays both ways gets both sides. Others
 --     make a tackle after a turnover, or go in to knock down one last throw.
 -- Expected points (EPA) are averages over the plays in player_plays.sql, two-point tries included.
+-- So is passing_cpoe, which is defined in qb_leaderboard.sql.
 with box_scores as (
     select *
     from read_parquet(getvariable('stats_path'))
@@ -35,9 +36,10 @@ snaps as (
     where snap_counts.game_type = 'REG' and snap_counts.week <= getvariable('through_week')
       and offense_snaps + defense_snaps + st_snaps > 0
 ),
-expected_points as (
+averages as (
     select player_id, game_id,
            avg(passing_epa) as passing_epa_per_play,
+           avg(passing_cpoe) as cpoe_from_plays,
            avg(rushing_epa) as rushing_epa_per_carry,
            avg(receiving_epa) as receiving_epa_per_target
     from player_plays
@@ -59,7 +61,7 @@ played as (
            player_id in (select player_id from defenders) as defends
     from box_scores
     full join snaps using (player_id, game_id)
-    left join expected_points using (player_id, game_id)
+    left join averages using (player_id, game_id)
 )
 select player_id, game_id, week, team, player_display_name as name, position, in_box_score,
        snap_share, defense_snaps,
@@ -71,6 +73,7 @@ select player_id, game_id, week, team, player_display_name as name, position, in
        if(threw, attempts, null) as passing_attempts,
        if(threw, sacks_suffered, null) as passing_sacks_taken,
        if(threw, passing_epa_per_play, null) as passing_epa_per_play,
+       if(threw, cpoe_from_plays, null) as passing_cpoe,
 
        if(ran, rushing_yards, null) as rushing_yards,
        if(ran, rushing_tds, null) as rushing_touchdowns,

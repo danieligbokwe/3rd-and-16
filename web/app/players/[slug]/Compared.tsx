@@ -1,9 +1,9 @@
 import type { CSSProperties } from "react";
-import { season, teamByCode, throughWeek } from "@/lib/data";
+import { season, throughWeek } from "@/lib/data";
 import { boardWith, GROUPS } from "@/lib/player-page-words";
-import { groups, type Compared as Comparison } from "@/lib/player-pages";
-import { PLAYER_STATS, splitName } from "@/lib/player-stats";
-import { minimumWords, positionPeople } from "@/lib/player-words";
+import { groups, type Compared as Comparison, type NotCompared } from "@/lib/player-pages";
+import { PLAYER_STATS, splitName, wholeNumber } from "@/lib/player-stats";
+import { minimumWords } from "@/lib/player-words";
 import { boardByKey, mainBoard, type Player } from "@/lib/players";
 import styles from "./Compared.module.css";
 import { Meanings } from "./Meanings";
@@ -16,21 +16,23 @@ const placeOf = (percentile: number) =>
   percentile < 24 ? "after" : percentile > 50 && percentile < 69 ? "after-on-phones" : "inside";
 
 /** Why a player is not compared with anyone. */
-function reason(player: Player): string {
-  const board = mainBoard(player);
-  const { minimum } = boardByKey(board);
-  const people = positionPeople(player.position);
-  if (minimum) {
-    const has = player.boards[board]!.stats[minimum.stat].value ?? 0;
-    return has < minimum.now
-      ? `It takes at least ${minimumWords(board, minimum)} to be compared with other ${people}, and ${player.name} has ${has}.`
-      : `${player.name} does not play a position we compare.`;
+function reason(player: Player, missing: NotCompared | null): string {
+  const { name } = player;
+  if (!missing) {
+    return mainBoard(player) === "defense"
+      ? `The source does not say where ${name} lines up, so there is nobody to compare with.`
+      : `${name} does not play a position we compare.`;
   }
-  // Close enough to tell: games count the same here, though teams play more snaps in some
-  const snaps = player.weeks.reduce((sum, { snap_share }) => sum + (snap_share ?? 0), 0);
-  return snaps / teamByCode(player.team).games.length < SNAPS!
-    ? `It takes ${SNAPS}% of the team’s defensive snaps this season to be compared with other ${people}, and missed games count. ${player.name} is below that.`
-    : `The source does not say where ${player.name} lines up, so there is nobody to compare with.`;
+  const { group, stat, has, needs } = missing;
+  const { people, board } = GROUPS[group];
+  if (stat !== "snap_share") {
+    const plays = PLAYER_STATS[board][stat].label.toLowerCase();
+    return `It takes at least ${wholeNumber(needs)} ${plays} to be compared with other ${people}, and ${name} has ${has}.`;
+  }
+  const rule = `It takes ${needs}% of the team’s defensive snaps this season to be compared with other ${people}, and missed games count.`;
+  return has === null
+    ? `${rule} The source has no snap count for ${name}.`
+    : `${rule} ${name} has ${has.toFixed(1)}%.`;
 }
 
 /** "with at least 196 throws". */
@@ -46,8 +48,16 @@ export const comparedTitle = (compare: Comparison | null) =>
   `Compared with other ${compare ? GROUPS[compare.group].people : "players"}`;
 
 /** Where a player stands in the group at their position, one bar for each number. */
-export function Compared({ player, compare }: { player: Player; compare: Comparison | null }) {
-  if (!compare) return <p className={`card ${styles.reason}`}>{reason(player)}</p>;
+export function Compared({
+  player,
+  compare,
+  missing,
+}: {
+  player: Player;
+  compare: Comparison | null;
+  missing: NotCompared | null;
+}) {
+  if (!compare) return <p className={`card ${styles.reason}`}>{reason(player, missing)}</p>;
 
   const { last } = splitName(player.name);
   const { people, board: main } = GROUPS[compare.group];

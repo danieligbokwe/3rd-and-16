@@ -43,6 +43,15 @@ export type Compared = {
   }[];
 };
 
+/** What it takes to be compared at a position, and how much of it the player has. */
+export type NotCompared = {
+  group: GroupKey;
+  stat: string;
+  /** Null when the source has no snap count for the player. */
+  has: number | null;
+  needs: number;
+};
+
 /** One season of a career, or all of them together. */
 export type CareerLine = { games: number } & Partial<
   Record<BoardKey, Record<string, number | null>>
@@ -55,6 +64,8 @@ type PlayerPage = {
   first_season: number | null;
   /** Null when the player has not reached the minimum to be compared. */
   compare: Compared | null;
+  /** Null when the player is compared, or plays a position without a group. */
+  not_compared: NotCompared | null;
   zones: { passing?: ThrowZone[]; receiving?: ThrowZone[]; rushing?: RunLane[] };
   splits: Partial<Record<PlayBoard, Split[]>>;
   penalties: { count: number; yards: number; types: { type: string; count: number; yards: number }[] };
@@ -118,6 +129,9 @@ function checkPage(player: Player, page: PlayerPage | undefined): PlayerPage {
     if (!groups[group]) stop(FILE, `compares ${name} with ${group}, which is not a group`);
     // This stops the build if a stat has no words
     stats.forEach(({ stat }) => boardWith(group, stat));
+  }
+  if (!page.compare && page.not_compared === undefined) {
+    stop(FILE, `does not say why ${name} is compared with nobody`);
   }
   if (!page.career.seasons.length) stop(FILE, `has no seasons for ${name}`);
   // These stop the build if a team is unknown

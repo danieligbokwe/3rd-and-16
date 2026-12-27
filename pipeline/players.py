@@ -110,8 +110,9 @@ LEADERS = {
 LEADERS_SHOWN = 5
 WEEK_BEST_SHOWN = 3
 
-# What a line for one game says
-GAME_STATS = {
+# What a line for one split of the season says. One for a season of a career has the same, without
+# expected points
+SPLIT_STATS = {
     "passing": (
         "completions",
         "attempts",
@@ -132,6 +133,14 @@ GAME_STATS = {
         "qb_hits",
         "forced_fumbles",
     ),
+}
+# A line for one game also has the rest of the board, so every number of the season has its weeks.
+# Only what the site divides by itself is left out, such as yards per carry.
+GAME_STATS = {
+    "passing": (*SPLIT_STATS["passing"], "cpoe"),
+    "rushing": (*SPLIT_STATS["rushing"], "first_downs", "runs_of_20"),
+    "receiving": (*SPLIT_STATS["receiving"], "yards_after_catch", "catches_of_20"),
+    "defense": SPLIT_STATS["defense"],
 }
 
 

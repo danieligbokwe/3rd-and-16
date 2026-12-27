@@ -118,7 +118,7 @@ export default async function PlayerPage(props: Props) {
         <Fields player={player} zones={page.zones} />
 
         <Section id="compared" title={comparedTitle(page.compare)}>
-          <Compared player={player} compare={page.compare} />
+          <Compared player={player} compare={page.compare} missing={page.not_compared} />
         </Section>
 
         {splits.length > 0 && (
