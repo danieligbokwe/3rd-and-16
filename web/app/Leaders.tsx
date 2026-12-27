@@ -55,7 +55,7 @@ const sentenceCase = (words: string) => words[0].toUpperCase() + words.slice(1);
 
 /** First place with a photo on the team's color, then the next four with bars. */
 function TopFive({ list }: { list: LeaderList }) {
-  const { board, stat, leaders } = list;
+  const { board, stat, leaders, level } = list;
   const [first, ...others] = leaders;
   return (
     <div className={`card ${styles.list}`}>
@@ -82,7 +82,7 @@ function TopFive({ list }: { list: LeaderList }) {
           );
         })}
       </ol>
-      <Level list={list} value={formatStat(board, stat, leaders.at(-1)!.value)} />
+      <Level players={level} value={formatStat(board, stat, leaders.at(-1)!.value)} />
     </div>
   );
 }
