@@ -243,9 +243,9 @@ def test_yards_after_a_lateral_count_but_make_nobody_a_receiver(
         "yards": 80,
         "touchdowns": 1,
         "epa_per_target": None,
-        "yards_after_catch": 80,
-        # The source counts every gain of 20 yards, also this one without a catch
-        "catches_of_20": 1,
+        # The source counts these yards here too, though Samuel caught nothing
+        "yards_after_catch": 0,
+        "catches_of_20": 0,
     }
     # Goff took a lateral for three yards, and Flowers was once sacked on a trick play
     stats = player_stats_2026.set_index("name")
