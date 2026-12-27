@@ -17,6 +17,7 @@ import {
 } from "@/lib/player-stats";
 import { minimumWords } from "@/lib/player-words";
 import { boardByKey, leadersOf, type LeaderList, type Player } from "@/lib/players";
+import { Level } from "./Level";
 import styles from "./page.module.css";
 
 /** One part of the game: three lists of leaders, the main one first. */
@@ -81,6 +82,7 @@ function TopFive({ list }: { list: LeaderList }) {
           );
         })}
       </ol>
+      <Level list={list} value={formatStat(board, stat, leaders.at(-1)!.value)} />
     </div>
   );
 }
