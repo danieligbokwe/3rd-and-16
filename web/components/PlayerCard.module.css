@@ -1,0 +1,84 @@
+.card {
+  --face: 100%;
+  --face-corners: 0;
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--bg);
+  box-shadow: var(--low);
+  transition:
+    transform 160ms,
+    box-shadow 160ms;
+}
+
+.card:hover {
+  box-shadow: var(--high);
+  transform: translateY(-2px);
+}
+
+/* The team's colors under the photo, lit from above like the bars */
+.stripe {
+  position: relative;
+  height: 10px;
+  flex: none;
+  box-shadow: 0 5px 9px -5px rgb(17 17 17 / 0.5);
+}
+
+.stripe::after {
+  position: absolute;
+  inset: 0;
+  background: var(--tube);
+  content: "";
+}
+
+.words {
+  padding: 11px 13px 13px;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.name {
+  display: block;
+  margin-bottom: 5px;
+  font:
+    700 24px/0.98 var(--font-display),
+    sans-serif;
+  text-decoration: none;
+}
+
+.name span {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* The whole card opens the page, and other links on it stay above that */
+.name::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: "";
+}
+
+.card:hover .name {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.words :not(.name) a {
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+
+  .card:hover {
+    transform: none;
+  }
+}

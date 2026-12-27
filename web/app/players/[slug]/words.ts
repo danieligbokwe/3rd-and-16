@@ -1,7 +1,8 @@
 import { boardWith, GROUPS } from "@/lib/player-page-words";
 import { groups, pageOf, type Compared } from "@/lib/player-pages";
 import { formatStat, hasNone, PLAYER_STATS, rankedIn } from "@/lib/player-stats";
-import { boards, mainBoard, players, type Player } from "@/lib/players";
+import { bestRank } from "@/lib/player-words";
+import { players, type Player } from "@/lib/players";
 import { listOf, ordinal } from "@/lib/words";
 
 /**
@@ -14,19 +15,6 @@ export const ENOUGH_PLAYS = 10;
 const TOP_TEN = 10;
 /** Beating this percent of the regulars at the position is something a player does well. */
 const TWO_IN_THREE = 67;
-
-/** What a player ranks best in across the league. Several numbers can share that rank. */
-function bestRank(player: Player) {
-  const listed = boards.filter((board) => board.players.includes(player)).map(({ key }) => key);
-  const ranked = (listed.length ? listed : [mainBoard(player)]).flatMap((board) =>
-    Object.entries(player.boards[board]!.stats)
-      // Being thrown to a lot is not something to be best at
-      .filter(([stat, { rank }]) => rank !== null && !PLAYER_STATS[board][stat].isWorkload)
-      .map(([stat, { value, rank }]) => ({ board, stat, value, rank: rank! })),
-  );
-  const rank = Math.min(...ranked.map((row) => row.rank));
-  return { rank, best: ranked.filter((row) => row.rank === rank) };
-}
 
 /** "ranks 3rd in the league in rushing touchdowns, with 13". */
 function rankWords(player: Player, { rank, best }: ReturnType<typeof bestRank>): string {

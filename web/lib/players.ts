@@ -118,6 +118,9 @@ export const players: Player[] = Object.entries(data.players).map(([id, raw]) =>
 );
 const byId = new Map(players.map((player) => [player.id, player]));
 
+/** Everyone with a photo. */
+export const photographed = players.filter(({ face }) => face);
+
 if (new Set(players.map(({ slug }) => slug)).size !== players.length) {
   stop(FILE, "gives two players the same address");
 }
@@ -138,6 +141,14 @@ export const boards: Board[] = BOARDS.map(({ key }) => {
 export function boardByKey(key: BoardKey): Board {
   return boards.find((board) => board.key === key)!;
 }
+
+/** The players a team's lists name: everyone on a full list or with a photo (D-026). */
+export const knownPlayers = (team: string) =>
+  players.filter(
+    (player) =>
+      player.team === team &&
+      (player.face || boards.some((board) => board.players.includes(player))),
+  );
 
 /** The front page's lists: three for each board, the main stat first. */
 export const leaderLists: LeaderList[] = data.leaders.map(({ board, stat, players: rows }) => {
