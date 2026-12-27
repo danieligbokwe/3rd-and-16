@@ -42,6 +42,9 @@ export type Compared = {
     value: number;
     /** Percent of the others in the group this beats, a tie counting as half. 100 is always best. */
     percentile: number;
+    /** Percent of the others who are really behind, and really ahead. The rest are level. */
+    beats: number;
+    trails: number;
   }[];
 };
 
@@ -129,6 +132,9 @@ function checkPage({ name }: Player, page: PlayerPage): PlayerPage {
     if (!groups[group]) stop(FILE, `compares ${name} with ${group}, which is not a group`);
     // This stops the build if a stat has no words
     stats.forEach(({ stat }) => boardWith(group, stat));
+    if (stats.some(({ beats, trails }) => beats === undefined || trails === undefined)) {
+      stop(FILE, `does not say how many others ${name} beats and trails`);
+    }
   }
   if (!page.compare && page.not_compared === undefined) {
     stop(FILE, `does not say why ${name} is compared with nobody`);

@@ -13,7 +13,10 @@ export const ENOUGH_PLAYS = 10;
 
 /** A place in the league worth opening a page with. */
 const TOP_TEN = 10;
-/** Beating this percent of the regulars at the position is something a player does well. */
+/**
+ * Beating this percent of the regulars at the position is something a player does well. A tie
+ * counts as half here, so the share in the sentence can be lower.
+ */
 const TWO_IN_THREE = 67;
 
 /** What a player ranks best in across the league. Several numbers can share that rank. */
@@ -64,20 +67,24 @@ function bestAndWorst({ group, stats }: Compared) {
   // Most linemen have no interceptions. Being one of them is not what a player is worst at
   const isTelling = ({ stat, value, percentile }: Compared["stats"][number]) =>
     percentile < 25 || !hasNone(boardWith(group, stat), stat, value);
-  const pick = (rows: Compared["stats"], percentile: number) => {
-    // Several numbers can share a percentile. A long list is cut short
-    const level = rows
-      .filter((row) => row.percentile === percentile)
+  const pick = (rows: Compared["stats"], percentile: number, by: "beats" | "trails") => {
+    // Several numbers can share a percentile. The sentence names those with the largest real share
+    const same = rows.filter((row) => row.percentile === percentile);
+    const share = Math.max(...same.map((row) => row[by]));
+    const level = same
+      .filter((row) => row[by] === share)
       .map(({ stat }) => PLAYER_STATS[boardWith(group, stat)][stat]);
     const names = level.map(({ name }) => name);
+    // A long list is cut short
     const rest = names.length - 2;
     const what = listOf(rest > 1 ? [...names.slice(0, 2), `${rest} more numbers`] : names);
-    return { percentile, what, isLowBest: level.every(({ fewestIsBest }) => fewestIsBest) };
+    const isLowBest = level.every(({ fewestIsBest }) => fewestIsBest);
+    return { percentile, share, what, isLowBest };
   };
   const telling = stats.filter(isTelling);
   return {
-    best: pick(stats, Math.max(...stats.map(({ percentile }) => percentile))),
-    worst: pick(telling, Math.min(...telling.map(({ percentile }) => percentile))),
+    best: pick(stats, Math.max(...stats.map(({ percentile }) => percentile)), "beats"),
+    worst: pick(telling, Math.min(...telling.map(({ percentile }) => percentile)), "trails"),
   };
 }
 
@@ -99,12 +106,12 @@ export function finding(player: Player): string {
   // To lead in sack rate could mean the most sacks, so there the words are lowest and highest
   if (best.percentile >= TWO_IN_THREE || best.percentile - 50 >= 50 - worst.percentile) {
     if (best.percentile < 100) {
-      return `beats ${best.percentile}% of regular ${people} in ${best.what}`;
+      return `beats ${best.share}% of regular ${people} in ${best.what}`;
     }
     return best.isLowBest ? `has the lowest ${best.what} of ${all}` : `leads ${all} in ${best.what}`;
   }
   if (worst.percentile > 0) {
-    return `trails ${100 - worst.percentile}% of regular ${people} in ${worst.what}`;
+    return `trails ${worst.share}% of regular ${people} in ${worst.what}`;
   }
   return worst.isLowBest
     ? `has the highest ${worst.what} of ${all}`
