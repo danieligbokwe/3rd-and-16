@@ -182,6 +182,9 @@ export function signed(value: number, decimals: number): string {
   return `${value > 0 ? "+" : "−"}${digits}`;
 }
 
+/** "7.8", or "−3.0" with the same minus sign. */
+export const oneDecimal = (value: number) => signed(value, 1).replace("+", "");
+
 /** A measure as text. Null means the number is not available, never zero. */
 export function formatValue(key: string, value: number | null): string {
   if (value === null) return "Not available";

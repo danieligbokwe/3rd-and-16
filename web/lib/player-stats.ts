@@ -3,7 +3,7 @@
  * Safe to use in the browser: nothing here reads a file. Keys match web/data/players.json.
  */
 
-import { EXPECTED_POINTS, signed, type Direction } from "./units";
+import { EXPECTED_POINTS, oneDecimal, signed, type Direction } from "./units";
 
 export type BoardKey = "passing" | "rushing" | "receiving" | "defense";
 
@@ -355,7 +355,7 @@ export function formatStat(board: BoardKey, stat: string, value: number | null):
       return signed(value, 1);
     case "half":
     case "average":
-      return value.toFixed(1);
+      return oneDecimal(value);
     case "count":
       return wholeNumber(value);
   }

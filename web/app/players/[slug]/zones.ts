@@ -1,6 +1,6 @@
 import { DEPTHS, LANES, SIDES } from "@/lib/player-page-words";
 import type { RunLane, Spot, ThrowZone } from "@/lib/player-pages";
-import { signed } from "@/lib/units";
+import { oneDecimal, signed } from "@/lib/units";
 import { count } from "@/lib/words";
 import { ENOUGH_PLAYS } from "./words";
 
@@ -43,7 +43,7 @@ export function laneWords({ lane, plays, share, yards_per_carry: yards }: RunLan
   const place = find(LANES, lane).label;
   if (yards === null) return `${place}: no runs`;
   const how = againstLeague(look(plays, yards, usual), usual.toFixed(1));
-  return `${place}: ${yards.toFixed(1)} yards per carry, ${how}. ${shareWords(plays, share)} of the runs`;
+  return `${place}: ${oneDecimal(yards)} yards per carry, ${how}. ${shareWords(plays, share)} of the runs`;
 }
 
 /** The part of the field with enough plays that is furthest above the league, if any is. */
