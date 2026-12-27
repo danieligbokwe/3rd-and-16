@@ -38,6 +38,7 @@ def connect(plays_path: Path) -> duckdb.DuckDBPyConnection:
     """Open a database where the trimmed plays can be queried as `plays`."""
     con = duckdb.connect()
     con.read_parquet(plays_path.as_posix()).create_view("plays")
+    con.execute((SQL_DIR / "box_score_rules.sql").read_text(encoding="utf-8"))
     return con
 
 
