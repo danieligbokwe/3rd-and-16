@@ -1,0 +1,12 @@
+method,input,points_per_unit,average_points
+points,home_edge,2.0637,2.0268
+points,points_edge,1.2166,4.3587
+unit_scores,home_edge,1.6752,1.6452
+unit_scores,unit_offensive_line_edge,0.1472,2.5463
+unit_scores,unit_pass_rush_edge,0.0516,0.8399
+unit_scores,unit_defensive_front_edge,-0.0406,0.6765
+unit_scores,unit_secondary_edge,0.031,0.5232
+unit_scores,unit_defense_edge,0.0856,1.4385
+quarterback,home_edge,2.0772,2.04
+quarterback,points_edge,1.2197,4.37
+quarterback,passer_edge,28.47,1.0574
