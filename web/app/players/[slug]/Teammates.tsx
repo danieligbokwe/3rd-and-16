@@ -2,7 +2,7 @@ import { PlayerLink } from "@/components/PlayerLink";
 import { TeamLink } from "@/components/TeamLink";
 import { teamByCode } from "@/lib/data";
 import { positionWords } from "@/lib/player-words";
-import { boards, players, type Player } from "@/lib/players";
+import { hasPlaces, players, type Player } from "@/lib/players";
 import styles from "./Teammates.module.css";
 
 /** Players who share a meeting room, whatever the exact name of their position. */
@@ -20,16 +20,14 @@ const ROOMS: Record<string, string> = {
 };
 const room = ({ position }: Player) => ROOMS[position] ?? position;
 
-const listed = new Set(boards.flatMap((board) => board.players));
-
 /**
- * The others on the team who are on one of the full lists, those at the same position first. Everyone
- * who has played has a page (D-026), and a whole team would be a list of fifty.
+ * The others on the team who are ranked at something, those at the same position first. Everyone who
+ * has played has a page (D-026), and a whole team would be a list of fifty.
  */
 export function Teammates({ player }: { player: Player }) {
   const team = teamByCode(player.team);
   const others = players.filter(
-    (one) => one !== player && one.team === player.team && listed.has(one),
+    (one) => one !== player && one.team === player.team && hasPlaces(one),
   );
   const same = others.filter((one) => room(one) === room(player));
   const rest = others

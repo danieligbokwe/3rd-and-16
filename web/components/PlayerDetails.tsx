@@ -2,7 +2,7 @@ import type { TeamIdentity } from "@/lib/data";
 import { formatStat, PLAYER_STATS, playerPath, statId, type BoardKey } from "@/lib/player-stats";
 import { PageLink } from "./PageLink";
 import styles from "./PlayerDetails.module.css";
-import type { PlayerRow } from "./PlayerTable";
+import type { PlayerRow } from "./PlayerTableRow";
 import { Rank } from "./Rank";
 import { TeamLink } from "./TeamLink";
 
@@ -13,16 +13,16 @@ export function PlayerDetails({ board, stats, player, team }: Props) {
   return (
     <div className={styles.details}>
       <dl className={styles.stats}>
-        {stats.map((key) => {
-          const { value, rank } = player.stats[key];
+        {stats.map((key, i) => {
+          const rank = player.ranks?.[i];
           return (
             <div key={key}>
               <dt>
                 <a href={`#${statId(board, key)}`}>{PLAYER_STATS[board][key].label}</a>
               </dt>
               <dd>
-                {formatStat(board, key, value)}
-                {rank !== null && <Rank rank={rank} colors={team.colors} />}
+                {formatStat(board, key, player.values[i])}
+                {rank && <Rank rank={rank} colors={team.colors} />}
               </dd>
             </div>
           );

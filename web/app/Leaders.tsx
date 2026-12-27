@@ -14,6 +14,7 @@ import {
   PLAYER_STATS,
   playerPath,
   splitName,
+  wholeNumber,
 } from "@/lib/player-stats";
 import { minimumWords } from "@/lib/player-words";
 import { boardByKey, leadersOf, type LeaderList, type Player } from "@/lib/players";
@@ -30,7 +31,7 @@ export function Leaders({ board }: { board: (typeof BOARDS)[number] }) {
       <div className={styles.boardTop}>
         <h2 id={`${key}-title`}>{label}</h2>
         <PageLink href={boardPath(key)}>
-          All {players.length} {people}
+          All {wholeNumber(players.length)} {people}
         </PageLink>
       </div>
       <div className={styles.lists}>

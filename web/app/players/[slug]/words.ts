@@ -1,7 +1,7 @@
 import { boardWith, GROUPS } from "@/lib/player-page-words";
 import { groups, pageOf, type Compared } from "@/lib/player-pages";
 import { formatStat, hasNone, PLAYER_STATS, rankedIn } from "@/lib/player-stats";
-import { boards, mainBoard, players, type Player } from "@/lib/players";
+import { mainBoard, players, rankedOn, type Player } from "@/lib/players";
 import { listOf, ordinal } from "@/lib/words";
 import { tooFewWords } from "./unranked";
 
@@ -18,8 +18,8 @@ const TWO_IN_THREE = 67;
 
 /** What a player ranks best in across the league. Several numbers can share that rank. */
 function bestRank(player: Player) {
-  const listed = boards.filter((board) => board.players.includes(player)).map(({ key }) => key);
-  const ranked = (listed.length ? listed : [mainBoard(player)]).flatMap((board) =>
+  const on = rankedOn(player);
+  const ranked = (on.length ? on : [mainBoard(player)]).flatMap((board) =>
     Object.entries(player.boards[board]!.stats)
       // Being thrown to a lot is not something to be best at, and neither is having none
       .filter(

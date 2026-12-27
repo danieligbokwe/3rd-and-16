@@ -8,8 +8,10 @@
 .number {
   flex: none;
   width: var(--number);
+  padding-right: 6px;
   font-size: 18px;
   font-weight: 600;
+  text-align: right;
 }
 
 /* The darker left edge is zero */

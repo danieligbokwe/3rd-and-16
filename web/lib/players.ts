@@ -7,14 +7,14 @@ export type Stat = {
   value: number | null;
   /**
    * League rank, 1 is best. Null when the player has not reached the minimum to be ranked, and
-   * for everything a player on no list has done.
+   * for everything done by a player who is ranked on no list.
    */
   rank: number | null;
 };
 
 /** One player's numbers on one board. */
 export type BoardStats = {
-  /** Reached the board's minimum. On defense, which has none, on one of our lists. */
+  /** Reached the board's minimum. On defense, which has none, ranked on one of our lists. */
   qualified: boolean;
   stats: Record<string, Stat>;
 };
@@ -58,16 +58,19 @@ export type Player = {
   readonly weeks: PlayerGame[];
 };
 
-/** What it takes to be listed: so many throws, carries or catches for each game the team has played. */
+/** What it takes to be ranked: so many throws, carries or catches for each game the team has played. */
 export type Minimum = { stat: string; per_team_game: number; now: number };
 
-/** A full list of players, best first by its main stat. */
+/** A full list of players. */
 export type Board = {
   key: BoardKey;
   minimum: Minimum | null;
   /** In column order. The first is the main one. */
   stats: string[];
+  /** Everyone with numbers on it, in no order. */
   players: Player[];
+  /** Those with the minimum, or a place in the top 25 on defense. Best first by the main stat. */
+  ranked: Player[];
 };
 
 export type Leader = { player: Player; value: number; rank: number };
@@ -153,12 +156,20 @@ export const boards: Board[] = BOARDS.map(({ key }) => {
   const board = data.boards.find((one) => one.key === key);
   if (!board?.players.length) stop(FILE, `has no ${key} list`);
   checkWords(key, board.stats);
-  return { ...board, players: board.players.map(playerById) };
+  return {
+    ...board,
+    players: players.filter((player) => player.boards[key]),
+    ranked: board.players.map(playerById),
+  };
 });
 
 export function boardByKey(key: BoardKey): Board {
   return boards.find((board) => board.key === key)!;
 }
+
+/** The lists that a player has the minimum for. */
+export const rankedOn = (player: Player): BoardKey[] =>
+  boards.filter(({ ranked }) => ranked.includes(player)).map(({ key }) => key);
 
 /** The front page's lists: three for each board, the main stat first. */
 export const leaderLists: LeaderList[] = data.leaders.map(({ board, stat, players: rows, level }) => {
@@ -200,16 +211,16 @@ const FIRST_JOB: Record<string, BoardKey> = {
 
 /** The board a player belongs to first: a quarterback who also qualifies as a runner is a passer. */
 export function mainBoard(player: Player): BoardKey {
-  const listed = boards.filter((board) => board.players.includes(player)).map(({ key }) => key);
+  const ranked = rankedOn(player);
   const job = FIRST_JOB[player.position];
-  // A running back can make only the receiving list and is still a runner first. Someone who plays
-  // both ways is listed with the defenders
-  if (job && player.boards[job] && !listed.includes("defense")) return job;
-  // Most players are on no full list. A cornerback with one run on a trick play is a defender
+  // A running back can be ranked only as a receiver and is still a runner first. Someone who plays
+  // both ways is with the defenders
+  if (job && player.boards[job] && !ranked.includes("defense")) return job;
+  // Most players are ranked nowhere. A cornerback with one run on a trick play is a defender
   const boardsOf = Object.keys(player.boards) as BoardKey[];
-  return listed[0] ?? (player.boards.defense ? "defense" : boardsOf[0]);
+  return ranked[0] ?? (player.boards.defense ? "defense" : boardsOf[0]);
 }
 
-/** Whether the player has a place in the league at anything, which takes being on a list. */
+/** Whether the player has a place in the league at anything, which takes being ranked on a list. */
 export const hasPlaces = ({ boards: own }: Player) =>
   Object.values(own).some(({ stats }) => Object.values(stats).some(({ rank }) => rank !== null));

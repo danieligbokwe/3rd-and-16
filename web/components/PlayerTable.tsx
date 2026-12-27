@@ -1,62 +1,41 @@
 "use client";
 
-import { Fragment, useRef, useState, type ReactNode } from "react";
+import { Fragment, useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import type { TeamIdentity } from "@/lib/data";
+import { inOrder } from "@/lib/player-order";
 import {
   bestFirst,
   BOARDS,
-  formatStat,
   PLAYER_STATS,
   rankedIn,
+  ranksEveryone,
+  wholeNumber,
   type BoardKey,
 } from "@/lib/player-stats";
-import type { Stat } from "@/lib/players";
 import type { Direction } from "@/lib/units";
 import { ordinal } from "@/lib/words";
+import { Choices } from "./Choices";
 import { PageLink } from "./PageLink";
-import { PlayerDetails } from "./PlayerDetails";
-import { PlayerLink, type PlayerIdentity } from "./PlayerLink";
 import styles from "./PlayerTable.module.css";
+import { mainClass, PlayerTableRow, statClass, TABLET_STATS, type PlayerRow } from "./PlayerTableRow";
 import shared from "./ranking.module.css";
-import { StatBar, statScale, StatScaleLabels } from "./StatBar";
-import { TeamCode } from "./TeamCode";
+import { statScale, StatScaleLabels } from "./StatBar";
 import { teamPath } from "./TeamLink";
+import { useChoiceParam, useSortParam, useTeamParam } from "./useAddress";
+import { useLongList } from "./useLongList";
 import { useScreen } from "./useScreen";
-import { useSortParam, useTeamParam } from "./useAddress";
 
-/** One player on a full list. `team` is a code, so the 32 teams are sent to the browser only once. */
-export type PlayerRow = PlayerIdentity & { team: string; stats: Record<string, Stat> };
-
-/** A long list opens with this many players. One that is only a little longer is shown whole. */
-const FIRST_ROWS = 25;
-const SPARE_ROWS = 10;
-/** Stats a tablet has room for beside the main one, as well as the one the list is sorted by. */
-const TABLET_STATS = 2;
 /** Rank, player, one number and the details button are on every screen. */
 const ALWAYS = 4;
+/** With more stats than this, a wide screen has less room for names and bars. */
+const ROOMY_STATS = 8;
 
-type Sort = { key: string; direction: Direction };
+/** Who is on the list. It opens with the first. */
+const VIEWS = ["everyone", "ranked"];
 
 /** Names run from A to Z, and stats start with the best. */
 const firstOrder = (board: BoardKey, key: string): Direction =>
   key === "name" ? "ascending" : bestFirst(board, key);
-
-function sortRows(rows: PlayerRow[], { key, direction }: Sort, board: BoardKey, main: string) {
-  const sign = direction === "ascending" ? 1 : -1;
-  if (key === "name") return [...rows].sort((a, b) => sign * a.name.localeCompare(b.name));
-
-  const bestIsFirst = direction === bestFirst(board, key);
-  return [...rows].sort((a, b) => {
-    const [x, y] = [a.stats[key], b.stats[key]];
-    // Missing numbers go last whichever way the table is sorted
-    if (x.value === null || y.value === null)
-      return Number(x.value === null) - Number(y.value === null);
-    // Two averages can look the same once rounded. The ranks still know which is better
-    const byRank = ((x.rank ?? 0) - (y.rank ?? 0)) * (bestIsFirst ? 1 : -1);
-    const byMain = (b.stats[main].value ?? 0) - (a.stats[main].value ?? 0);
-    return sign * (x.value - y.value) || byRank || byMain;
-  });
-}
 
 type Props = {
   board: BoardKey;
@@ -64,19 +43,25 @@ type Props = {
   stats: string[];
   rows: PlayerRow[];
   teams: TeamIdentity[];
-  /** Season, week and who is listed. */
-  caption: string;
-  /** What to say when a team has nobody on the list. */
+  /** Season and week. */
+  when: string;
+  /** What it takes to be ranked, "at least 196 throws", and the rest of that sentence. */
   minimum: string;
+  reason?: string;
+  /** Where the players without a rank start in an average: "Fewer than 196 throws". */
+  tooFew?: string;
   /** Shown just above the table. */
   children?: ReactNode;
 };
 
-export function PlayerTable({ board, stats, rows, teams, caption, minimum, children }: Props) {
-  const { label, people, person } = BOARDS.find(({ key }) => key === board)!;
+/** Everyone at one part of the game, or only those with enough plays to be ranked. */
+export function PlayerTable(props: Props) {
+  const { board, stats, rows, teams, when, minimum, reason, tooFew, children } = props;
+  const { label, people, person, everyone } = BOARDS.find(({ key }) => key === board)!;
   const [main, ...others] = stats;
   const words = PLAYER_STATS[board];
   const screen = useScreen();
+  const [view, setView] = useChoiceParam("show", VIEWS);
   const [param, setTeam] = useTeamParam();
   const team = teams.find((one) => one.team === param);
   const columns = ["name", ...stats].map((key) => ({ key, bestFirst: firstOrder(board, key) }));
@@ -84,55 +69,58 @@ export function PlayerTable({ board, stats, rows, teams, caption, minimum, child
   // The bars grow out from zero once, on load, and not again after a sort
   const [intro, setIntro] = useState(true);
   const [open, setOpen] = useState<string[]>([]);
-  const [showAll, setShowAll] = useState(rows.length <= FIRST_ROWS + SPARE_ROWS);
   const body = useRef<HTMLTableSectionElement>(null);
 
-  const scale = statScale(rows.map((row) => row.stats[main].value ?? 0));
-  // Sorted by name, the rank still belongs to the main stat
-  const rankKey = sortKey === "name" ? main : sortKey;
-  const sorted = sortRows(rows, { key: sortKey, direction }, board, main).filter(
-    (row) => !team || row.team === team.team,
-  );
-  const shown = showAll || team ? sorted : sorted.slice(0, FIRST_ROWS);
-  const best = sorted
-    .filter((row) => row.stats[rankKey].rank !== null)
-    .sort((a, b) => a.stats[rankKey].rank! - b.stats[rankKey].rank!)[0];
+  const scale = useMemo(() => statScale(rows.map(({ values }) => values[0] ?? 0)), [rows]);
+  const ranked = useMemo(() => rows.filter(({ ranks }) => ranks), [rows]);
+  const sorted = stats.indexOf(sortKey);
+  // One lucky throw must not lead the league in an average
+  const rankedFirst = sorted >= 0 && !ranksEveryone(board, sortKey);
+  const list = useMemo(() => {
+    const order = {
+      by: sorted < 0 ? ("name" as const) : sorted,
+      direction,
+      best: stats.map((key) => bestFirst(board, key)),
+      rankedFirst,
+    };
+    const chosen = view === "ranked" ? ranked : rows;
+    return inOrder(team ? chosen.filter((row) => row.team === team.team) : chosen, order);
+  }, [board, direction, ranked, rankedFirst, rows, sorted, stats, team, view]);
 
-  const isExtra = others.includes(sortKey);
-  const extras = {
-    phone: 0,
-    tablet: TABLET_STATS + (others.indexOf(sortKey) >= TABLET_STATS ? 1 : 0),
-    desktop: others.length,
-  }[screen];
+  const { shown, hasMore, showAll } = useLongList(list);
+  const firstTooFew = rankedFirst ? shown.findIndex(({ ranks }) => !ranks) : -1;
+
+  // Sorted by name, the rank still belongs to the main stat
+  const rankKey = sorted < 0 ? main : sortKey;
+  const rankOf = ({ ranks }: PlayerRow) => ranks?.[stats.indexOf(rankKey)];
+  const [best] = team ? list.filter(rankOf).sort((a, b) => rankOf(a)! - rankOf(b)!) : [];
+
+  const width =
+    ALWAYS +
+    { phone: 0, tablet: TABLET_STATS + (sorted > TABLET_STATS ? 1 : 0), desktop: others.length }[
+      screen
+    ];
 
   function pickSort(key: string) {
+    // The headings stay in reach further down, but a new order is read from the top
+    const table = body.current!.closest("table")!;
+    if (table.getBoundingClientRect().top < 0) table.scrollIntoView();
     sortBy(key);
     setIntro(false);
   }
 
-  function toggle(slug: string) {
+  const toggle = useCallback((slug: string) => {
     setOpen((now) => (now.includes(slug) ? now.filter((s) => s !== slug) : [...now, slug]));
-  }
+  }, []);
 
   function showRest() {
-    setShowAll(true);
+    showAll();
     setIntro(false);
     // The button is about to disappear, so a keyboard carries on from the first new player
     requestAnimationFrame(() =>
-      body.current?.querySelectorAll<HTMLElement>("th a:first-child")[FIRST_ROWS]?.focus(),
+      body.current?.querySelectorAll<HTMLElement>("th a:first-child")[shown.length]?.focus(),
     );
   }
-
-  /** Stats beyond the first few show on a small screen only while the list is sorted by them. */
-  function statClass(key: string) {
-    const names = [shared.measure, styles.stat];
-    if (key === sortKey) names.push(styles.sorted);
-    else names.push(shared.wide);
-    if (key !== sortKey && others.indexOf(key) >= TABLET_STATS) names.push(styles.widest);
-    return names.join(" ");
-  }
-
-  const mainClass = `${shared.score} ${styles.main}`;
 
   const heading = (key: string, text: string) => (
     <button type="button" onClick={() => pickSort(key)}>
@@ -169,17 +157,30 @@ export function PlayerTable({ board, stats, rows, teams, caption, minimum, child
             <option value="name">Player</option>
           </select>
         </label>
+        <div className={styles.who}>
+          <Choices
+            label="Who is on the list"
+            name="show"
+            options={[
+              { key: "everyone", label: `Everyone ${wholeNumber(rows.length)}` },
+              { key: "ranked", label: `Ranked ${wholeNumber(ranked.length)}` },
+            ]}
+            chosen={view}
+            onChoose={setView}
+          />
+        </div>
         <div className={shared.answer} aria-live="polite">
           {team && (
             <>
               <p>
-                {!sorted.length && `No ${team.nickname} ${person} is listed. ${minimum}`}
-                {best && (
+                {best ? (
                   <>
-                    <strong>{best.name}</strong> ranks {ordinal(best.stats[rankKey].rank!)} in{" "}
+                    <strong>{best.name}</strong> ranks {ordinal(rankOf(best)!)} in{" "}
                     {rankedIn(board, rankKey)}
-                    {sorted.length > 1 && `, best of ${sorted.length} ${team.nickname} listed`}.
+                    {list.length > 1 && `, best of ${list.length} ${team.nickname}`}.
                   </>
+                ) : (
+                  `No ${team.nickname} ${person} is ranked in ${rankedIn(board, rankKey)}. It takes ${minimum}.`
                 )}
               </p>
               <PageLink href={teamPath(team.slug)}>All {team.nickname} stats</PageLink>
@@ -194,10 +195,12 @@ export function PlayerTable({ board, stats, rows, teams, caption, minimum, child
         <table
           className={`${shared.table} ${styles.table}`}
           data-intro={intro}
-          data-phone-extra={isExtra}
+          data-phone-extra={sorted > 0}
+          data-full={stats.length > ROOMY_STATS}
         >
           <caption>
-            {caption} Rank is for the column the list is sorted by.{" "}
+            {when} Everyone: {everyone}. Ranked: {minimum}
+            {reason}. Ranks go by the sorted column.{" "}
             <a className={shared.phoneMeanings} href="#numbers">
               What the numbers mean
             </a>
@@ -214,8 +217,13 @@ export function PlayerTable({ board, stats, rows, teams, caption, minimum, child
                 {heading(main, words[main].label)}
                 <StatScaleLabels scale={scale} />
               </th>
-              {others.map((key) => (
-                <th key={key} scope="col" className={statClass(key)} aria-sort={sortState(key)}>
+              {others.map((key, i) => (
+                <th
+                  key={key}
+                  scope="col"
+                  className={statClass(i + 1, sorted)}
+                  aria-sort={sortState(key)}
+                >
                   {heading(key, words[key].label)}
                 </th>
               ))}
@@ -225,69 +233,33 @@ export function PlayerTable({ board, stats, rows, teams, caption, minimum, child
             </tr>
           </thead>
           <tbody ref={body}>
-            {shown.map((row) => {
-              const isOpen = open.includes(row.slug);
-              const detailsId = `details-${row.slug}`;
-              const rowTeam = teams.find((one) => one.team === row.team)!;
-              const { value } = row.stats[main];
-              return (
-                <Fragment key={row.slug}>
-                  {/* The names are links. Anywhere else on the row opens the details, so a thumb
-                    cannot miss. For keyboards and screen readers the button at the end does the
-                    same job, and its click reaches the row. */}
-                  <tr
-                    className={shared.row}
-                    onClick={(event) => {
-                      if (!(event.target as Element).closest("a")) toggle(row.slug);
-                    }}
-                  >
-                    <td className={styles.rank}>{row.stats[rankKey].rank}</td>
-                    <th scope="row" className={styles.player}>
-                      <div>
-                        <PlayerLink player={row} colors={rowTeam.colors} />
-                        <TeamCode team={rowTeam} />
-                      </div>
-                    </th>
-                    <td className={mainClass}>
-                      <StatBar value={value ?? 0} scale={scale} colors={rowTeam.colors}>
-                        {formatStat(board, main, value)}
-                      </StatBar>
-                    </td>
-                    {others.map((key) => (
-                      <td key={key} className={statClass(key)}>
-                        {formatStat(board, key, row.stats[key].value)}
-                      </td>
-                    ))}
-                    <td className={`${shared.more} ${styles.more}`}>
-                      <button
-                        type="button"
-                        aria-expanded={isOpen}
-                        aria-controls={isOpen ? detailsId : undefined}
-                      >
-                        <span className="sr-only">{row.name} details</span>
-                        <svg viewBox="0 0 12 12" aria-hidden="true">
-                          <path d="M2 4l4 4 4-4" />
-                        </svg>
-                      </button>
-                    </td>
+            {shown.map((row, i) => (
+              <Fragment key={row.slug}>
+                {i === firstTooFew && (
+                  <tr className={styles.tooFew}>
+                    <td colSpan={width}>{tooFew}</td>
                   </tr>
-                  {isOpen && (
-                    <tr id={detailsId} className={shared.details}>
-                      <td colSpan={ALWAYS + extras}>
-                        <PlayerDetails board={board} stats={stats} player={row} team={rowTeam} />
-                      </td>
-                    </tr>
-                  )}
-                </Fragment>
-              );
-            })}
+                )}
+                <PlayerTableRow
+                  row={row}
+                  board={board}
+                  stats={stats}
+                  team={teams.find((one) => one.team === row.team)!}
+                  scale={scale}
+                  sorted={sorted}
+                  columns={open.includes(row.slug) ? width : 0}
+                  onToggle={toggle}
+                />
+              </Fragment>
+            ))}
           </tbody>
         </table>
       </div>
 
-      {shown.length < sorted.length && (
+      {hasMore && (
         <button type="button" className={`wide-button ${styles.rest}`} onClick={showRest}>
-          Show all {sorted.length} {people}
+          Show all {wholeNumber(list.length)} {view === "ranked" && "ranked "}
+          {people}
         </button>
       )}
     </section>
