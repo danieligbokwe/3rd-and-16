@@ -20,38 +20,42 @@ function bestRank(player: Player) {
   const listed = boards.filter((board) => board.players.includes(player)).map(({ key }) => key);
   const ranked = (listed.length ? listed : [mainBoard(player)]).flatMap((board) =>
     Object.entries(player.boards[board]!.stats)
-      // Being thrown to a lot is not something to be best at
-      .filter(([stat, { rank }]) => rank !== null && !PLAYER_STATS[board][stat].isWorkload)
+      // Being thrown to a lot is not something to be best at, and neither is having none
+      .filter(
+        ([stat, { value, rank }]) =>
+          rank !== null && !PLAYER_STATS[board][stat].isWorkload && !hasNone(board, stat, value),
+      )
       .map(([stat, { value, rank }]) => ({ board, stat, value, rank: rank! })),
   );
   const rank = Math.min(...ranked.map((row) => row.rank));
   return { rank, best: ranked.filter((row) => row.rank === rank) };
 }
 
-/** "ranks 3rd in the league in rushing touchdowns, with 13". */
+/** "ranks 3rd in the league in rushing touchdowns, with 13", or "shares 3rd place" with others. */
 function rankWords(player: Player, { rank, best }: ReturnType<typeof bestRank>): string {
   if (!best.length) return "has not played enough to be ranked";
 
-  const label = ({ board, stat }: (typeof best)[number]) => rankedIn(board, stat);
-  const [{ board, stat, value }] = best;
+  const labels = (some: typeof best) =>
+    listOf(some.map(({ board, stat }) => rankedIn(board, stat)));
   // "9 sacks" in a sentence, though a table says 9.0
-  const only =
-    best.length > 1 ? "" : `, with ${formatStat(board, stat, value).replace(/\.0$/, "")}`;
-  if (rank > 1) {
-    return `ranks ${ordinal(rank)} in the league in ${listOf(best.slice(0, 2).map(label))}${only}`;
-  }
+  const only = ([one, ...more]: typeof best) =>
+    more.length ? "" : `, with ${formatStat(one.board, one.stat, one.value).replace(/\.0$/, "")}`;
 
-  const isShared = (one: (typeof best)[number]) =>
-    players.some(
-      (other) => other !== player && other.boards[one.board]?.stats[one.stat]?.rank === 1,
-    );
-  const alone = best.filter((one) => !isShared(one)).map(label);
-  const shared = best.filter(isShared).map(label);
+  const isShared = ({ board, stat }: (typeof best)[number]) =>
+    players.some((other) => other !== player && other.boards[board]?.stats[stat]?.rank === rank);
+  const alone = best.filter((one) => !isShared(one));
+  const shared = best.filter(isShared);
+  if (rank > 1) {
+    // A place held alone says more than one shared with others
+    const named = (alone.length ? alone : shared).slice(0, 2);
+    const place = alone.length ? `ranks ${ordinal(rank)}` : `shares ${ordinal(rank)} place`;
+    return `${place} in the league in ${labels(named)}${only(named)}`;
+  }
   const claims = [
-    alone.length && `leads the league in ${listOf(alone)}`,
-    shared.length && `shares the ${alone.length ? "" : "league "}lead in ${listOf(shared)}`,
+    alone.length && `leads the league in ${labels(alone)}`,
+    shared.length && `shares the ${alone.length ? "" : "league "}lead in ${labels(shared)}`,
   ].filter(Boolean);
-  return `${claims.join(", and ")}${only}`;
+  return `${claims.join(", and ")}${only(best)}`;
 }
 
 /** What a player has done best and worst of the numbers their position is compared on. */
