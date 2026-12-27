@@ -1,7 +1,9 @@
+import { cache } from "react";
 import { load, season, stop, teamByCode, throughWeek } from "./data";
+import { ownFile } from "./player-files";
 import { boardWith, GROUPS, LANES, SPLITS, ZONES, type GroupKey } from "./player-page-words";
 import type { BoardKey } from "./player-stats";
-import { boardByKey, players, type Player } from "./players";
+import { boardByKey, type Player } from "./players";
 
 // What only a player's own page shows. The front page and the lists never load this file.
 
@@ -43,18 +45,30 @@ export type Compared = {
   }[];
 };
 
+/** What it takes to be compared at a position, and how much of it the player has. */
+export type NotCompared = {
+  group: GroupKey;
+  stat: string;
+  /** Null when the source has no snap count for the player. */
+  has: number | null;
+  needs: number;
+};
+
 /** One season of a career, or all of them together. */
 export type CareerLine = { games: number } & Partial<
   Record<BoardKey, Record<string, number | null>>
 >;
 
-type PlayerPage = {
+export type PlayerPage = {
   born: string | null;
   /** Null when no team drafted the player. `pick` counts from the start of the draft. */
   draft: { year: number; round: number; pick: number; team: string } | null;
   first_season: number | null;
   /** Null when the player has not reached the minimum to be compared. */
   compare: Compared | null;
+  /** Null when the player is compared, or plays a position without a group. */
+  not_compared: NotCompared | null;
+  /** Only for boards on which the player has done something, as are the splits. */
   zones: { passing?: ThrowZone[]; receiving?: ThrowZone[]; rushing?: RunLane[] };
   splits: Partial<Record<PlayBoard, Split[]>>;
   penalties: { count: number; yards: number; types: { type: string; count: number; yards: number }[] };
@@ -77,7 +91,6 @@ type PagesFile = {
     receiving: (Spot & { share: number; epa: number })[];
     rushing: { lane: string; share: number; yards_per_carry: number; epa: number }[];
   };
-  players: Record<string, PlayerPage>;
 };
 
 const FILE = "player_pages.json";
@@ -106,9 +119,7 @@ function checkField(who: string, { passing, receiving, rushing }: PlayerPage["zo
   }
 }
 
-function checkPage(player: Player, page: PlayerPage | undefined): PlayerPage {
-  const { name } = player;
-  if (!page) stop(FILE, `has nothing for ${name}`);
+function checkPage({ name }: Player, page: PlayerPage): PlayerPage {
   checkField(name, page.zones);
   for (const { key } of Object.values(page.splits).flat()) {
     if (!SPLITS[key]) throw new Error(`lib/player-page-words.ts has no words for the ${key} split`);
@@ -118,6 +129,9 @@ function checkPage(player: Player, page: PlayerPage | undefined): PlayerPage {
     if (!groups[group]) stop(FILE, `compares ${name} with ${group}, which is not a group`);
     // This stops the build if a stat has no words
     stats.forEach(({ stat }) => boardWith(group, stat));
+  }
+  if (!page.compare && page.not_compared === undefined) {
+    stop(FILE, `does not say why ${name} is compared with nobody`);
   }
   if (!page.career.seasons.length) stop(FILE, `has no seasons for ${name}`);
   // These stop the build if a team is unknown
@@ -138,8 +152,5 @@ for (const key of Object.keys(groups) as GroupKey[]) {
 }
 checkField("the league", league as unknown as PlayerPage["zones"]);
 
-const pages = new Map(
-  players.map((player) => [player, checkPage(player, data.players[player.id])]),
-);
-
-export const pageOf = (player: Player): PlayerPage => pages.get(player)!;
+/** What only this player's page shows. A mistake in it stops the build at this page. */
+export const pageOf = cache((player: Player) => checkPage(player, ownFile(player.id)));

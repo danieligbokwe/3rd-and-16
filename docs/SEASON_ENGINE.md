@@ -2,7 +2,7 @@
 
 The current season is the site. Every page opens on it. Older seasons, back to 2013, sit behind a season picker as an archive.
 
-**Built so far:** finding the season and week, downloading and trimming the sources, the checks marked "built" below, and writing the site's data files. The rest of this page is the plan.
+**Built so far:** finding the season and week, downloading and trimming the sources, the checks marked "built" below, writing the site's data files, and one command that does it all and rebuilds the pages. The rest of this page is the plan.
 
 ## No year is ever typed in
 
@@ -34,17 +34,24 @@ Source timing: play-by-play and player stats refresh nightly; FTN charting and P
 
 A week counts once everything the site needs for it is there. Until then the update stops and the last good pages stay up. Pro Football Reference decides how long that takes, because both the pressure numbers and the snap counts come from there.
 
+Until this runs on GitHub, one command updates the site on one computer: `uv run python -m pipeline.update`. It finds the week, downloads this season's files again, checks them, writes the data and rebuilds the pages. When a download, a check or the build fails, it says why, and the site keeps the data and pages it had.
+
+A game's score shows from the day after it was played, in the Games tab and on both team pages. It counts in records, stats and scores once every game of its week is final.
+
 ## What it writes
 
-`uv run python -m pipeline.site_data` writes five files to `web/data/`, all from the same season and week. If one fails, none of them changes.
+`uv run python -m pipeline.site_data` writes five files and one folder to `web/data/`, all from the same season and week. If one fails, none of them changes.
 
 | File | What is in it | Sources besides play-by-play and the schedule |
 |---|---|---|
 | `rankings.json` | Unit scores and ranks, with weekly trends | Pressure from Pro Football Reference |
 | `teams.json` | Every team's stats, scores and results | The same |
 | `games.json` | Every game: when, the score, the betting favorite and the biggest mismatch | Unit scores |
-| `players.json` | Leaders, full lists, and each listed player's season and games | Weekly player stats, rosters, snap counts |
-| `player_pages.json` | How each of them compares with others at the position, splits, throws and runs by place on the field, penalties and career | The same, plus season stats since 1999 and snap counts since 2013 |
+| `players.json` | Leaders, full lists, and the season of everyone who has played a snap on offense or defense (D-026) | Weekly player stats, rosters, snap counts |
+| `player_pages.json` | The groups players are compared in, and the league's average in each part of the field | The same |
+| `player_pages/{player_id}.json` | A small file for each player's page: every game, how the player compares with others at the position, splits, throws and runs by place on the field, penalties and career | The same, plus season stats since 1999 and snap counts since 2013 |
+
+The site reads a player's own file only while it builds that page. There are over 1,500 of them, and together they would fill a laptop's memory.
 
 Player files of finished seasons are downloaded once and kept in `data/raw/past/`. This season's are downloaded on every run.
 

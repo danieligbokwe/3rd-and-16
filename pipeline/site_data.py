@@ -1,11 +1,12 @@
 """Write the data files the website is built from.
 
 Decisions: D-003 (current season first), D-011 (team colors), D-012 (team pages), D-014 (player
-front page), D-015 (Games tab).
+front page), D-015 (Games tab), D-026 (a page for everyone who has played).
 
 Reads:  plays, team_games, unit scores, player stats, the schedule and team names for the current
         season, and player totals of the seasons before it.
-Writes: rankings.json, teams.json, players.json, player_pages.json and games.json in web/data/.
+Writes: rankings.json, teams.json, players.json, player_pages.json and games.json in web/data/,
+        and player_pages/{player_id}.json for everyone with a page.
 Run:    uv run python -m pipeline.site_data
 """
 
@@ -53,6 +54,32 @@ def write_json_files(files: dict[Path, dict]) -> None:
         partial.replace(path)
 
 
+def player_files(players: dict, pages: dict) -> dict[str, dict]:
+    """The players' data as the site reads it: little about everyone, and a file for each page.
+
+    There are over 1,500 pages. If every part of the build had to hold all games and careers of
+    everyone, it would take more memory than a laptop has.
+
+    Args:
+        players: What all_players found. Everyone's games go to their own file.
+        pages: What player_pages found. Only what is about the whole league stays together.
+    """
+    covers = {"season": players["season"], "through_week": players["through_week"]}
+    everyone = {
+        player: {name: value for name, value in entry.items() if name != "weeks"}
+        for player, entry in players["players"].items()
+    }
+    own_files = {
+        f"player_pages/{player}.json": covers | {"weeks": entry["weeks"]} | pages["players"][player]
+        for player, entry in players["players"].items()
+    }
+    shared = {name: value for name, value in pages.items() if name != "players"}
+    return {
+        "players.json": players | {"players": everyone},
+        "player_pages.json": shared,
+    } | own_files
+
+
 def main() -> None:
     """Check the current season, then write the site's data.
 
@@ -95,8 +122,12 @@ def main() -> None:
     players = all_players(stats, player_games, results, state.season, week)
     pages = player_pages(players, stats, page_tables)
     stop_if(find_page_problems(players, pages))
-    files |= {"players.json": players, "player_pages.json": pages}
+    files |= player_files(players, pages)
     write_json_files({WEB_DATA_DIR / name: contents for name, contents in files.items()})
+    # Someone from last season may not have played in this one
+    for path in WEB_DATA_DIR.glob("player_pages/*.json"):
+        if f"player_pages/{path.name}" not in files:
+            path.unlink()
     print(f"{WEB_DATA_DIR}: {state.season} through week {week}")
 
 

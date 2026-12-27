@@ -1,16 +1,20 @@
 import { load, season, stop, teamByCode, throughWeek } from "./data";
 import { photoOf } from "./photos";
+import { ownFile } from "./player-files";
 import { BOARDS, PLAYER_STATS, type BoardKey } from "./player-stats";
 
 export type Stat = {
   value: number | null;
-  /** League rank, 1 is best. Null when the player has not reached the minimum to be ranked. */
+  /**
+   * League rank, 1 is best. Null when the player has not reached the minimum to be ranked, and
+   * for everything a player on no list has done.
+   */
   rank: number | null;
 };
 
 /** One player's numbers on one board. */
 export type BoardStats = {
-  /** Reached the board's minimum. Always true on defense, which has none. */
+  /** Reached the board's minimum. On defense, which has none, on one of our lists. */
   qualified: boolean;
   stats: Record<string, Stat>;
 };
@@ -48,8 +52,10 @@ export type Player = {
   /** Years of experience, 0 for a rookie. */
   years: number | null;
   games: number;
+  /** At least the one for the player's position, with zeros where nothing has happened yet. */
   boards: Partial<Record<BoardKey, BoardStats>>;
-  weeks: PlayerGame[];
+  /** Every game, read from the player's own file when it is first asked for. */
+  readonly weeks: PlayerGame[];
 };
 
 /** What it takes to be listed: so many throws, carries or catches for each game the team has played. */
@@ -65,20 +71,27 @@ export type Board = {
 };
 
 export type Leader = { player: Player; value: number; rank: number };
+type ShortList = {
+  board: BoardKey;
+  stat: string;
+  /** Who is level with the last player shown, but does not fit. */
+  level: Player[];
+};
 /** The best few players at one stat. */
-export type LeaderList = { board: BoardKey; stat: string; leaders: Leader[] };
+export type LeaderList = ShortList & { leaders: Leader[] };
 /** The best few games of the latest week by one stat. */
-export type GameList = { board: BoardKey; stat: string; games: { player: Player; value: number }[] };
+export type GameList = ShortList & { games: { player: Player; value: number }[] };
 
-type RawPlayer = Omit<Player, "id" | "boards"> & {
+type RawPlayer = Omit<Player, "id" | "boards" | "weeks"> & {
   stats: Partial<Record<BoardKey, Record<string, Stat> & { qualified?: unknown }>>;
 };
+type RawList<Row> = { board: BoardKey; stat: string; players: Row[]; level: string[] };
 type PlayersFile = {
   season: number;
   through_week: number;
   boards: { key: BoardKey; minimum: Minimum | null; stats: string[]; players: string[] }[];
-  leaders: { board: BoardKey; stat: string; players: { id: string; value: number; rank: number }[] }[];
-  week_best: { board: BoardKey; stat: string; players: { id: string; value: number }[] }[];
+  leaders: RawList<{ id: string; value: number; rank: number }>[];
+  week_best: RawList<{ id: string; value: number }>[];
   players: Record<string, RawPlayer>;
 };
 
@@ -96,9 +109,8 @@ function checkWords(board: BoardKey, stats: string[]) {
 }
 
 function readPlayer(id: string, raw: RawPlayer): Player {
-  // These stop the build if a team is unknown
+  // This stops the build if a team is unknown
   teamByCode(raw.team);
-  raw.weeks.forEach(({ team, opponent }) => [team, opponent].forEach(teamByCode));
 
   const { stats: rawBoards, ...player } = raw;
   const boards = Object.fromEntries(
@@ -107,10 +119,18 @@ function readPlayer(id: string, raw: RawPlayer): Player {
       return [board, { qualified: qualified !== false, stats }];
     }),
   );
-  return { ...player, id, boards };
+  if (!Object.keys(boards).length) stop(FILE, `has no numbers for ${raw.name}`);
+  return {
+    ...player,
+    id,
+    boards,
+    get weeks() {
+      return ownFile(id).weeks;
+    },
+  };
 }
 
-/** Everyone who has a page. */
+/** Everyone who has a page: whoever has played on offense or defense this season (D-026). */
 export const players: Player[] = Object.entries(data.players).map(([id, raw]) =>
   readPlayer(id, raw),
 );
@@ -141,13 +161,14 @@ export function boardByKey(key: BoardKey): Board {
 }
 
 /** The front page's lists: three for each board, the main stat first. */
-export const leaderLists: LeaderList[] = data.leaders.map(({ board, stat, players: rows }) => {
+export const leaderLists: LeaderList[] = data.leaders.map(({ board, stat, players: rows, level }) => {
   checkWords(board, [stat]);
   if (!rows.length) stop(FILE, `has nobody leading in ${board} ${stat}`);
   return {
     board,
     stat,
     leaders: rows.map(({ id, value, rank }) => ({ player: playerById(id), value, rank })),
+    level: level.map(playerById),
   };
 });
 
@@ -157,12 +178,13 @@ export function leadersOf(key: BoardKey): LeaderList[] {
   return lists;
 }
 
-export const weekBest: GameList[] = data.week_best.map(({ board, stat, players: rows }) => {
+export const weekBest: GameList[] = data.week_best.map(({ board, stat, players: rows, level }) => {
   checkWords(board, [stat]);
   return {
     board,
     stat,
     games: rows.map(({ id, value }) => ({ player: playerById(id), value })),
+    level: level.map(playerById),
   };
 });
 
@@ -183,6 +205,11 @@ export function mainBoard(player: Player): BoardKey {
   // A running back can make only the receiving list and is still a runner first. Someone who plays
   // both ways is listed with the defenders
   if (job && player.boards[job] && !listed.includes("defense")) return job;
-  // Someone can be here only for one great game, without being on a full list
-  return listed[0] ?? (Object.keys(player.boards)[0] as BoardKey);
+  // Most players are on no full list. A cornerback with one run on a trick play is a defender
+  const boardsOf = Object.keys(player.boards) as BoardKey[];
+  return listed[0] ?? (player.boards.defense ? "defense" : boardsOf[0]);
 }
+
+/** Whether the player has a place in the league at anything, which takes being on a list. */
+export const hasPlaces = ({ boards: own }: Player) =>
+  Object.values(own).some(({ stats }) => Object.values(stats).some(({ rank }) => rank !== null));

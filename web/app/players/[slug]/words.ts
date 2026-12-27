@@ -3,6 +3,7 @@ import { groups, pageOf, type Compared } from "@/lib/player-pages";
 import { formatStat, hasNone, PLAYER_STATS, rankedIn } from "@/lib/player-stats";
 import { boards, mainBoard, players, type Player } from "@/lib/players";
 import { listOf, ordinal } from "@/lib/words";
+import { tooFewWords } from "./unranked";
 
 /**
  * Fewer plays than this say little: one long touchdown or one interception decides the average.
@@ -33,7 +34,7 @@ function bestRank(player: Player) {
 
 /** "ranks 3rd in the league in rushing touchdowns, with 13", or "shares 3rd place" with others. */
 function rankWords(player: Player, { rank, best }: ReturnType<typeof bestRank>): string {
-  if (!best.length) return "has not played enough to be ranked";
+  if (!best.length) return tooFewWords(player);
 
   const labels = (some: typeof best) =>
     listOf(some.map(({ board, stat }) => rankedIn(board, stat)));

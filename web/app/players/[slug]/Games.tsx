@@ -156,6 +156,9 @@ export function Penalties({ penalties }: { penalties: ReturnType<typeof pageOf>[
           ? "None this season."
           : `${howMany} for ${count(yards, "yard")}: ${listOf(kinds)}.`}
       </p>
+      <p className={page.note}>
+        The source names one player per play, so a second penalty on the same play can be missing.
+      </p>
     </div>
   );
 }

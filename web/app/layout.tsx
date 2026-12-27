@@ -45,10 +45,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <p>
               Play data, expected points and expected completions from{" "}
               <a href="https://github.com/nflverse/nflverse-data">nflverse</a> (
-              <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY 4.0</a>). Pressure, hits
-              and yards before contact from{" "}
-              <a href="https://www.pro-football-reference.com/">Pro Football Reference</a>. Schedule
-              and betting lines from <a href="https://github.com/nflverse/nfldata">nfldata</a>.
+              <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY 4.0</a>). Pressure, hits,
+              yards before contact and snap counts from{" "}
+              <a href="https://www.pro-football-reference.com/">Pro Football Reference</a>.
+              Defenders’ positions on the field from{" "}
+              <a href="https://nextgenstats.nfl.com/">Next Gen Stats</a>. Schedule and betting lines
+              from <a href="https://github.com/nflverse/nfldata">nfldata</a>.
             </p>
             <p>
               Who took each player photo, and its license, is on the page with{" "}

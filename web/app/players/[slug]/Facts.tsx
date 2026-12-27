@@ -3,14 +3,14 @@ import type { pageOf } from "@/lib/player-pages";
 import { PLAYER_STATS } from "@/lib/player-stats";
 import { amount, gameStat } from "@/lib/player-words";
 import type { Player } from "@/lib/players";
-import { birthday, listOf, ordinal } from "@/lib/words";
+import { birthday, count, listOf } from "@/lib/words";
 import styles from "./page.module.css";
 
 type Props = { player: Player; page: ReturnType<typeof pageOf> };
 
 /** Who the player is, as small glass pills on the band. A fact that is missing is left out. */
 export function Facts({ player, page }: Props) {
-  const { age, height, weight, college } = player;
+  const { age, height, weight, college, years } = player;
   const { draft, born, career } = page;
   const { seasons } = career.total;
   const { board, stat } = gameStat(player);
@@ -27,9 +27,10 @@ export function Facts({ player, page }: Props) {
     draft
       ? `Round ${draft.round}, pick ${draft.pick} in ${draft.year}, ${teamByCode(draft.team).nickname}`
       : "Undrafted",
-    seasons === 1
+    // A season spent on the bench is not one played, but it does end someone's time as a rookie
+    years === 0
       ? "Rookie"
-      : `${ordinal(seasons)} season${total ? `, ${amount(total, `career ${PLAYER_STATS[board][stat].name}`)}` : ""}`,
+      : `${count(seasons, "season")} played${total ? `, ${amount(total, `career ${PLAYER_STATS[board][stat].name}`)}` : ""}`,
   ];
   return (
     <ul className={styles.facts}>

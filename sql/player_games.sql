@@ -8,7 +8,8 @@
 -- played without doing so, because the league counts those games too. in_box_score is false for
 -- them.
 --   snap_share: percent of the team's snaps on offense or on defense, whichever the player had more
---     of. 0 is a game on special teams only. Blank when there is no count, as is defense_snaps.
+--     of. 0 is a game on special teams only. Blank when there is no count, as are offense_snaps
+--     and defense_snaps.
 --
 -- Columns are named after the site's leaderboards and hold official counts, so two-point tries are
 -- not in them. They are blank, not 0, where a board does not apply:
@@ -21,6 +22,7 @@
 --     team's defensive snaps in some game, so someone who plays both ways gets both sides. Others
 --     make a tackle after a turnover, or go in to knock down one last throw.
 -- Expected points (EPA) are averages over the plays in player_plays.sql, two-point tries included.
+-- So is passing_cpoe, which is defined in qb_leaderboard.sql.
 with box_scores as (
     select *
     from read_parquet(getvariable('stats_path'))
@@ -28,7 +30,7 @@ with box_scores as (
 ),
 snaps as (
     select gsis_id as player_id, snap_counts.game_id, snap_counts.week,
-           defense_snaps, defense_pct,
+           offense_snaps, defense_snaps, defense_pct,
            -- Pro Football Reference keeps the Raiders as OAK before 2020; box scores use LV
            if(snap_counts.team = 'OAK', 'LV', snap_counts.team) as team,
            100 * if(defense_snaps > offense_snaps, defense_pct, offense_pct) as snap_share
@@ -37,9 +39,10 @@ snaps as (
     where snap_counts.game_type = 'REG' and snap_counts.week <= getvariable('through_week')
       and offense_snaps + defense_snaps + st_snaps > 0
 ),
-expected_points as (
+averages as (
     select player_id, game_id,
            avg(passing_epa) as passing_epa_per_play,
+           avg(passing_cpoe) as cpoe_from_plays,
            avg(rushing_epa) as rushing_epa_per_carry,
            avg(receiving_epa) as receiving_epa_per_target
     from player_plays
@@ -58,6 +61,11 @@ defenders as (
     select player_id from box_scores where position_group in ('DL', 'LB', 'DB')
     union
     select player_id from snaps where defense_pct >= 0.5
+    union
+    -- Those who have played without making a box score, which would give their position
+    select gsis_id from players
+    where position_group in ('DL', 'LB', 'DB')
+      and gsis_id not in (select player_id from box_scores)
 ),
 played as (
     select * exclude (week, team),
@@ -71,10 +79,10 @@ played as (
     from box_scores
     left join own_catches using (player_id, game_id)
     full join snaps using (player_id, game_id)
-    left join expected_points using (player_id, game_id)
+    left join averages using (player_id, game_id)
 )
 select player_id, game_id, week, team, player_display_name as name, position, in_box_score,
-       snap_share, defense_snaps,
+       snap_share, offense_snaps, defense_snaps,
 
        if(threw, passing_yards, null) as passing_yards,
        if(threw, passing_tds, null) as passing_touchdowns,
@@ -83,6 +91,7 @@ select player_id, game_id, week, team, player_display_name as name, position, in
        if(threw, attempts, null) as passing_attempts,
        if(threw, sacks_suffered, null) as passing_sacks_taken,
        if(threw, passing_epa_per_play, null) as passing_epa_per_play,
+       if(threw, cpoe_from_plays, null) as passing_cpoe,
 
        if(ran, rushing_yards, null) as rushing_yards,
        if(ran, rushing_tds, null) as rushing_touchdowns,

@@ -12,6 +12,7 @@
 -- Added up, the counts match official box scores. Two rules make that so:
 --   Two-point tries are not in official totals but do have expected points, so only epa is filled.
 --     Spikes are the reverse: attempts without expected points, as in qb_leaderboard.sql.
+--     passing_cpoe is the nflverse model's, and blank on sacks, tries, spikes and throws at no named receiver.
 --   Yards after a lateral, and a touchdown, count for the player who took the ball. That is no
 --     carry, target or catch. player_splits.sql deals with balls lateraled more than once.
 -- depth, side and lane say where the play went. Spikes have none, nor do runs after a fumbled snap.
@@ -38,7 +39,8 @@ passing as (
            if(official, pass_touchdown, null) as passing_touchdowns,
            if(official, interception, null) as passing_interceptions,
            if(official, sack, null) as passing_sacks_taken,
-           if(qb_spike = 0, epa, null) as passing_epa
+           if(qb_spike = 0, epa, null) as passing_epa,
+           cpoe as passing_cpoe
     from regular
     where passer_player_id is not null
 ),

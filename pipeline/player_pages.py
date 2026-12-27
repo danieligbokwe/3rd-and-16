@@ -1,18 +1,22 @@
-"""Write what a player's own page shows beyond players.json.
+"""Write what a player's own page shows beyond the season.
 
-Decisions: D-014 (the site opens on its players).
+Decisions: D-014 (the site opens on its players), D-026 (everyone who has played has a page).
 
 Reads: the contents of players.json, player_stats, and the tables in PageTables.
 """
 
+import math
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import pandas as pd
 
 from pipeline.players import (
     BOARDS,
-    GAME_STATS,
+    COUNT,
+    EXPECTED_POINTS,
+    RATE,
+    SPLIT_STATS,
     Stat,
     board_line,
     main_stat,
@@ -34,10 +38,7 @@ class Group:
     board: str | None = None
 
 
-COUNT = Stat()
-RATE = Stat(1)
-RATE_FEWER_IS_BETTER = Stat(1, more_is_better=False)
-EXPECTED_POINTS = Stat(2)
+RATE_FEWER_IS_BETTER = replace(RATE, more_is_better=False)
 
 RECEIVING = {
     "epa_per_target": EXPECTED_POINTS,
@@ -50,7 +51,7 @@ RECEIVING = {
 DEFENDING = {
     "tackles": COUNT,
     "tackles_for_loss": COUNT,
-    "sacks": RATE,  # Two players can share one
+    "sacks": BOARDS["defense"].stats["sacks"],
     "qb_hits": COUNT,
     "passes_defended": COUNT,
     "interceptions": COUNT,
@@ -159,7 +160,7 @@ EMPTY_ZONE = {
 # Expected points are left out of careers, see player_seasons.sql
 CAREER_STATS = {
     board: [stat for stat in stats if not stat.startswith("epa")]
-    for board, stats in GAME_STATS.items()
+    for board, stats in SPLIT_STATS.items()
 }
 
 
@@ -173,13 +174,23 @@ def player_pages(players: Mapping, stats: pd.DataFrame, tables: PageTables) -> d
     """
     listed = players["players"]
     stats = stats.set_index("player_id")
-    groups, places = compare(stats, tables.comparison.set_index("player_id"))
+    groups, places, short = compare(stats, tables.comparison.set_index("player_id"))
     facts = stats.loc[list(listed)].to_dict("index")
     splits, zones, penalties, seasons = (
         rows_by_player(table[table["player_id"].isin(listed)])
         for table in (tables.splits, tables.zones, tables.penalties, tables.seasons)
     )
     league = tables.zones[tables.zones["player_id"].isna()].to_dict("records")
+    # The boards on which someone has plays to put on a field and to split. A receiver without a
+    # target yet has none
+    played_on = {
+        player: [
+            board
+            for board in PLACES
+            if board in entry["stats"] and any(row["board"] == board for row in splits[player])
+        ]
+        for player, entry in listed.items()
+    }
     return {
         "season": players["season"],
         "through_week": players["through_week"],
@@ -191,41 +202,56 @@ def player_pages(players: Mapping, stats: pd.DataFrame, tables: PageTables) -> d
                 "draft": draft(facts[player]),
                 "first_season": shown(facts[player]["first_season"]),
                 "compare": places.get(player),
+                "not_compared": short.get(player),
                 "zones": {
                     board: zone_rows(zones[player], board, ZONE_STATS[board])
-                    for board in PLACES
-                    if board in entry["stats"]
+                    for board in played_on[player]
                 },
-                "splits": {
-                    board: split_rows(splits[player], board)
-                    for board in PLACES
-                    if board in entry["stats"]
-                },
+                "splits": {board: split_rows(splits[player], board) for board in played_on[player]},
                 "penalties": penalty_list(penalties[player]),
                 "career": career(seasons[player]),
             }
-            for player, entry in listed.items()
+            for player in listed
         },
     }
 
 
-def compare(stats: pd.DataFrame, comparison: pd.DataFrame) -> tuple[dict, dict[str, dict]]:
-    """Every group, and where each player who reaches its minimum stands in it.
+def compare(
+    stats: pd.DataFrame, comparison: pd.DataFrame
+) -> tuple[dict, dict[str, dict], dict[str, dict]]:
+    """Every group, where each player who reaches its minimum stands, and what the others lack.
 
     Args:
         stats: player_stats, indexed by player_id.
         comparison: player_comparison, indexed by player_id.
     """
-    groups, places = {}, {}
+    groups, places, short = {}, {}, {}
     for name, group in GROUPS.items():
-        members = comparison[comparison["comparison_group"] == name]
+        everyone = comparison[comparison["comparison_group"] == name]
         if group.board:
-            members = members[qualified(stats.loc[members.index], group.board)]
             stat, per_game = BOARDS[group.board].minimum
             minimum = {"stat": stat, "per_team_game": per_game}
+            seasons = stats.loc[everyone.index]
+            reaches = qualified(seasons, group.board)
+            # A running back who never got the ball has a true zero
+            has = seasons[f"{group.board}_{stat}"].fillna(0)
+            needs = (per_game * seasons["team_games"]).map(math.ceil)
         else:
-            members = members[members["snap_share"] >= MIN_SNAP_SHARE]
             minimum = {"stat": "snap_share", "at_least": MIN_SNAP_SHARE}
+            reaches = everyone["snap_share"] >= MIN_SNAP_SHARE
+            # Rounded down, so that nobody just below the minimum seems to have reached it
+            has = (10 * everyone["snap_share"]).round(6) // 1 / 10
+            needs = pd.Series(MIN_SNAP_SHARE, everyone.index)
+        short |= {
+            player: {
+                "group": name,
+                "stat": minimum["stat"],
+                "has": shown(has[player], 0 if group.board else 1),
+                "needs": int(needs[player]),
+            }
+            for player in everyone.index[~reaches]
+        }
+        members = everyone[reaches]
         groups[name] = {"size": len(members), "minimum": minimum}
 
         beaten = {
@@ -244,7 +270,7 @@ def compare(stats: pd.DataFrame, comparison: pd.DataFrame) -> tuple[dict, dict[s
                     for stat, how in group.stats.items()
                 ],
             }
-    return groups, places
+    return groups, places, short
 
 
 def percentiles(values: pd.Series, more_is_better: bool = True) -> pd.Series:
@@ -289,7 +315,7 @@ def split_rows(rows: Iterable[Mapping], board: str) -> list[dict]:
     """A player's splits on one board. One without any plays is left out."""
     found = {row["split"]: row for row in rows if row["board"] == board}
     return [
-        {"key": key} | board_line(found[key], board, GAME_STATS[board])
+        {"key": key} | board_line(found[key], board, SPLIT_STATS[board])
         for key in SPLITS
         if key in found
     ]
