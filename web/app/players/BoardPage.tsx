@@ -25,12 +25,13 @@ export function boardMetadata(board: BoardKey): Metadata {
 }
 
 /** Only what the table needs, so the page stays small. */
-function toRow(board: BoardKey, { slug, name, number, position, team, boards }: Player): PlayerRow {
+function toRow(board: BoardKey, player: Player): PlayerRow {
+  const { slug, name, face, number, position, team, boards } = player;
   const stats = Object.entries(boards[board]!.stats).map(([key, { value, rank }]) => [
     key,
     { value, rank: hasNone(board, key, value) ? null : rank },
   ]);
-  return { slug, name, number, position, team, stats: Object.fromEntries(stats) };
+  return { slug, name, face, number, position, team, stats: Object.fromEntries(stats) };
 }
 
 /** A full list of players at one part of the game. */

@@ -36,7 +36,7 @@ function BestAt({ list: { board, stat, games } }: { list: GameList }) {
           const [number, unit] = amount(value, stat).split(" ");
           return (
             <li key={player.id}>
-              <PlayerLink player={player} colors={colors} />
+              <PlayerLink player={player} colors={colors} withFace />
               <TeamCode team={team} />
               <p className={styles.best}>
                 {number} <span>{unit}</span>
