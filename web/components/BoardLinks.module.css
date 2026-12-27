@@ -1,0 +1,16 @@
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 24px;
+  padding-top: 20px;
+}
+
+.row > a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--brand);
+  font-weight: 600;
+}
