@@ -7,6 +7,7 @@ import {
   type BoardKey,
 } from "./player-stats";
 import {
+  boardByKey,
   mainBoard,
   type Leader,
   type LeaderList,
@@ -69,6 +70,15 @@ const names = (leaders: Leader[]) => leaders.map(({ player }) => player.name);
 /** "196 throws", the least it takes to be listed right now. */
 export function minimumWords(board: BoardKey, { stat, now }: Minimum): string {
   return `${wholeNumber(now)} ${PLAYER_STATS[board][stat].label.toLowerCase()}`;
+}
+
+/**
+ * What only players with the minimum are ranked in: "Averages", and for passers "Averages,
+ * interceptions thrown and sacks taken". Someone with three throws would be first in those two.
+ */
+export function rankedWithMinimum(board: BoardKey): string {
+  const fewest = boardByKey(board).stats.filter((stat) => PLAYER_STATS[board][stat].fewestIsBest);
+  return listOf(["Averages", ...fewest.map((stat) => nameOf(board, stat))]);
 }
 
 /** Whoever is level at the top. */

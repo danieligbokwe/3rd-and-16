@@ -11,7 +11,7 @@ import {
   statId,
   type BoardKey,
 } from "@/lib/player-stats";
-import { leadSentence, listHeadline, minimumWords } from "@/lib/player-words";
+import { leadSentence, listHeadline, minimumWords, rankedWithMinimum } from "@/lib/player-words";
 import { boardByKey, leadersOf, type Player } from "@/lib/players";
 
 const wordsFor = (board: BoardKey) => BOARDS.find(({ key }) => key === board)!;
@@ -82,7 +82,7 @@ export function BoardPage({ board }: { board: BoardKey }) {
         items={definitions}
         closing={
           minimum
-            ? `Totals are ranked among every player in the league, so a rank can be skipped here when a ${person} without enough ${PLAYER_STATS[board][minimum.stat].label.toLowerCase()} holds it. Averages are ranked among the players listed. Players who are level share a rank.`
+            ? `Totals are ranked among every player in the league, so a rank can be skipped here when a ${person} without enough ${PLAYER_STATS[board][minimum.stat].label.toLowerCase()} holds it. ${rankedWithMinimum(board)} are ranked only among the players listed. Players who are level share a rank.`
             : `${label} ranks count every defender in the league, so some are skipped here. Players who are level share a rank.`
         }
       />

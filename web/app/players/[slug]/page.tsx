@@ -10,7 +10,7 @@ import { nicknameOf } from "@/lib/nicknames";
 import { photoOf } from "@/lib/photos";
 import { pageOf } from "@/lib/player-pages";
 import { splitName } from "@/lib/player-stats";
-import { minimumWords, positionWords } from "@/lib/player-words";
+import { minimumWords, positionWords, rankedWithMinimum } from "@/lib/player-words";
 import { boardByKey, players, type Player } from "@/lib/players";
 import { count, listOf } from "@/lib/words";
 import { Career } from "./Career";
@@ -99,7 +99,7 @@ export default async function PlayerPage(props: Props) {
             <p>
               {season} regular season, {count(player.games, "game")}, through week {throughWeek}.
               {minimum &&
-                ` Averages need ${minimumWords(main, minimum)} to be ranked${qualified ? "" : `, and ${splitName(player.name).last} has ${stats[minimum.stat].value}`}.`}{" "}
+                ` ${rankedWithMinimum(main)} need ${minimumWords(main, minimum)} to be ranked${qualified ? "" : `, and ${splitName(player.name).last} has ${stats[minimum.stat].value}`}.`}{" "}
               Ranks include every position. Small bars show each game.
               {side.length > 0 && ` Also ${listOf(side)}.`}
             </p>
