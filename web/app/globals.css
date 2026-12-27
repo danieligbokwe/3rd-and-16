@@ -241,6 +241,48 @@ main {
   box-shadow: var(--high);
 }
 
+/* All 32 teams by division (components/TeamPicker.tsx). The page for a wrong address shows them, and
+   Next puts that page inside every other one. A stylesheet of their own would be loaded everywhere */
+.divisions {
+  display: grid;
+  gap: 28px 20px;
+}
+
+.divisions :is(h2, h3) {
+  margin-bottom: 8px;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.divisions ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  list-style: none;
+}
+
+@media (width < 760px) {
+  .divisions ul {
+    --slash-right: 10px;
+    --slash-width: 14px;
+  }
+
+  .divisions a {
+    padding-right: 34px;
+  }
+}
+
+/* One column per division, one row per conference */
+@media (width >= 960px) {
+  .divisions {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .divisions ul {
+    grid-template-columns: 1fr;
+  }
+}
+
 .skip {
   position: absolute;
   z-index: 30;
