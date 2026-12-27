@@ -47,7 +47,7 @@ A game's score shows from the day after it was played, in the Games tab and on b
 | `rankings.json` | Unit scores and ranks, with weekly trends | Pressure from Pro Football Reference |
 | `teams.json` | Every team's stats, scores and results | The same |
 | `games.json` | Every game: when, the score, the betting favorite and the biggest mismatch | Unit scores |
-| `players.json` | Leaders, full lists, and the season of everyone who has played a snap on offense or defense (D-026) | Weekly player stats, rosters, snap counts |
+| `players.json` | Leaders, full lists, and the season of everyone who has played a snap on offense or defense (D-026), with each career in three numbers for the search | Weekly player stats, rosters, snap counts |
 | `player_pages.json` | The groups players are compared in, and the league's average in each part of the field | The same |
 | `player_pages/{player_id}.json` | A small file for each player's page: every game, how the player compares with others at the position, splits, throws and runs by place on the field, penalties and career | The same, plus season stats since 1999 and snap counts since 2013 |
 

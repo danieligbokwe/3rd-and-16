@@ -118,6 +118,17 @@ def test_all_files_describe_the_same_week(run_main) -> None:
         assert len(page["weeks"]) == players[player]["games"]
         assert "weeks" not in players[player]
     assert "players" not in files["player_pages.json"]
+    # Two whole careers in three numbers, for the search: Shedeur Sanders and Micah Parsons
+    assert players["00-0040668"]["career"] == {
+        "games": 15,
+        "yards": 2351 + 317,
+        "sacks_and_interceptions": 0,
+    }
+    assert players["00-0036932"]["career"] == {
+        "games": 81,
+        "yards": 0,
+        "sacks_and_interceptions": 68,
+    }
     # Every team a page needs to know is in teams.json
     known = {team["team"] for team in files["teams.json"]["teams"]}
     assert {player["team"] for player in players.values()} <= known

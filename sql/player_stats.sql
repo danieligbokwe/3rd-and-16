@@ -12,8 +12,8 @@
 --   games: games played, also those without a box score line.
 --   passing_epa_per_play, passing_cpoe: defined in qb_leaderboard.sql.
 --   rushing_epa_per_carry, receiving_epa_per_target: average expected points added (nflverse model)
---     on every run by the player, or every throw to them. Two-point tries are included, as they are
---     for passers and teams, though not in carries or targets.
+--     on every run by the player except kneel-downs, or every throw to them. Two-point tries are
+--     included, as they are for passers and teams, though not in carries or targets.
 --   receiving_yards_after_catch: yards the player added after their own catches. Yards after a
 --     teammate's lateral are in receiving_yards only.
 --   rushing_runs_of_20, receiving_catches_of_20: plays of 20 yards or more.

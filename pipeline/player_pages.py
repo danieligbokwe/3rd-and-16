@@ -325,7 +325,10 @@ def split_rows(rows: Iterable[Mapping], board: str) -> list[dict]:
     """A player's splits on one board. One without any plays is left out."""
     found = {row["split"]: row for row in rows if row["board"] == board}
     return [
-        {"key": key} | board_line(found[key], board, SPLIT_STATS[board])
+        {"key": key}
+        | board_line(found[key], board, SPLIT_STATS[board])
+        # Kneel-downs are carries, but the average is not about them
+        | ({"runs": int(found[key]["rushing_runs"])} if board == "rushing" else {})
         for key in SPLITS
         if key in found
     ]
@@ -361,6 +364,23 @@ def career(rows: list[Mapping]) -> dict:
         if lines:
             total[board] = {stat: total_or_none(line[stat] for line in lines) for stat in stats}
     return {"seasons": seasons, "total": total}
+
+
+def career_in_short(total: Mapping) -> dict:
+    """A career in three numbers, by which the search puts equal matches in order (D-027).
+
+    Args:
+        total: All seasons together, from career. Boards that someone never played on are missing.
+    """
+
+    def add_up(boards: Iterable[str], stats: Iterable[str]) -> float:
+        return sum(total[board][stat] or 0 for board in boards if board in total for stat in stats)
+
+    return {
+        "games": total["games"],
+        "yards": add_up(("passing", "rushing", "receiving"), ["yards"]),
+        "sacks_and_interceptions": add_up(["defense"], ("sacks", "interceptions")),
+    }
 
 
 def total_or_none(values: Iterable[float | None]) -> float | None:

@@ -19,21 +19,23 @@ const MEASURED: Record<PlayBoard, { plays: string; caught?: string; points: stri
   receiving: { plays: "targets", caught: "catches", points: "epa_per_target" },
 };
 
+/** Whether the average is about enough plays. A kneel-down is a carry, but never part of it. */
+const isEnough = (row: Split, board: PlayBoard) =>
+  (board === "rushing" ? row.runs! : row[MEASURED[board].plays]!) >= ENOUGH_PLAYS;
+
 /** The boards worth splitting: the main job, and any other where some situation has enough plays. */
 export function splitBoards(player: Player, splits: AllSplits): PlayBoard[] {
   const main = mainBoard(player);
   return (Object.keys(splits) as PlayBoard[])
-    .filter((board) => {
-      const { plays } = MEASURED[board];
-      return board === main || splits[board]!.some((row) => row[plays]! >= ENOUGH_PLAYS);
-    })
+    .filter((board) => board === main || splits[board]!.some((row) => isEnough(row, board)))
     .sort((a, b) => Number(b === main) - Number(a === main));
 }
 
 /** One board's season in four cards, each bar leaning right where it helped and left where it hurt. */
 function SplitCards({ board, rows }: { board: PlayBoard; rows: Split[] }) {
   const { plays, caught, points } = MEASURED[board];
-  const isSure = (row: Split) => row[plays]! >= ENOUGH_PLAYS && row[points] !== null;
+  const isSure = (row: Split) => isEnough(row, board) && row[points] !== null;
+  const hasKneelDowns = board === "rushing" && rows.some((row) => row.runs! < row.carries!);
   const sure = rows.filter(isSure).sort((a, b) => b[points]! - a[points]!);
   const [best, worst] = [sure[0], sure[sure.length - 1]];
   const text = (row: Split) =>
@@ -49,8 +51,9 @@ function SplitCards({ board, rows }: { board: PlayBoard; rows: Split[] }) {
         </p>
       )}
       <p className={page.note}>
-        Expected points per {PLAYS[board].one}. Right of the middle helped the offense, left of it
-        hurt.
+        Expected points per {PLAYS[board].one}
+        {hasKneelDowns && ", kneel-downs left out"}. Right of the middle helped the offense, left of
+        it hurt.
         {sure.length < rows.length && ` A dashed bar has fewer than ${ENOUGH_PLAYS} plays.`}
       </p>
       <div className={styles.cards}>

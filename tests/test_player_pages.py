@@ -9,6 +9,7 @@ from pipeline.player_pages import (
     PLACES,
     SPLITS,
     career,
+    career_in_short,
     compare,
     percentiles,
     shares_beaten,
@@ -303,6 +304,25 @@ def test_yards_after_a_lateral_are_not_after_a_catch(page, players_2026: dict) -
     assert season["catches_of_20"]["value"] == 5
 
 
+def test_kneel_downs_are_carries_without_expected_points(page, players_2026: dict) -> None:
+    """Half of Young's carries are kneel-downs, and with them the average run seemed to hurt."""
+    rushing = {
+        player["name"]: player["stats"]["rushing"]
+        for player in players_2026["players"].values()
+        if player["position"] == "QB" and "rushing" in player["stats"]
+    }
+    right = {"Bryce Young": 0.7, "Joe Burrow": 0.21, "Aaron Rodgers": 0.34, "Josh Allen": 0.42}
+    assert {name: rushing[name]["epa_per_carry"]["value"] for name in right} == right
+    assert rushing["Bryce Young"]["carries"]["value"] == 18
+    assert rushing["Josh Allen"]["epa_per_carry"]["rank"] == 1
+
+    young = split(page("Bryce Young"), "rushing", "second_half")
+    assert (young["carries"], young["runs"], young["epa_per_carry"]) == (14, 6, 0.42)
+    allen = page("Josh Allen")
+    assert split(allen, "rushing", "ahead")["epa_per_carry"] == 0.32
+    assert split(allen, "rushing", "red_zone")["epa_per_carry"] == 0.23
+
+
 def test_penalties_add_up(page, pages_2026: dict) -> None:
     assert page("Ja'Marr Chase")["penalties"] == {
         "count": 2,
@@ -382,3 +402,24 @@ def test_a_total_with_an_unknown_part_is_unknown() -> None:
     assert data["total"]["defense"]["sacks"] == 30.0
     assert data["total"]["defense"]["tackles_for_loss"] is None
     assert list(data["seasons"][0]) == ["season", "team", "games", "defense"]
+
+
+def test_a_career_in_three_numbers() -> None:
+    """The search puts Lamar Jackson ahead of the other Jacksons by these."""
+    both_ways = {
+        "seasons": 2,
+        "games": 24,
+        "rushing": {"carries": 3, "yards": -4, "touchdowns": 0},
+        "receiving": {"targets": 60, "catches": 40, "yards": 504, "touchdowns": 3},
+        "defense": {"tackles": 50, "sacks": 1.5, "interceptions": 2},
+    }
+    assert career_in_short(both_ways) == {
+        "games": 24,
+        "yards": 500,
+        "sacks_and_interceptions": 3.5,
+    }
+    # Someone who has only blocked so far has no board. An unknown number does not stop the site
+    blocker = {"seasons": 1, "games": 3}
+    unknown = blocker | {"defense": {"tackles": 1, "sacks": None, "interceptions": 1}}
+    assert career_in_short(blocker) == {"games": 3, "yards": 0, "sacks_and_interceptions": 0}
+    assert career_in_short(unknown)["sacks_and_interceptions"] == 1

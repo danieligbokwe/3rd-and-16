@@ -25,8 +25,7 @@ export function BestGames() {
   );
 }
 
-function BestAt({ list }: { list: GameList }) {
-  const { board, stat, games } = list;
+function BestAt({ list: { board, stat, games, level } }: { list: GameList }) {
   return (
     <div className="card">
       <h3>{BOARDS.find(({ key }) => key === board)!.label}</h3>
@@ -53,7 +52,7 @@ function BestAt({ list }: { list: GameList }) {
           );
         })}
       </ol>
-      <Level list={list} value={amount(games.at(-1)!.value, stat)} />
+      <Level players={level} value={amount(games.at(-1)!.value, stat)} />
     </div>
   );
 }

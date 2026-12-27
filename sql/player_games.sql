@@ -21,8 +21,8 @@
 --   defense: not a defender. A defender has a defensive position, or was in for half of the
 --     team's defensive snaps in some game, so someone who plays both ways gets both sides. Others
 --     make a tackle after a turnover, or go in to knock down one last throw.
--- Expected points (EPA) are averages over the plays in player_plays.sql, two-point tries included.
--- So is passing_cpoe, which is defined in qb_leaderboard.sql.
+-- Expected points (EPA) are averages over the plays in player_plays.sql, two-point tries included
+-- and spikes and kneel-downs left out. So is passing_cpoe, defined in qb_leaderboard.sql.
 with box_scores as (
     select *
     from read_parquet(getvariable('stats_path'))

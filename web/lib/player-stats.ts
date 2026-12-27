@@ -3,24 +3,53 @@
  * Safe to use in the browser: nothing here reads a file. Keys match web/data/players.json.
  */
 
-import { EXPECTED_POINTS, signed, type Direction } from "./units";
+import { EXPECTED_POINTS, oneDecimal, signed, type Direction } from "./units";
 
 export type BoardKey = "passing" | "rushing" | "receiving" | "defense";
 
 type Board = {
   key: BoardKey;
   label: string;
-  /** Who is on it, as in "all 29 ___". */
+  /** Who is on it, as in "all 91 ___". */
   people: string;
   person: string;
+  /**
+   * Who exactly that is. "Others", because kickers and linemen have no page yet: a punter's pass on a
+   * trick play is on no list (D-026).
+   */
+  everyone: string;
 };
 
 /** The four lists in the order of the front page. Each key is also the page's address. */
 export const BOARDS: Board[] = [
-  { key: "passing", label: "Passing", people: "passers", person: "passer" },
-  { key: "rushing", label: "Rushing", people: "runners", person: "runner" },
-  { key: "receiving", label: "Receiving", people: "receivers", person: "receiver" },
-  { key: "defense", label: "Defense", people: "defenders", person: "defender" },
+  {
+    key: "passing",
+    label: "Passing",
+    people: "passers",
+    person: "passer",
+    everyone: "every quarterback who has played, and others with a throw",
+  },
+  {
+    key: "rushing",
+    label: "Rushing",
+    people: "runners",
+    person: "runner",
+    everyone: "every running back who has played on offense, and others with a carry",
+  },
+  {
+    key: "receiving",
+    label: "Receiving",
+    people: "receivers",
+    person: "receiver",
+    everyone: "every receiver and tight end who has played on offense, and others with a target",
+  },
+  {
+    key: "defense",
+    label: "Defense",
+    people: "defenders",
+    person: "defender",
+    everyone: "every defender who has played a snap on defense",
+  },
 ];
 
 export const boardPath = (key: BoardKey) => `/players/${key}/`;
@@ -170,7 +199,7 @@ export const PLAYER_STATS: Record<BoardKey, Record<string, PlayerStat>> = {
     epa_per_carry: {
       label: "Expected points per\u00a0carry",
       name: "expected points per carry",
-      meaning: `How much the average run ${MOVED} ${EXPECTED_POINTS} Analysts call this EPA per carry.`,
+      meaning: `How much the average run ${MOVED} Kneel-downs are left out. ${EXPECTED_POINTS} Analysts call this EPA per carry.`,
       short: "How much each run moved the points the offense could expect to score.",
       format: "points",
     },
@@ -337,11 +366,18 @@ export function rankedIn(board: BoardKey, stat: string): string {
   return fewestIsBest ? `fewest ${name}` : name;
 }
 
-/** Whether a player has none of something good. "415th in sacks", level at zero, helps nobody. */
-export function hasNone(board: BoardKey, stat: string, value: number | null): boolean {
+/**
+ * Whether everyone in the league is ranked in a stat, as they are in totals. Someone with one throw
+ * could be first in an average or in the fewest interceptions, so those take the minimum.
+ */
+export function ranksEveryone(board: BoardKey, stat: string): boolean {
   const { format, fewestIsBest } = PLAYER_STATS[board][stat];
-  return value === 0 && (format === "count" || format === "half") && !fewestIsBest;
+  return (format === "count" || format === "half") && !fewestIsBest;
 }
+
+/** Whether a player has none of something good. "415th in sacks", level at zero, helps nobody. */
+export const hasNone = (board: BoardKey, stat: string, value: number | null): boolean =>
+  value === 0 && ranksEveryone(board, stat);
 
 /** A player's number as text. Null means the number is not available, never zero. */
 export function formatStat(board: BoardKey, stat: string, value: number | null): string {
@@ -355,7 +391,7 @@ export function formatStat(board: BoardKey, stat: string, value: number | null):
       return signed(value, 1);
     case "half":
     case "average":
-      return value.toFixed(1);
+      return oneDecimal(value);
     case "count":
       return wholeNumber(value);
   }

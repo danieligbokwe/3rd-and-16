@@ -3,7 +3,7 @@ import { DEPTHS, LANES, SIDES } from "@/lib/player-page-words";
 import { league, type pageOf, type PlayBoard, type RunLane, type ThrowZone } from "@/lib/player-pages";
 import { splitName } from "@/lib/player-stats";
 import { mainBoard, type Player } from "@/lib/players";
-import { signed } from "@/lib/units";
+import { oneDecimal, signed } from "@/lib/units";
 import { listOf } from "@/lib/words";
 import styles from "./Fields.module.css";
 import page from "./page.module.css";
@@ -119,7 +119,7 @@ function RunField({ lanes }: { lanes: RunLane[] }) {
                 <span className={styles.usual} style={{ bottom: upField(usual) }} />
                 {/* On its bar, or on the league's line where that would strike it through */}
                 <strong style={{ bottom: upField(isCrossed ? usual : end) }}>
-                  {yards === null ? "–" : yards.toFixed(1).replace("-", "−")}
+                  {yards === null ? "–" : oneDecimal(yards)}
                 </strong>
               </span>
               <span className={styles.under} aria-hidden="true">

@@ -10,6 +10,7 @@
 --   red_zone: from the opponent's 20-yard line or closer
 -- Columns mean the same as in player_stats. Two-point tries have no down, so their expected points
 -- are only in the other groups. A split with nothing but tries has no row.
+--   rushing_runs: how many runs rushing_epa_per_carry is about, so without kneel-downs.
 --
 -- A few times a season the ball is lateraled more than once on a play. The plays name only the
 -- first and the last player to have it, while box scores count everyone's yards. The difference
@@ -77,6 +78,7 @@ select player_id, board, split,
        sum(rushing_yards) as rushing_yards,
        sum(rushing_touchdowns) as rushing_touchdowns,
        avg(rushing_epa) as rushing_epa_per_carry,
+       count(rushing_epa) as rushing_runs,
 
        sum(receiving_targets) as receiving_targets,
        sum(receiving_catches) as receiving_catches,

@@ -22,9 +22,24 @@ function rankIn({ player, board }: Props, stat: string): number | null {
   return hasNone(board, stat, value) ? null : rank;
 }
 
-/** A few words of meaning, or that the player shares first place. */
-function briefOf({ player, board }: Props, stat: string): string {
+/** "No catches yet", when that is why an average is blank. */
+function whyBlank({ player, board }: Props, stat: string): string | undefined {
   const { stats } = player.boards[board]!;
+  if (stats[stat].value !== null) return;
+  // What the average is about: throws, carries, targets or catches
+  const plays =
+    stat === "yards_per_catch"
+      ? "catches"
+      : Object.keys(stats).find((one) => PLAYER_STATS[board][one].isWorkload)!;
+  if (!stats[plays].value) return `No ${PLAYER_STATS[board][plays].label.toLowerCase()} yet`;
+}
+
+/** A few words of meaning, or that the player shares first place. */
+function briefOf(props: Props, stat: string): string {
+  const { player, board } = props;
+  const { stats } = player.boards[board]!;
+  const reason = whyBlank(props, stat);
+  if (reason) return reason;
   const isShared =
     stats[stat].rank === 1 &&
     players.some((other) => other !== player && other.boards[board]?.stats[stat].rank === 1);

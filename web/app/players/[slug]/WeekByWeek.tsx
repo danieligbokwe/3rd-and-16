@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
+import { Choices } from "@/components/Choices";
 import { useChoiceParam } from "@/components/useAddress";
-import { Choices } from "./Choices";
 import styles from "./WeekByWeek.module.css";
 
 export type Week = {

@@ -1,9 +1,8 @@
-import { EXPECTED_POINTS, signed } from "./units";
+import { EXPECTED_POINTS, oneDecimal, signed } from "./units";
 
 type StatWords = { label: string; meaning: string; format: (value: number) => string };
 
 const percent = (value: number) => `${value.toFixed(1)}%`;
-const oneDecimal = (value: number) => value.toFixed(1);
 const points = (value: number) => signed(value, 2);
 
 /** The overall stats on a team page, in the order they are shown. Keys match web/data/teams.json. */
