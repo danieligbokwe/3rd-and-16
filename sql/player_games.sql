@@ -8,7 +8,8 @@
 -- played without doing so, because the league counts those games too. in_box_score is false for
 -- them.
 --   snap_share: percent of the team's snaps on offense or on defense, whichever the player had more
---     of. 0 is a game on special teams only. Blank when there is no count, as is defense_snaps.
+--     of. 0 is a game on special teams only. Blank when there is no count, as are offense_snaps
+--     and defense_snaps.
 --
 -- Columns are named after the site's leaderboards and hold official counts, so two-point tries are
 -- not in them. They are blank, not 0, where a board does not apply:
@@ -27,7 +28,7 @@ with box_scores as (
 ),
 snaps as (
     select gsis_id as player_id, snap_counts.game_id, snap_counts.week,
-           defense_snaps, defense_pct,
+           offense_snaps, defense_snaps, defense_pct,
            -- Pro Football Reference keeps the Raiders as OAK before 2020; box scores use LV
            if(snap_counts.team = 'OAK', 'LV', snap_counts.team) as team,
            100 * if(defense_snaps > offense_snaps, defense_pct, offense_pct) as snap_share
@@ -49,6 +50,11 @@ defenders as (
     select player_id from box_scores where position_group in ('DL', 'LB', 'DB')
     union
     select player_id from snaps where defense_pct >= 0.5
+    union
+    -- Those who have played without making a box score, which would give their position
+    select gsis_id from players
+    where position_group in ('DL', 'LB', 'DB')
+      and gsis_id not in (select player_id from box_scores)
 ),
 played as (
     select * exclude (week, team),
@@ -64,7 +70,7 @@ played as (
     left join averages using (player_id, game_id)
 )
 select player_id, game_id, week, team, player_display_name as name, position, in_box_score,
-       snap_share, defense_snaps,
+       snap_share, offense_snaps, defense_snaps,
 
        if(threw, passing_yards, null) as passing_yards,
        if(threw, passing_tds, null) as passing_touchdowns,

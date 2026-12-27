@@ -1,18 +1,21 @@
-"""Write what a player's own page shows beyond players.json.
+"""Write what a player's own page shows beyond the season.
 
-Decisions: D-014 (the site opens on its players).
+Decisions: D-014 (the site opens on its players), D-026 (everyone who has played has a page).
 
 Reads: the contents of players.json, player_stats, and the tables in PageTables.
 """
 
 import math
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import pandas as pd
 
 from pipeline.players import (
     BOARDS,
+    COUNT,
+    EXPECTED_POINTS,
+    RATE,
     SPLIT_STATS,
     Stat,
     board_line,
@@ -35,10 +38,7 @@ class Group:
     board: str | None = None
 
 
-COUNT = Stat()
-RATE = Stat(1)
-RATE_FEWER_IS_BETTER = Stat(1, more_is_better=False)
-EXPECTED_POINTS = Stat(2)
+RATE_FEWER_IS_BETTER = replace(RATE, more_is_better=False)
 
 RECEIVING = {
     "epa_per_target": EXPECTED_POINTS,
@@ -51,7 +51,7 @@ RECEIVING = {
 DEFENDING = {
     "tackles": COUNT,
     "tackles_for_loss": COUNT,
-    "sacks": RATE,  # Two players can share one
+    "sacks": BOARDS["defense"].stats["sacks"],
     "qb_hits": COUNT,
     "passes_defended": COUNT,
     "interceptions": COUNT,
@@ -181,6 +181,16 @@ def player_pages(players: Mapping, stats: pd.DataFrame, tables: PageTables) -> d
         for table in (tables.splits, tables.zones, tables.penalties, tables.seasons)
     )
     league = tables.zones[tables.zones["player_id"].isna()].to_dict("records")
+    # The boards on which someone has plays to put on a field and to split. A receiver without a
+    # target yet has none
+    played_on = {
+        player: [
+            board
+            for board in PLACES
+            if board in entry["stats"] and any(row["board"] == board for row in splits[player])
+        ]
+        for player, entry in listed.items()
+    }
     return {
         "season": players["season"],
         "through_week": players["through_week"],
@@ -195,18 +205,13 @@ def player_pages(players: Mapping, stats: pd.DataFrame, tables: PageTables) -> d
                 "not_compared": short.get(player),
                 "zones": {
                     board: zone_rows(zones[player], board, ZONE_STATS[board])
-                    for board in PLACES
-                    if board in entry["stats"]
+                    for board in played_on[player]
                 },
-                "splits": {
-                    board: split_rows(splits[player], board)
-                    for board in PLACES
-                    if board in entry["stats"]
-                },
+                "splits": {board: split_rows(splits[player], board) for board in played_on[player]},
                 "penalties": penalty_list(penalties[player]),
                 "career": career(seasons[player]),
             }
-            for player, entry in listed.items()
+            for player in listed
         },
     }
 

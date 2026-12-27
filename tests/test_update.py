@@ -12,8 +12,10 @@ from pipeline import site_data, update
 BURROW, COUSINS = "00-0036442", "00-0029604"
 
 
-def files(week: int, passer: str, scores: dict[str, tuple[int, int] | None]) -> dict[str, dict]:
-    """A small copy of the site's data: one leader, one ranking and a few games."""
+def files(
+    week: int, passer: str, pages: tuple[str, ...], scores: dict[str, tuple[int, int] | None]
+) -> dict[str, dict]:
+    """A small copy of the site's data: one leader, one ranking, a few games and player pages."""
     names = {BURROW: "Joe Burrow", COUSINS: "Kirk Cousins"}
     return {
         "players.json": {
@@ -24,6 +26,7 @@ def files(week: int, passer: str, scores: dict[str, tuple[int, int] | None]) -> 
             ],
             "players": {player: {"name": name} for player, name in names.items()},
         },
+        **{f"player_pages/{player}.json": {"through_week": week} for player in pages},
         "rankings.json": {"units": [{"key": "pass_rush", "teams": [{"team": "MIN"}]}]},
         "games.json": {
             "games": [
@@ -40,8 +43,9 @@ def files(week: int, passer: str, scores: dict[str, tuple[int, int] | None]) -> 
     }
 
 
-OLD = files(15, COUSINS, {"HOU_PHI": (17, 13), "CIN_IND": None})
-NEW = files(16, BURROW, {"HOU_PHI": (17, 13), "CIN_IND": (41, 23)})
+OLD = files(15, COUSINS, (COUSINS,), {"HOU_PHI": (17, 13), "CIN_IND": None})
+# Burrow is new to the site, so there is one file more
+NEW = files(16, BURROW, (BURROW, COUSINS), {"HOU_PHI": (17, 13), "CIN_IND": (41, 23)})
 
 
 @pytest.fixture
@@ -82,8 +86,8 @@ def build_ends_with(monkeypatch: pytest.MonkeyPatch, code: int) -> None:
 def shown(site: Path) -> tuple[dict[str, dict], str]:
     """The data and the page a visitor would get."""
     data = {
-        path.name: json.loads(path.read_text(encoding="utf-8"))
-        for path in (site / "data").iterdir()
+        path.relative_to(site / "data").as_posix(): json.loads(path.read_text(encoding="utf-8"))
+        for path in (site / "data").rglob("*.json")
     }
     return data, (site / "out" / "index.html").read_text(encoding="utf-8")
 
@@ -178,11 +182,11 @@ def test_the_pages_can_be_left_out(site: Path) -> None:
 def test_the_first_run_has_nothing_to_compare_with(
     site: Path, monkeypatch: pytest.MonkeyPatch, capsys
 ) -> None:
-    for path in (site / "data").iterdir():
+    for path in (site / "data").rglob("*.json"):
         path.unlink()
     update.main(["--data-only"])
     assert "New result: HOU 17, PHI 13" in capsys.readouterr().out
-    for path in (site / "data").iterdir():
+    for path in (site / "data").rglob("*.json"):
         path.unlink()
     monkeypatch.setattr(site_data, "main", fail_with(SystemExit("Duplicate plays: 1")))
     with pytest.raises(SystemExit, match="The site has no data yet"):

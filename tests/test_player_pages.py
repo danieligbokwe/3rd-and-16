@@ -1,4 +1,4 @@
-"""Player pages compare players fairly, and their careers match official totals (D-014)."""
+"""Player pages compare players fairly, and careers match official totals (D-014, D-026)."""
 
 import duckdb
 import pandas as pd
@@ -20,9 +20,13 @@ CAREERS_THROUGH_2024 = [
 
 @pytest.fixture(scope="module")
 def page(players_2026: dict, pages_2026: dict):
-    """Find a player's page by name."""
-    ids = {player["name"]: key for key, player in players_2026["players"].items()}
-    return lambda name: pages_2026["players"][ids[name]]
+    """Find a player's page by name, if nobody else has that name."""
+
+    def find(name: str) -> dict:
+        [player] = [key for key, one in players_2026["players"].items() if one["name"] == name]
+        return pages_2026["players"][player]
+
+    return find
 
 
 def split(page: dict, board: str, key: str) -> dict:
@@ -55,7 +59,10 @@ def test_fields_are_those_the_site_reads(players_2026: dict, pages_2026: dict) -
         assert " ".join(page) == (
             "born draft first_season compare not_compared zones splits penalties career"
         )
-        on = [board for board in players_2026["players"][player]["stats"] if board != "defense"]
+        season = players_2026["players"][player]["stats"]
+        # Without a play there is nothing to put on a field or to split
+        plays = {"passing": "attempts", "rushing": "carries", "receiving": "targets"}
+        on = [board for board in plays if board in season and season[board][plays[board]]["value"]]
         assert sorted(page["zones"]) == sorted(page["splits"]) == sorted(on)
         for board, rows in page["zones"].items():
             assert [" ".join(row) for row in rows] == (
@@ -121,16 +128,26 @@ def test_nobody_is_compared_below_the_minimum(page) -> None:
     assert page("Alvin Kamara")["compare"] is None
 
 
-def test_everyone_is_compared_or_told_why_not(page, pages_2026: dict) -> None:
+def test_everyone_is_compared_or_told_why_not(page, players_2026: dict, pages_2026: dict) -> None:
     """Missing shows as blank with a reason."""
     pages = pages_2026["players"]
     assert not any(player["compare"] and player["not_compared"] for player in pages.values())
     reasons = [player["not_compared"] for player in pages.values() if player["not_compared"]]
     assert all(reason["has"] < reason["needs"] for reason in reasons)
-    # The source only says where Siran Neal lines up on kickoffs, so there is no group to compare
-    nobody = [player for player in pages.values() if not player["compare"]]
-    assert len(nobody) - len(reasons) == 1 and page("Siran Neal") in nobody
-    assert page("Siran Neal")["not_compared"] is None
+    # The rest are defenders in a role that none of our groups covers. The source has one on
+    # kickoffs for Siran Neal, and calls Nick Emmanwori an outside linebacker
+    rest = [key for key, one in pages.items() if not one["compare"] and not one["not_compared"]]
+    assert len(rest) < 0.1 * len(pages)
+    assert all("defense" in players_2026["players"][key]["stats"] for key in rest)
+    for name in ("Siran Neal", "Nick Emmanwori"):
+        assert page(name) in [pages[key] for key in rest]
+    # Sanders has thrown too little to be ranked or compared
+    assert page("Shedeur Sanders")["not_compared"] == {
+        "group": "QB",
+        "stat": "attempts",
+        "has": 114,
+        "needs": 196,
+    }
     # Pittsburgh has played 14 games, and 6.25 carries for each is 87.5
     assert page("Rico Dowdle")["not_compared"] == {
         "group": "RB",

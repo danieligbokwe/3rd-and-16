@@ -51,16 +51,22 @@ def main(arguments: list[str] | None = None) -> None:
 
 
 def read_data() -> dict[str, bytes]:
-    """Every data file the site has now, by name."""
-    return {path.name: path.read_bytes() for path in site_data.WEB_DATA_DIR.glob("*.json")}
+    """Every data file the site has now, by its path inside web/data/."""
+    folder = site_data.WEB_DATA_DIR
+    return {
+        path.relative_to(folder).as_posix(): path.read_bytes() for path in folder.rglob("*.json")
+    }
 
 
 def put_back(old: dict[str, bytes]) -> None:
     """Undo a data update, one whole file at a time."""
+    for name in read_data().keys() - old.keys():  # Pages of players who are new to the site
+        (site_data.WEB_DATA_DIR / name).unlink()
     for name, contents in old.items():
         path = site_data.WEB_DATA_DIR / name
         if not path.exists() or path.read_bytes() != contents:
-            partial = path.with_name(name + ".part")
+            partial = path.with_name(path.name + ".part")
+            partial.parent.mkdir(parents=True, exist_ok=True)
             partial.write_bytes(contents)
             partial.replace(path)
 

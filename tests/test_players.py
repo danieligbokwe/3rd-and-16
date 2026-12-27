@@ -1,4 +1,4 @@
-"""Player totals match official numbers, and players.json ranks them fairly (D-014)."""
+"""Player totals match official numbers, and players.json ranks them fairly (D-014, D-026)."""
 
 from pathlib import Path
 
@@ -6,6 +6,7 @@ import duckdb
 import pandas as pd
 import pytest
 
+from pipeline.config import RAW_DIR
 from pipeline.download import PlayerFiles
 from pipeline.players import (
     BOARDS,
@@ -14,10 +15,13 @@ from pipeline.players import (
     all_players,
     best_first,
     board_ranks,
+    first_few,
     main_stat,
     minimum_so_far,
+    named,
     player_slug,
     qualified,
+    season_boards,
 )
 from pipeline.tables import add_player_games, connect, player_stats, plays_path, run_sql
 from tests.conftest import DAY_AFTER_WEEK_15
@@ -52,7 +56,13 @@ def data(players_2026: dict) -> dict:
 
 @pytest.fixture(scope="module")
 def by_name(data: dict) -> dict[str, dict]:
-    return {player["name"]: player for player in data["players"].values()}
+    """Everyone whose name nobody else has. Two players are called Byron Young."""
+    names = [player["name"] for player in data["players"].values()]
+    return {
+        player["name"]: player
+        for player in data["players"].values()
+        if names.count(player["name"]) == 1
+    }
 
 
 def replay(
@@ -101,6 +111,8 @@ def test_fields_are_those_the_site_reads(data: dict) -> None:
     assert [(row["board"], row["stat"], len(row["players"])) for row in data["week_best"]] == [
         (board, main_stat(board), 3) for board in BOARDS
     ]
+    for row in (*data["leaders"], *data["week_best"]):
+        assert list(row) == ["board", "stat", "players", "level"]
     game_fields = {
         "passing": "completions attempts yards touchdowns interceptions epa_per_play "
         "sacks_taken cpoe",
@@ -292,6 +304,177 @@ def test_after_week_1_nobody_is_listed_for_nothing(
     for player in data["boards"][3]["players"]:
         line = data["players"][player]["stats"]["defense"]
         assert any(line[stat]["value"] > 0 for stat in BOARDS["defense"].stats)
+
+
+def test_everyone_who_has_played_has_a_page(data: dict, player_files_2026: PlayerFiles) -> None:
+    """Counted from the snap counts alone, and matched on ids because names differ between files."""
+    snaps, players = (
+        path.as_posix() for path in (player_files_2026.snaps, player_files_2026.players)
+    )
+    played = duckdb.sql(
+        f"select pfr_player_id, any_value(gsis_id), any_value(position_group in ('OL', 'SPEC')) "
+        f"from read_parquet('{snaps}') "
+        f"left join read_parquet('{players}') on pfr_id = pfr_player_id "
+        "where game_type = 'REG' and week <= 15 and offense_snaps + defense_snaps > 0 "
+        "group by pfr_player_id"
+    ).fetchall()
+    # Someone without an id could not be shown
+    assert [pfr_id for pfr_id, player, _ in played if player is None] == []
+    expected = [player for _, player, has_no_numbers in played if not has_no_numbers]
+    assert len(expected) > 1500
+    assert sorted(data["players"]) == sorted(expected)
+    assert len({player["slug"] for player in data["players"].values()}) == len(expected)
+
+
+# Known players who were nowhere on the site while it had only those on its lists. By id, because
+# the source has two players called Lamar Jackson.
+PASSERS_BELOW_THE_MINIMUM = {
+    "00-0040668": "Shedeur Sanders",
+    "00-0034796": "Lamar Jackson",
+    "00-0036389": "Jalen Hurts",
+}
+DEFENDERS_ON_NO_LIST = {
+    "00-0036932": "Micah Parsons",
+    "00-0036874": "Pat Surtain II",
+    "00-0034790": "Derwin James",
+}
+
+
+@pytest.fixture(scope="module")
+def raw_plays() -> duckdb.DuckDBPyRelation:
+    """The play-by-play of weeks 1 to 15 as it was downloaded, before any of our tables."""
+    plays = (RAW_DIR / "play_by_play_2026.parquet").as_posix()
+    return duckdb.sql(
+        f"select * from read_parquet('{plays}') where season_type = 'REG' and week <= 15"
+    )
+
+
+@pytest.mark.parametrize("passer", PASSERS_BELOW_THE_MINIMUM)
+def test_a_passer_below_the_minimum_has_the_right_totals(
+    data: dict, raw_plays: duckdb.DuckDBPyRelation, passer: str
+) -> None:
+    player = data["players"][passer]
+    assert player["name"] == PASSERS_BELOW_THE_MINIMUM[passer]
+    totals = (
+        raw_plays.filter(f"passer_player_id = '{passer}'")
+        .filter("pass_attempt = 1 and two_point_attempt = 0")
+        .aggregate(
+            "count(*) filter (sack = 0), sum(complete_pass), sum(passing_yards), "
+            "sum(pass_touchdown), sum(interception), sum(sack)"
+        )
+        .fetchall()[0]
+    )
+    line = player["stats"]["passing"]
+    stats = ("attempts", "completions", "yards", "touchdowns", "interceptions", "sacks_taken")
+    assert [line[stat]["value"] for stat in stats] == list(totals)
+    assert line["qualified"] is False
+
+
+@pytest.mark.parametrize("defender", DEFENDERS_ON_NO_LIST)
+def test_a_defender_on_no_list_has_the_right_totals(
+    data: dict, raw_plays: duckdb.DuckDBPyRelation, defender: str
+) -> None:
+    def times(*columns: str) -> int:
+        named = " + ".join(f"count(*) filter ({name}_player_id = '{defender}')" for name in columns)
+        return raw_plays.aggregate(named).fetchall()[0][0]
+
+    player = data["players"][defender]
+    assert player["name"] == DEFENDERS_ON_NO_LIST[defender]
+    line = {stat: number["value"] for stat, number in player["stats"]["defense"].items() if number}
+    assert line == {
+        "sacks": times("sack") + times("half_sack_1", "half_sack_2") / 2,
+        "interceptions": times("interception"),
+        "tackles": times(
+            *("solo_tackle_1", "solo_tackle_2", "tackle_with_assist_1", "tackle_with_assist_2"),
+            *(f"assist_tackle_{number}" for number in (1, 2, 3, 4)),
+        ),
+        "tackles_for_loss": times("tackle_for_loss_1", "tackle_for_loss_2"),
+        "qb_hits": times("qb_hit_1", "qb_hit_2"),
+        "passes_defended": times("pass_defense_1", "pass_defense_2"),
+        "forced_fumbles": times("forced_fumble_player_1", "forced_fumble_player_2"),
+    }
+
+
+def test_only_players_on_a_list_have_places(data: dict) -> None:
+    on_a_list = {player for board in data["boards"] for player in board["players"]}
+    on_a_list |= named(data["leaders"])
+    for player, entry in data["players"].items():
+        places = [
+            number["rank"]
+            for line in entry["stats"].values()
+            for stat, number in line.items()
+            if stat != "qualified"
+        ]
+        if player in on_a_list:
+            assert any(places), entry["name"]
+        else:
+            assert not any(places), entry["name"]
+            assert all(line["qualified"] is False for line in entry["stats"].values())
+
+
+def test_those_in_no_box_score_change_nothing_for_the_others(
+    data: dict,
+    player_stats_2026: pd.DataFrame,
+    player_games_2026: pd.DataFrame,
+    results_2026: pd.DataFrame,
+) -> None:
+    """Dozens of zeros more, and every list and place in the league stays as it was."""
+    in_box_score = player_games_2026.loc[player_games_2026["in_box_score"], "player_id"]
+    fewer = player_stats_2026[player_stats_2026["player_id"].isin(in_box_score)]
+    assert 20 < len(player_stats_2026) - len(fewer) < 200
+    before = all_players(fewer, player_games_2026, results_2026, 2026, 15)
+    for part in ("boards", "leaders", "week_best"):
+        assert before[part] == data[part]
+    assert before["players"].items() <= data["players"].items()
+
+
+def test_someone_without_a_play_has_true_zeros_and_no_averages(by_name: dict) -> None:
+    """Vannett has been on the field for over 100 plays, and nobody has thrown to him."""
+    vannett = by_name["Nick Vannett"]
+    assert sum(game["snap_share"] for game in vannett["weeks"]) > 100
+    assert vannett["stats"] == {
+        "receiving": {
+            "qualified": False,
+            **{
+                stat: {"value": None if stat in ("yards_per_catch", "epa_per_target") else 0}
+                | {"rank": None}
+                for stat in BOARDS["receiving"].stats
+            },
+        }
+    }
+    assert not any("receiving" in game for game in vannett["weeks"])
+    # A defender without a line in any box score
+    tupou = by_name["Josh Tupou"]["stats"]
+    assert list(tupou) == ["defense"]
+    assert {tupou["defense"][stat]["value"] for stat in BOARDS["defense"].stats} == {0}
+
+
+def test_a_player_always_has_the_board_of_their_position() -> None:
+    run = {"qualified": False, "yards": {"value": 5, "rank": 300}}
+    receiver = season_boards({"rushing": run}, "WR", on_a_list=False)
+    assert list(receiver) == ["rushing", "receiving"]
+    assert receiver["rushing"]["yards"] == {"value": 5, "rank": None}
+    assert receiver["receiving"]["catches"] == {"value": 0, "rank": None}
+    # A place stays for someone who is on another list
+    assert season_boards({"rushing": run}, "RB", on_a_list=True) == {"rushing": run}
+    # A position the source has never used before
+    assert list(season_boards({}, "XX", on_a_list=False)) == ["receiving"]
+    assert list(season_boards({"defense": run}, "XX", on_a_list=False)) == ["defense"]
+
+
+def test_a_short_list_names_those_level_with_its_last_place(data: dict) -> None:
+    def level(part: str, board: str, stat: str) -> list[str]:
+        row = next(row for row in data[part] if (row["board"], row["stat"]) == (board, stat))
+        return sorted(data["players"][player]["name"] for player in row["level"])
+
+    # Prescott has as many touchdown passes as Cousins, who is fifth
+    assert level("leaders", "passing", "touchdowns") == ["Dak Prescott"]
+    assert level("leaders", "receiving", "touchdowns") == ["Isaiah Likely"]
+    assert level("leaders", "passing", "yards") == []
+    assert "Myles Garrett" in level("week_best", "defense", "sacks")
+    places = pd.Series({"a": 1, "b": 2, "c": 2, "d": 2, "e": 5})
+    assert first_few(list("abcde"), places, 2) == (["a", "b"], ["c", "d"])
+    assert first_few(list("ab"), places, 5) == (["a", "b"], [])
 
 
 def test_facts_are_blank_without_a_roster_row(

@@ -201,10 +201,11 @@ def test_a_damaged_past_season_is_caught(players_2026: dict, pages_2026: dict) -
 def test_missing_facts_are_caught(players_2026: dict, pages_2026: dict) -> None:
     """One player in fifty without a birth date is more than can be left blank."""
     pages = copy.deepcopy(pages_2026)
-    for page in list(pages["players"].values())[::50]:
+    blank = list(pages["players"].values())[::50]
+    for page in blank:
         page["born"] = None
     assert find_page_problems(players_2026, pages) == [
-        "Players without a birth date or first season: 7"
+        f"Players without a birth date or first season: {len(blank)}"
     ]
 
 
