@@ -18,6 +18,11 @@ Needs [uv](https://docs.astral.sh/uv/).
 - `uv run python -m pipeline.season` prints the current season and week.
 - `uv run pytest` downloads the data, builds the plays table and checks it.
 - `uv run python -m pipeline.site_data` writes the data the site reads.
+- `uv run python -m pipeline.update` is the whole weekly update: it downloads the newest files,
+  checks them, rebuilds the data and the pages in `web/out`, and lists the new results and leaders.
+  If a check or the build fails, it says why and the site stays as it was. Add `--data-only` to
+  leave out the pages. Run it the day after the last game of a week. If a source does not have
+  that week yet, it says so, and the next day is a good time to try again.
 - `cd web`, `npm ci`, then `npm run dev` opens the site at http://localhost:3000 (needs Node 24).
 
 To read the code, start with `pipeline/site_data.py`, which runs every data step in order, and

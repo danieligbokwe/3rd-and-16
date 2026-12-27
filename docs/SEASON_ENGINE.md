@@ -2,7 +2,7 @@
 
 The current season is the site. Every page opens on it. Older seasons, back to 2013, sit behind a season picker as an archive.
 
-**Built so far:** finding the season and week, downloading and trimming the sources, the checks marked "built" below, and writing the site's data files. The rest of this page is the plan.
+**Built so far:** finding the season and week, downloading and trimming the sources, the checks marked "built" below, writing the site's data files, and one command that does it all and rebuilds the pages. The rest of this page is the plan.
 
 ## No year is ever typed in
 
@@ -33,6 +33,10 @@ GitHub Actions, once a day in season and once a week in the offseason:
 Source timing: play-by-play and player stats refresh nightly; FTN charting and Pro Football Reference can lag a few days. Each table shows its own "through week N." League stat corrections arrive midweek, so always rebuild the full current season.
 
 A week counts once everything the site needs for it is there. Until then the update stops and the last good pages stay up. Pro Football Reference decides how long that takes, because both the pressure numbers and the snap counts come from there.
+
+Until this runs on GitHub, one command updates the site on one computer: `uv run python -m pipeline.update`. It finds the week, downloads this season's files again, checks them, writes the data and rebuilds the pages. When a download, a check or the build fails, it says why, and the site keeps the data and pages it had.
+
+A game's score shows from the day after it was played, in the Games tab and on both team pages. It counts in records, stats and scores once every game of its week is final.
 
 ## What it writes
 
