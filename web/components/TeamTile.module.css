@@ -2,12 +2,20 @@
   position: relative;
   display: flex;
   align-items: center;
-  min-height: 52px;
+  min-height: 58px;
   overflow: hidden;
-  padding: 8px 60px 8px 14px;
-  border: 1px solid var(--edge);
-  border-radius: 3px;
+  padding: 8px 60px 8px 16px;
+  border-radius: 14px;
+  box-shadow: var(--raised);
   text-decoration: none;
+  transition:
+    transform 160ms,
+    box-shadow 160ms;
+}
+
+.tile:hover {
+  box-shadow: var(--high);
+  transform: translateY(-2px);
 }
 
 .words {
@@ -16,7 +24,9 @@
 }
 
 .name {
-  font: 700 var(--tile-name, 22px) / 1 var(--font-display), sans-serif;
+  font:
+    700 var(--tile-name, 22px) / 1 var(--font-display),
+    sans-serif;
 }
 
 .note {
@@ -30,18 +40,37 @@
   text-underline-offset: 3px;
 }
 
-/* The block it sits in can set its size. Every team's stripe is the same width in total,
-   however many colors are in it */
+/* The block it sits in can set its size. Every team's stripe is the same width in total, however
+   many colors are in it, except where --scale says otherwise */
 .slash {
   position: absolute;
   top: 0;
   right: var(--slash-right, 18px);
   bottom: 0;
   display: flex;
-  width: var(--slash-width, 20px);
+  width: calc(var(--slash-width, 20px) * var(--scale));
+  box-shadow: 0 0 var(--slash-shadow, 14px) rgb(0 0 0 / 0.38);
   transform: skewX(var(--slash-lean, -18deg));
 }
 
+/* Light across the stripe, so it looks folded rather than printed */
+.slash::after {
+  position: absolute;
+  inset: 0;
+  background: var(--sheen);
+  content: "";
+}
+
 .slash span {
-  flex: 1;
+  flex: 1 1 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile {
+    transition: none;
+  }
+
+  .tile:hover {
+    transform: none;
+  }
 }

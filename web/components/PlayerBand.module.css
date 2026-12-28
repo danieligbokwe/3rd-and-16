@@ -1,0 +1,192 @@
+/* The team's color with light and shade in it, and very faint slanted lines */
+.band {
+  /* How tall the art is above the words on a phone, and how far cards hang over the lower edge */
+  --art: 232px;
+  --hang: 0px;
+  --stripe: calc(24px * var(--scale));
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: inline-size;
+  padding-block: var(--art) 24px;
+  background:
+    repeating-linear-gradient(108deg, var(--clear) 0 1px, transparent 1px 46px),
+    radial-gradient(
+      120% 130% at 0% 100%,
+      color-mix(in oklab, var(--team), var(--away) var(--away-share)),
+      transparent 62%
+    ),
+    var(--team);
+  color: var(--ink);
+}
+
+.band[data-photo="true"] {
+  --art: 0px;
+}
+
+.band[data-cards="true"] {
+  --hang: 78px;
+  padding-bottom: calc(var(--hang) + 26px);
+}
+
+/* On a phone the words sit on frosted glass over the lower edge of the art */
+.plate {
+  position: relative;
+  padding: 16px 18px 18px;
+  border: 1px solid var(--clear-edge);
+  border-radius: 20px;
+  background: color-mix(
+    in srgb,
+    color-mix(in oklab, var(--team), var(--away) calc(var(--away-share) * 0.65)) 76%,
+    transparent
+  );
+  box-shadow:
+    inset 0 1px 0 var(--clear-edge),
+    0 24px 48px -20px rgb(0 0 0 / 0.55);
+  backdrop-filter: blur(20px) saturate(1.5);
+}
+
+.band[data-photo="true"] .plate {
+  margin-top: 14px;
+}
+
+/* The jersey number, in the corner of the words so that it never lies over the photo */
+.number {
+  float: right;
+  margin: 2px 0 -14px 14px;
+  color: var(--ink);
+  font: 700 64px/0.8 var(--font-display), sans-serif;
+  -webkit-text-stroke: 0.07em var(--trim);
+  paint-order: stroke fill;
+  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.4));
+}
+
+.heading {
+  margin-top: 8px;
+  line-height: 0.9;
+  letter-spacing: -0.012em;
+}
+
+.heading span {
+  display: block;
+}
+
+.first {
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* Small and in quotes after the first name. A long one moves to a line of its own as a whole */
+.first .nickname {
+  display: inline-block;
+  margin-left: 0.1em;
+  font-size: 0.54em;
+  font-weight: 500;
+}
+
+/* A long last name is set smaller, so it stays on one line */
+.last {
+  font-size: min(68px, calc((100cqw - 2 * var(--gutter) - 38px) / (var(--letters) * 0.46)));
+}
+
+/* Its first letter is a capital for the eye only. Read aloud, the name and this are one sentence */
+.finding {
+  margin-top: 13px;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.14;
+  letter-spacing: 0;
+  text-wrap: pretty;
+}
+
+.finding::first-letter {
+  text-transform: uppercase;
+}
+
+/* Two halves with the helmet stripe between them: the photo, then the words in the shade. Nothing runs
+   behind the words */
+@media (width >= 760px) {
+  .band {
+    --inner: min(1120px, calc(100cqw - 2 * var(--gutter)));
+    --shot: calc(var(--inner) * 0.45);
+    --stripe: calc(clamp(44px, 6cqw, 76px) * var(--scale));
+    --gap: calc(var(--stripe) + 34px);
+    --words: calc(var(--inner) - var(--shot) - var(--gap));
+    display: flex;
+    min-height: clamp(420px, 40vw, 520px);
+    align-items: center;
+    padding-block: 40px;
+    background:
+      linear-gradient(
+        165deg,
+        transparent,
+        color-mix(in oklab, var(--team), var(--away) var(--away-share)) 78%
+      ),
+      var(--team);
+  }
+
+  .band > :global(.wrap) {
+    display: grid;
+    width: 100%;
+    grid-template-columns: var(--shot) var(--words);
+    column-gap: var(--gap);
+    align-items: center;
+  }
+
+  .band[data-cards="true"] {
+    --hang: 92px;
+    min-height: clamp(520px, 46vw, 600px);
+    align-items: start;
+    padding-block: 34px calc(var(--hang) + 30px);
+  }
+
+  .plate,
+  .band[data-photo="true"] .plate {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    grid-column: 2;
+  }
+
+  .number {
+    margin: 0 0 -20px 16px;
+    font-size: clamp(70px, 9.4cqw, 120px);
+  }
+
+  .heading {
+    margin-top: 12px;
+  }
+
+  .first {
+    font-size: clamp(34px, 4.2cqw, 54px);
+  }
+
+  .last {
+    font-size: min(clamp(84px, 11cqw, 140px), calc(var(--words) / (var(--letters) * 0.46)));
+  }
+
+  .finding {
+    max-width: 19em;
+    margin-top: 24px;
+    font-size: clamp(21px, 2cqw, 26px);
+  }
+}
+
+@media (width < 760px) {
+  @supports not (backdrop-filter: blur(1px)) {
+    .plate {
+      background: color-mix(in oklab, var(--team), var(--away) calc(var(--away-share) * 0.65));
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .plate {
+      background: color-mix(in oklab, var(--team), var(--away) calc(var(--away-share) * 0.65));
+      backdrop-filter: none;
+    }
+  }
+}

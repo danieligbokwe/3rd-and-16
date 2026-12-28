@@ -1,0 +1,91 @@
+.reason {
+  max-width: 78ch;
+}
+
+.stats {
+  list-style: none;
+}
+
+.stats li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 6px 12px;
+  padding-block: 9px;
+}
+
+.stats b {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A thick bar in the team's color with the number inside its end */
+.track {
+  position: relative;
+  display: block;
+  grid-column: 1 / -1;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--page);
+  box-shadow: inset 0 1px 3px rgb(17 17 17 / 0.16);
+}
+
+.track > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--at);
+  border-radius: 999px;
+  background:
+    linear-gradient(to bottom, rgb(255 255 255 / 0.3), transparent 48%, rgb(0 0 0 / 0.16)),
+    var(--team);
+  box-shadow:
+    inset 0 0 0 1px var(--edge),
+    0 8px 16px -8px color-mix(in srgb, var(--team) 80%, transparent);
+}
+
+.track strong {
+  position: absolute;
+  top: 0;
+  right: calc(100% - var(--at) + 11px);
+  color: var(--ink);
+  font: 700 20px/30px var(--font-display), sans-serif;
+}
+
+.track[data-number="after"] strong {
+  right: auto;
+  left: calc(var(--at) + 9px);
+  color: var(--text);
+}
+
+/* The middle of the group */
+.track::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  left: 50%;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--line);
+  box-shadow:
+    0 0 0 1px rgb(17 17 17 / 0.3),
+    0 0 10px rgb(255 194 14 / 0.9);
+}
+
+@media (width < 760px) {
+  .track[data-number="after-on-phones"] strong {
+    right: auto;
+    left: calc(var(--at) + 9px);
+    color: var(--text);
+  }
+}
+
+@media (width >= 760px) {
+  .stats li {
+    grid-template-columns: 230px 64px 1fr;
+  }
+
+  .track {
+    grid-column: auto;
+  }
+}

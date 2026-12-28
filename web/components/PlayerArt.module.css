@@ -1,0 +1,203 @@
+/* On a phone the art goes across the top. It is wider than the screen, so the slant never shows a gap */
+.art {
+  --lean: 9deg;
+  --over: 60px;
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: calc(-1 * var(--over));
+  width: calc(100% + 6px);
+  height: calc(var(--art) + 80px);
+}
+
+.slant {
+  display: flex;
+  height: 100%;
+  transform: skewX(calc(-1 * var(--lean)));
+}
+
+/* The helmet stripe, with a sheen on it and a shadow behind it */
+.stripe {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: none;
+  width: var(--stripe);
+  box-shadow: 10px 0 34px rgb(0 0 0 / 0.5);
+}
+
+.stripe > span {
+  flex: 1 1 0;
+}
+
+.stripe::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, rgb(255 255 255 / 0.42), transparent 45%, rgb(0 0 0 / 0.26));
+}
+
+/* A light with very faint lines in it, for the photo or the giant number to stand in */
+.light {
+  --middle: calc((100% - var(--over)) / 2);
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(90deg, var(--clear) 0 1px, transparent 1px 46px),
+    radial-gradient(
+      62% 58% at var(--middle) 40%,
+      color-mix(in oklab, var(--team), #fff 34%),
+      transparent 74%
+    ),
+    linear-gradient(
+      168deg,
+      color-mix(in oklab, var(--team), #000 6%),
+      color-mix(in oklab, var(--team), #000 var(--black-share))
+    );
+}
+
+/* On a phone the photo is as wide as the screen, with the helmet stripe lying under it */
+.photo {
+  margin-inline: calc(-1 * var(--gutter));
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.bar {
+  display: flex;
+  height: calc(12px * var(--scale));
+  flex-direction: column;
+}
+
+.bar > span {
+  flex: 1 1 0;
+}
+
+.giant {
+  --size: min(60cqw, 250px);
+  position: absolute;
+  top: calc(var(--art) / 2 + 4px);
+  left: calc(var(--stripe) + (100% - var(--stripe) - var(--over)) / 2);
+  color: var(--ink);
+  font: 700 var(--size) / 0.72 var(--font-display), sans-serif;
+  -webkit-text-stroke: 0.045em var(--trim);
+  paint-order: stroke fill;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 0.022em 0 color-mix(in oklab, var(--trim), #000 45%))
+    drop-shadow(0 0.07em 0.09em rgb(0 0 0 / 0.5));
+}
+
+/* Letters are wider than digits */
+.giant[data-letters="true"] {
+  --size: min(46cqw, 190px);
+}
+
+/* Shade on the lower half of the digits, so they look rounded */
+.giant::after {
+  content: attr(data-number);
+  position: absolute;
+  inset: -0.2em 0;
+  padding-top: 0.2em;
+  background: linear-gradient(to bottom, transparent 48%, rgb(0 0 0 / 0.32) 88%);
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke-width: 0;
+}
+
+/* The number again, larger and only in outline, as if further back */
+.echo {
+  position: absolute;
+  top: calc(var(--art) / 2);
+  left: var(--middle);
+  color: transparent;
+  font: 700 min(112cqw, 460px) / 0.72 var(--font-display), sans-serif;
+  opacity: 0.22;
+  -webkit-text-stroke: 2px var(--ink);
+  transform: translate(-34%, -54%) skewX(var(--lean));
+}
+
+.credit {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+@media (width < 760px) {
+  /* Fades out behind the plate with the words, so no edge shows beside it */
+  .art {
+    mask: linear-gradient(#000 calc(100% - 80px), transparent);
+  }
+
+  .art[data-photo="true"] {
+    display: none;
+  }
+}
+
+/* On a wide screen the art is the left half. The stripe ends it: at the top it stands between the photo
+   and the words, and further down it runs behind the photo */
+@media (width >= 760px) {
+  .art {
+    --lean: 18deg;
+    right: auto;
+    bottom: 0;
+    left: 0;
+    width: calc((100% - var(--inner)) / 2 + var(--shot) + var(--gap));
+    height: auto;
+  }
+
+  .slant {
+    flex-direction: row-reverse;
+    transform-origin: top;
+  }
+
+  .stripe {
+    box-shadow: 12px 0 44px rgb(0 0 0 / 0.4);
+  }
+
+  .light {
+    --middle: calc(100% - var(--shot) / 2);
+  }
+
+  /* A glass frame in front of the stripe */
+  .photo {
+    margin: 0;
+    padding: 10px;
+    border: 1px solid var(--clear-edge);
+    border-radius: 24px;
+    background: color-mix(in srgb, var(--clear), rgb(255 255 255 / 0.16));
+    box-shadow:
+      inset 0 1px 0 var(--clear-edge),
+      0 34px 60px -22px rgb(0 0 0 / 0.65),
+      0 10px 24px rgb(0 0 0 / 0.24);
+    backdrop-filter: blur(14px) saturate(1.3);
+  }
+
+  .photo img {
+    border-radius: 15px;
+  }
+
+  .bar {
+    display: none;
+  }
+
+  /* Where the photo would be */
+  .giant {
+    --size: min(33cqw, 450px, calc(var(--shot) * 1.8 / var(--digits)));
+    top: calc((100% - var(--hang)) / 2 + 6px);
+    left: calc((100% - var(--gap)) - var(--shot) / 2);
+  }
+
+  .giant[data-letters="true"] {
+    --size: min(25cqw, 340px, calc(var(--shot) * 1.7 / var(--digits)));
+  }
+
+  .echo {
+    top: calc((100% - var(--hang)) / 2);
+    font-size: clamp(480px, 62cqw, 860px);
+    transform: translate(-60%, -54%) skewX(var(--lean));
+  }
+}

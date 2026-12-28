@@ -1,0 +1,15 @@
+/* The padding makes it wide enough to tap */
+.code {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 8px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+  text-decoration: none;
+}
+
+.code:hover {
+  text-decoration: underline;
+}

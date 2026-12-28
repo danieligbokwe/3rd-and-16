@@ -1,20 +1,39 @@
-/* Light only (D-010): white and chalk, with football leather for the brand */
+/* Light only (D-010). The site itself is black, white and gray, so the team colors stand out. Its one
+   color is the yellow of the first-down line, for the average on every chart (D-013) */
 :root {
   --bg: #ffffff;
-  --chalk: #f5f1ea;
-  --chosen: #f3e6d8;
-  --text: #211a16;
-  --muted: #655b54;
-  --rule: #ddd5cb;
-  --grid: #e8e2d9;
-  --control: #8b8078;
-  --leather: #8a4620;
+  --shade: #f4f4f4;
+  --chosen: #e6e6e6;
+  --text: #111111;
+  --muted: #595959;
+  --rule: #d9d9d9;
+  --grid: #e8e8e8;
+  --control: #808080;
+  --brand: #111111;
   --line: #ffc20e;
-  --up: #1c5fd1;
-  --down: #c8322a;
+  --up: #111111;
+  --down: #8c8c8c;
   /* Around team colors, so white and pale ones still show */
-  --edge: rgb(33 26 22 / 0.3);
+  --edge: rgb(17 17 17 / 0.28);
   --gutter: 16px;
+  /* Depth: frosted glass over team colors and photos, and soft shadows under cards (D-019) */
+  --page: #f2f3f5;
+  --glass: rgb(255 255 255 / 0.76);
+  --glass-edge: rgb(255 255 255 / 0.9);
+  --blur: blur(22px) saturate(1.7);
+  --low: 0 1px 2px rgb(17 17 17 / 0.05), 0 12px 32px -14px rgb(17 17 17 / 0.2);
+  --high: 0 2px 6px rgb(17 17 17 / 0.08), 0 28px 56px -18px rgb(17 17 17 / 0.42);
+  --round: 18px;
+  /* Light on things in team colors: across a stripe, along a bar, and under a block that stands off
+     the page */
+  --sheen: linear-gradient(100deg, rgb(255 255 255 / 0.4), transparent 46%, rgb(0 0 0 / 0.24));
+  --tube: linear-gradient(rgb(255 255 255 / 0.32), transparent 48%, rgb(0 0 0 / 0.2));
+  --raised:
+    inset 0 1px 0 rgb(255 255 255 / 0.32), 0 1px 2px rgb(17 17 17 / 0.16),
+    0 14px 24px -14px rgb(17 17 17 / 0.55);
+  --glow: 0 0 10px 1px rgb(255 194 14 / 0.65);
+  /* How much of the window the site's header covers while scrolling */
+  --header: 0px;
 }
 
 @media (width >= 760px) {
@@ -32,15 +51,17 @@
 html {
   /* Keeps a focused row clear of the ranking table's sticky header. That is 64px tall, or 78px if
      a column label ever takes four lines */
-  scroll-padding-top: 88px;
+  scroll-padding-top: calc(var(--header) + 88px);
   -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
-  background: var(--bg);
+  background: var(--page);
   color: var(--text);
-  font: 400 16px/1.5 var(--font-text), sans-serif;
+  font:
+    400 16px/1.5 var(--font-text),
+    sans-serif;
 }
 
 h1,
@@ -103,9 +124,168 @@ button {
   padding-inline: var(--gutter);
 }
 
+/* White at the top of a page, going into its gray */
+main {
+  display: flow-root;
+  background: linear-gradient(var(--bg), transparent 440px);
+}
+
+/* What a page's content sits on. On a phone it reaches into the margin, so tables keep their width */
+.card {
+  margin-inline: -8px;
+  padding: 14px 8px;
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--round);
+  background: var(--bg);
+  box-shadow: var(--low);
+}
+
+@media (width >= 760px) {
+  .card {
+    margin-inline: 0;
+    padding: 22px 24px;
+  }
+}
+
+/* Frosted glass, for the few things that hang over team colors or a photo */
+.glass {
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--round);
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.92), rgb(255 255 255 / 0.72));
+  box-shadow:
+    inset 0 1px 0 #fff,
+    var(--high);
+  backdrop-filter: var(--blur);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .masthead {
+    background: var(--bg);
+    backdrop-filter: none;
+  }
+}
+
+/* A block of team color with light on it. The shade is on the side of the words */
+.lit {
+  background-image:
+    radial-gradient(70% 130% at 84% -10%, rgb(255 255 255 / 0.22), transparent 70%),
+    radial-gradient(
+      130% 170% at 0% 125%,
+      color-mix(in srgb, var(--away) 34%, transparent),
+      transparent 68%
+    );
+}
+
+/* Links of the same kind in one rounded bar, with the open one raised */
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 5px;
+  border-radius: 27px;
+  background: rgb(17 17 17 / 0.06);
+  box-shadow: inset 0 1px 3px rgb(17 17 17 / 0.12);
+}
+
+.wrap > .pills:first-child {
+  margin-top: 20px;
+}
+
+.pills > * {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 18px;
+  border-radius: 999px;
+  font:
+    600 19px/1 var(--font-display),
+    sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.pills > :hover {
+  background: rgb(17 17 17 / 0.07);
+}
+
+.pills > :is([aria-current], [data-current="true"]) {
+  background: var(--bg);
+  box-shadow:
+    0 1px 2px rgb(17 17 17 / 0.14),
+    0 8px 16px -8px rgb(17 17 17 / 0.34);
+}
+
+@media (width < 760px) {
+  .pills > * {
+    padding-inline: 13px;
+    font-size: 17px;
+  }
+}
+
+/* A button as wide as the list it belongs to */
+.wide-button {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid var(--control);
+  border-radius: 999px;
+  background: var(--bg);
+  box-shadow: var(--low);
+  font-weight: 600;
+}
+
+.wide-button:hover {
+  box-shadow: var(--high);
+}
+
+/* All 32 teams by division (components/TeamPicker.tsx). The page for a wrong address shows them, and
+   Next puts that page inside every other one. A stylesheet of their own would be loaded everywhere */
+.divisions {
+  display: grid;
+  gap: 28px 20px;
+}
+
+.divisions :is(h2, h3) {
+  margin-bottom: 8px;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.divisions ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  list-style: none;
+}
+
+@media (width < 760px) {
+  .divisions ul {
+    --slash-right: 10px;
+    --slash-width: 14px;
+  }
+
+  .divisions a {
+    padding-right: 34px;
+  }
+}
+
+/* One column per division, one row per conference */
+@media (width >= 960px) {
+  .divisions {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .divisions ul {
+    grid-template-columns: 1fr;
+  }
+}
+
 .skip {
   position: absolute;
-  z-index: 3;
+  z-index: 30;
   padding: 12px 16px;
   background: var(--bg);
 }
@@ -117,7 +297,12 @@ button {
 /* Header */
 
 .masthead {
-  border-bottom: 4px solid var(--leather);
+  position: relative;
+  z-index: 20;
+  border-bottom: 1px solid rgb(17 17 17 / 0.08);
+  background: rgb(255 255 255 / 0.78);
+  box-shadow: 0 10px 28px -18px rgb(17 17 17 / 0.45);
+  backdrop-filter: var(--blur);
 }
 
 .masthead .wrap {
@@ -129,12 +314,17 @@ button {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  min-height: 60px;
-  color: var(--leather);
-  font: 700 28px/1 var(--font-display), sans-serif;
+  color: var(--brand);
+  font:
+    700 28px/1 var(--font-display),
+    sans-serif;
   text-decoration: none;
   white-space: nowrap;
+}
+
+.brand img {
+  width: auto;
+  height: 54px;
 }
 
 .tabs {
@@ -145,33 +335,164 @@ button {
   display: flex;
   align-items: center;
   padding-inline: 18px;
-  font: 600 20px/1 var(--font-display), sans-serif;
+  font:
+    600 20px/1 var(--font-display),
+    sans-serif;
   text-decoration: none;
 }
 
 .tabs a:hover {
-  background: var(--chalk);
+  background: rgb(17 17 17 / 0.07);
 }
 
 .tabs a[aria-current] {
-  background: var(--leather);
+  background: var(--brand);
   color: #fff;
 }
 
-@media (width < 480px) {
-  .brand {
-    gap: 6px;
-    font-size: 22px;
+/* Opens the search (components/Search.tsx) */
+.search {
+  display: flex;
+  flex: none;
+  align-items: center;
+  align-self: center;
+  justify-content: center;
+  gap: 9px;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: rgb(17 17 17 / 0.06);
+  box-shadow: inset 0 1px 3px rgb(17 17 17 / 0.14);
+  font:
+    600 20px/1 var(--font-display),
+    sans-serif;
+  text-decoration: none;
+}
+
+.search:hover {
+  background: rgb(17 17 17 / 0.12);
+}
+
+.search svg {
+  width: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 2.6;
+}
+
+.search span,
+.search kbd {
+  display: none;
+}
+
+@media (width >= 640px) {
+  :root {
+    --header: 64px;
+  }
+
+  .masthead {
+    position: sticky;
+    top: 0;
+  }
+
+  .masthead .brand {
+    min-height: 63px;
+  }
+
+  .tabs {
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
   }
 
   .tabs a {
-    padding-inline: 10px;
-    font-size: 18px;
+    min-height: 42px;
+    border-radius: 999px;
   }
 
-  .tabs a:last-child {
-    margin-right: calc(-1 * var(--gutter));
-    padding-right: var(--gutter);
+  .search {
+    margin-left: 14px;
+  }
+}
+
+/* The four tabs, the name and the search do not fit side by side on a phone. The tabs get their own
+   row there, edge to edge */
+@media (width < 640px) {
+  .masthead .wrap {
+    flex-wrap: wrap;
+    /* Reads the search before the tabs, as they are seen */
+    reading-flow: flex-visual;
+  }
+
+  .brand {
+    min-height: 58px;
+  }
+
+  .search {
+    order: 1;
+    margin-right: -6px;
+  }
+
+  .tabs {
+    order: 2;
+    flex: 1 0 100%;
+    margin-inline: calc(-1 * var(--gutter));
+    border-top: 1px solid var(--rule);
+  }
+
+  .tabs a {
+    flex: 1;
+    justify-content: center;
+    min-height: 44px;
+    padding-inline: 4px;
+  }
+}
+
+@media (640px <= width < 760px) {
+  .tabs a {
+    padding-inline: 14px;
+  }
+}
+
+@media (width >= 760px) {
+  .search {
+    width: auto;
+    padding-inline: 15px 18px;
+  }
+
+  .search span {
+    display: inline;
+  }
+}
+
+/* With room to spare it looks like the field it opens, and shows the key that does it too */
+@media (width >= 1080px) {
+  .search {
+    justify-content: start;
+    width: 190px;
+    margin-left: 20px;
+    padding-right: 10px;
+  }
+
+  .search kbd {
+    display: block;
+    margin-left: auto;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: var(--bg);
+    box-shadow: 0 1px 2px rgb(17 17 17 / 0.2);
+    color: var(--muted);
+    font:
+      600 14px/1.2 var(--font-text),
+      sans-serif;
+  }
+}
+
+/* The row of the name is lower where the tabs have their own */
+@media (width < 640px) {
+  .brand img {
+    height: 44px;
   }
 }
 
@@ -183,7 +504,9 @@ button {
 
 .when {
   color: var(--muted);
-  font: 600 20px/1.1 var(--font-display), sans-serif;
+  font:
+    600 20px/1.1 var(--font-display),
+    sans-serif;
 }
 
 .opening h1 {
@@ -202,8 +525,9 @@ button {
 .early {
   width: fit-content;
   margin-top: 14px;
-  padding: 8px 12px;
+  padding: 8px 16px;
   border: 1px solid var(--edge);
+  border-radius: 999px;
   background: var(--line);
   color: var(--text);
   font-weight: 600;
@@ -214,7 +538,7 @@ button {
 .footer {
   margin-top: 72px;
   padding-block: 28px 40px;
-  background: var(--chalk);
+  border-top: 1px solid var(--rule);
   color: var(--muted);
   font-size: 14px;
 }

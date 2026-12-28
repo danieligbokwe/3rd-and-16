@@ -17,7 +17,8 @@ export default function Teams() {
         </p>
         <h1>Pick a team</h1>
         <p className="lede">
-          See how each unit has played, where the team ranks, and every result this season.
+          Each division is in standings order. Open a team to see how each unit has played, where it
+          ranks, and every result this season.
         </p>
       </section>
       <TeamPicker detailed />

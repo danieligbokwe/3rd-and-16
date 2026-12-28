@@ -14,7 +14,7 @@ select
 
     -- What happened
     "desc", play_type, yards_gained, epa, success, wp, wpa, first_down, touchdown, td_team,
-    penalty, penalty_team, penalty_type, penalty_yards,
+    penalty, penalty_team, penalty_player_id, penalty_type, penalty_yards,
     interception, fumble, fumble_lost,
     -- Who fumbled and who recovered, for the first two fumbles on a play
     fumbled_1_team, fumble_recovery_1_team, fumbled_2_team, fumble_recovery_2_team,
@@ -33,6 +33,9 @@ select
     id, name, passer_player_id, passer_player_name,
     receiver_player_id, receiver_player_name, receiving_yards,
     rusher_player_id, rusher_player_name,
+    -- Who had the ball last on a play with a lateral, and the yards that count for them
+    lateral_receiver_player_id, lateral_receiving_yards,
+    lateral_rusher_player_id, lateral_rushing_yards,
 
     -- Drives and kicking
     fixed_drive::int as drive, fixed_drive_result as drive_result,

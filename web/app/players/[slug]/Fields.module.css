@@ -1,0 +1,269 @@
+.scene {
+  margin-top: 16px;
+}
+
+.field {
+  padding: 14px 10px 10px;
+  border: 1px solid var(--clear-edge);
+  border-radius: 22px;
+  background:
+    radial-gradient(
+      90% 80% at 50% 100%,
+      color-mix(in oklab, var(--team), var(--away) var(--away-share)),
+      transparent
+    ),
+    var(--team);
+  box-shadow:
+    inset 0 1px 0 var(--clear-edge),
+    0 34px 60px -28px rgb(17 17 17 / 0.6);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.25;
+}
+
+.field ul,
+.field ol {
+  list-style: none;
+}
+
+/* The two lines of a play: yellow ten yards on, and black where it starts */
+.row[data-depth="short"]::before,
+.row[data-depth="behind"]::before,
+.lanes::before,
+.lanes::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  left: 0;
+  height: 5px;
+  border-radius: 3px;
+}
+
+.row[data-depth="short"]::before,
+.lanes::before {
+  background: var(--line);
+  box-shadow: 0 0 20px 2px rgb(255 194 14 / 0.75);
+}
+
+.row[data-depth="behind"]::before,
+.lanes::after {
+  background: #111;
+  box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.85);
+}
+
+/* Throws and catches: four distances by three sides */
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 52px repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding-block: 7px;
+  border-top: 1px solid var(--clear-edge);
+}
+
+.row:first-child,
+.row[data-depth="short"] {
+  border-top: 0;
+}
+
+.row::before {
+  top: -3px;
+}
+
+.depth {
+  align-self: center;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.zone {
+  display: flex;
+  min-height: 88px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--clear-edge);
+  border-radius: 13px;
+  background: var(--clear);
+  text-align: center;
+}
+
+.zone > [aria-hidden] > * {
+  display: block;
+}
+
+.zone strong {
+  font: 700 29px/1 var(--font-display), sans-serif;
+}
+
+.zone[data-look="better"],
+.run[data-look="better"] {
+  border-color: #fff;
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.97), rgb(255 255 255 / 0.84));
+  color: #111;
+  box-shadow: 0 10px 22px -10px rgb(0 0 0 / 0.55);
+}
+
+.zone[data-look="unsure"],
+.zone[data-look="empty"],
+.run[data-look="unsure"] {
+  border-style: dashed;
+  background: none;
+}
+
+.sides {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-left: 58px;
+  padding-top: 4px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.roomy {
+  display: none;
+}
+
+/* Runs: seven lanes, each bar as long as the average gain */
+.lanes {
+  --length: 236px;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+}
+
+/* Ten of the thirteen yards in the picture */
+.lanes::before {
+  z-index: 0;
+  top: calc(var(--length) * 3 / 13);
+}
+
+.lanes::after {
+  top: var(--length);
+}
+
+.lane {
+  position: relative;
+  display: block;
+  height: var(--length);
+}
+
+/* The lane itself, faint and as long as the field */
+.lane::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9px 9px 0 0;
+  background: linear-gradient(to top, var(--clear), transparent 86%);
+}
+
+.run {
+  position: absolute;
+  right: 4px;
+  bottom: 0;
+  left: 4px;
+  border: 1px solid var(--clear-edge);
+  border-bottom: 0;
+  border-radius: 9px 9px 0 0;
+  background: var(--clear);
+}
+
+.lane strong {
+  position: absolute;
+  right: -4px;
+  left: -4px;
+  margin-bottom: 6px;
+  font: 700 24px/1 var(--font-display), sans-serif;
+  text-align: center;
+}
+
+.usual {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  left: 0;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--ink);
+  box-shadow: 0 0 0 1px var(--team);
+}
+
+.under {
+  display: block;
+  padding-top: 14px;
+  text-align: center;
+}
+
+.under > :not(.roomy) {
+  display: block;
+}
+
+/* Narrow letters, so "tackle" and "Middle" fit a seventh of a phone */
+.under b {
+  min-height: 2.4em;
+  font: 600 16px/1.2 var(--font-display), sans-serif;
+}
+
+@media (width >= 760px) {
+  .scene {
+    margin-top: -30px;
+    perspective: 1300px;
+  }
+
+  .field {
+    max-width: 940px;
+    margin-inline: auto;
+    padding: 20px 22px 16px;
+    font-size: 16px;
+    transform: rotateX(20deg);
+    transform-origin: 50% 100%;
+  }
+
+  .row {
+    grid-template-columns: 112px repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    padding-block: 9px;
+  }
+
+  .sides {
+    gap: 12px;
+    margin-left: 124px;
+  }
+
+  .zone {
+    min-height: 100px;
+  }
+
+  .zone strong {
+    font-size: 40px;
+  }
+
+  .roomy {
+    display: inline;
+  }
+
+  .tight {
+    display: none;
+  }
+
+  .lanes {
+    --length: 330px;
+    gap: 12px;
+  }
+
+  .lane strong {
+    font-size: 40px;
+  }
+
+  .under b {
+    min-height: 0;
+    font: inherit;
+    font-weight: 600;
+  }
+
+  .under > .roomy {
+    display: block;
+  }
+}

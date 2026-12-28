@@ -1,0 +1,21 @@
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  text-decoration: none;
+}
+
+.name {
+  line-height: 1.15;
+}
+
+/* Where a name needs two lines, the last name moves down whole: "Smith-Njigba" is not cut in half */
+.name span {
+  display: inline-block;
+  text-decoration: inherit;
+}
+
+.link:hover .name {
+  text-decoration: underline;
+}

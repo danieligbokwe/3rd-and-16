@@ -1,0 +1,177 @@
+/* Light in the team's colors falls on the top of the page and fades out */
+.page {
+  background:
+    radial-gradient(
+      90% 900px at 12% 420px,
+      color-mix(in srgb, var(--team) 16%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      70% 800px at 100% 700px,
+      color-mix(in srgb, var(--trim) 12%, transparent),
+      transparent 70%
+    );
+}
+
+/* On a phone the cards keep in line with the band's plate and the big numbers */
+@media (width < 760px) {
+  .page :global(.card) {
+    margin-inline: 0;
+    padding: var(--inset, 16px);
+  }
+}
+
+/* In the band */
+
+.team {
+  font: 600 18px/1.2 var(--font-display), sans-serif;
+}
+
+.team a {
+  display: inline-block;
+  margin: -11px 6px -11px 0;
+  padding-block: 11px;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+  list-style: none;
+}
+
+.facts li {
+  padding: 4px 11px;
+  border: 1px solid var(--clear-edge);
+  border-radius: 999px;
+  background: var(--clear);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Under the cards */
+
+.under {
+  display: grid;
+  gap: 4px 24px;
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* Links to each part, which stay in reach while scrolling */
+
+.parts {
+  position: sticky;
+  z-index: 10;
+  top: calc(var(--header) + 8px);
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  gap: 2px;
+  overflow-x: auto;
+  margin: 26px auto 0;
+  padding: 5px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 999px;
+  background: var(--glass);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    var(--low);
+  backdrop-filter: var(--blur);
+  scrollbar-width: none;
+}
+
+.parts a {
+  display: flex;
+  flex: none;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 15px;
+  border-radius: 999px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.parts a:hover {
+  background: rgb(17 17 17 / 0.07);
+}
+
+.parts a[aria-current] {
+  background: var(--brand);
+  color: #fff;
+}
+
+.parts a:focus-visible {
+  outline-offset: -3px;
+}
+
+.section {
+  margin-top: 46px;
+}
+
+.section > h2 {
+  font-size: 36px;
+  line-height: 1;
+}
+
+.section > :global(.card),
+.section > fieldset {
+  margin-top: 14px;
+}
+
+/* Under a heading: what the part shows, and how to read it */
+
+.finding {
+  max-width: 62ch;
+  margin-top: 12px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.note {
+  max-width: 78ch;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 15px;
+  text-wrap: pretty;
+}
+
+@media (width >= 760px) {
+  .team {
+    font-size: 22px;
+  }
+
+  .facts {
+    max-width: 500px;
+    gap: 8px;
+    margin-top: 20px;
+  }
+
+  .facts li {
+    padding: 5px 14px;
+    font-size: 15px;
+  }
+
+  .under {
+    grid-template-columns: 1fr auto;
+  }
+
+  .section {
+    margin-top: 60px;
+  }
+
+  .section > h2 {
+    font-size: 44px;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .parts {
+    background: var(--bg);
+    backdrop-filter: none;
+  }
+}

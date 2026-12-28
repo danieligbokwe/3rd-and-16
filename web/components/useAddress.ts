@@ -65,3 +65,10 @@ export function useSortParam(columns: Sortable[], start: string) {
 
   return { sortKey, direction: isReversed ? worstFirst : bestFirst, sortBy };
 }
+
+/** What a visitor picked out of `choices`. The first is what the page opens with. */
+export function useChoiceParam(name: string, choices: string[]) {
+  const asked = useParam(name);
+  const choice = choices.includes(asked) ? asked : choices[0];
+  return [choice, (key: string) => setParams({ [name]: key === choices[0] ? "" : key })] as const;
+}

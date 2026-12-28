@@ -1,0 +1,96 @@
+/* The table the bars sit in sets --row, --number, and --after-bars for any space to their right */
+.cell {
+  display: flex;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.number {
+  flex: none;
+  width: var(--number);
+  padding-right: 6px;
+  font-size: 18px;
+  font-weight: 600;
+  text-align: right;
+}
+
+/* The darker left edge is zero */
+.track {
+  position: relative;
+  flex: 1;
+  height: var(--row);
+  border-left: 1px solid var(--control);
+}
+
+.mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--grid);
+}
+
+.bar {
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 0;
+  min-width: 3px;
+  border-radius: 0 7px 7px 0;
+  outline: 1px solid var(--edge);
+  outline-offset: -1px;
+  box-shadow: 0 8px 12px -7px rgb(17 17 17 / 0.6);
+  transform-origin: left;
+}
+
+/* Lit from above */
+.bar::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--tube);
+  content: "";
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-intro="true"] .bar {
+    animation: grow 450ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  @keyframes grow {
+    from {
+      transform: scaleX(0);
+    }
+  }
+}
+
+.labels {
+  position: absolute;
+  right: var(--after-bars, 0);
+  bottom: 6px;
+  left: var(--number);
+  container-type: inline-size;
+  color: var(--muted);
+  font:
+    500 14px/1 var(--font-text),
+    sans-serif;
+}
+
+.labels span {
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-50%);
+}
+
+/* Where the bars are short of room, one mark is enough to read them by */
+@container (width < 110px) {
+  .labels span:not(:last-child) {
+    display: none;
+  }
+}
+
+@media (width < 760px) {
+  .labels {
+    display: none;
+  }
+}

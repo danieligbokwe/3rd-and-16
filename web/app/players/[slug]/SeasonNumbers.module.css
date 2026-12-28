@@ -1,0 +1,215 @@
+/* Eight cards. The top row hangs over the lower edge of the band (--hang in PlayerBand) */
+.cards {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: -78px;
+}
+
+.card {
+  display: grid;
+  grid-template: auto auto auto 1fr / 1fr auto;
+  padding: 13px 14px 14px;
+  border: 1px solid rgb(255 255 255 / 0.9);
+  border-radius: var(--round);
+  background: var(--bg);
+  box-shadow: var(--low);
+}
+
+/* The label, the rank, the number and the rest are placed on one grid */
+.card dd {
+  display: contents;
+}
+
+.card dd > :first-child {
+  align-self: start;
+}
+
+.card dt {
+  min-height: 40px;
+  padding-right: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.card strong,
+.brief,
+.bars {
+  grid-column: 1 / -1;
+}
+
+.card strong {
+  grid-row: 2;
+  margin-top: 2px;
+  font: 700 50px/1 var(--font-display), sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.brief {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.32;
+}
+
+/* Every game, the best one in the team's full color */
+.bars {
+  display: flex;
+  height: 40px;
+  align-items: end;
+  align-self: end;
+  gap: 3px;
+  padding-top: 10px;
+}
+
+.bars span {
+  flex: 1;
+  max-width: 18px;
+  border-radius: 3px 3px 1px 1px;
+  background: color-mix(in srgb, var(--team) 34%, #d9dce1);
+}
+
+.bars [data-best="true"] {
+  background: var(--team);
+}
+
+/* Something else the player does */
+.other {
+  margin-top: 10px;
+}
+
+.other h3 {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.other dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 16px;
+  margin-top: 14px;
+}
+
+/* The number stays at the bottom when a neighbor's label takes two lines */
+.other dl > div {
+  display: grid;
+  align-content: space-between;
+}
+
+.other dt {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.other dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  font: 700 26px/1.2 var(--font-display), sans-serif;
+}
+
+.other dd span {
+  font-family: var(--font-text), sans-serif;
+}
+
+/* The smallest phones have no room for a rank beside its label, so it goes under the number */
+@media (width < 360px) {
+  .card {
+    grid-template: auto auto auto auto 1fr / minmax(0, 1fr);
+  }
+
+  .card dd > :first-child:not(strong) {
+    grid-row: 3;
+    justify-self: start;
+    margin-top: 6px;
+  }
+}
+
+/* Frosted glass where a card lies over the band */
+@media (width < 1000px) {
+  .card:nth-child(-n + 2) {
+    border-color: var(--glass-edge);
+    background: linear-gradient(160deg, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.68));
+    box-shadow:
+      inset 0 1px 0 #fff,
+      var(--high);
+    backdrop-filter: var(--blur);
+  }
+}
+
+@media (width >= 760px) {
+  .cards {
+    gap: 16px;
+    margin-top: -92px;
+  }
+
+  .card {
+    padding: 18px 20px;
+    transition:
+      transform 160ms,
+      box-shadow 160ms;
+  }
+
+  .card:hover {
+    box-shadow: var(--high);
+    transform: translateY(-3px);
+  }
+
+  .card dt {
+    font-size: 16px;
+  }
+
+  .card strong {
+    font-size: 64px;
+  }
+
+  .other {
+    margin-top: 16px;
+  }
+
+  .other dl {
+    grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+    gap: 16px 20px;
+  }
+
+  .other dl:has(> :nth-child(8)) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (width >= 1000px) {
+  .cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .card:nth-child(-n + 4) {
+    border-color: var(--glass-edge);
+    background: linear-gradient(160deg, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.68));
+    box-shadow:
+      inset 0 1px 0 #fff,
+      var(--high);
+    backdrop-filter: var(--blur);
+  }
+
+  .card:nth-child(n + 5) strong {
+    font-size: 46px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .cards .card:nth-child(n) {
+    background: var(--bg);
+    backdrop-filter: none;
+  }
+}

@@ -7,15 +7,17 @@ export function Definitions({ items, closing }: { items: Definition[]; closing: 
   return (
     <section className={styles.section} id="numbers" aria-labelledby="numbers-title">
       <h2 id="numbers-title">What the numbers mean</h2>
-      <dl>
-        {items.map(({ id, term, meaning }) => (
-          <div key={id} id={id}>
-            <dt>{term}</dt>
-            <dd>{meaning}</dd>
-          </div>
-        ))}
-      </dl>
-      <p>{closing}</p>
+      <div className="card">
+        <dl>
+          {items.map(({ id, term, meaning }) => (
+            <div key={id} id={id}>
+              <dt>{term}</dt>
+              <dd>{meaning}</dd>
+            </div>
+          ))}
+        </dl>
+        <p>{closing}</p>
+      </div>
     </section>
   );
 }

@@ -1,42 +1,14 @@
-.story {
-  --slash-width: clamp(30px, 8vw, 104px);
-  --slash-right: clamp(12px, 7vw, 110px);
-  position: relative;
-  overflow: hidden;
-}
-
-.storyWords {
-  position: relative;
-  padding-block: 36px 32px;
-}
+/* The standout player */
 
 .when {
-  font: 600 20px/1.1 var(--font-display), sans-serif;
+  font:
+    600 20px/1.1 var(--font-display),
+    sans-serif;
 }
 
-.story h1 {
-  max-width: 9.4em;
-  margin-block: 12px 16px;
-  font-size: clamp(46px, 8vw, 104px);
-  line-height: 0.9;
-  letter-spacing: -0.015em;
-}
-
-.storyText {
-  max-width: 44ch;
-  font-size: 19px;
-  text-wrap: balance;
-}
-
-/* On a phone the stripe leans less, and the words stop short of it */
-@media (width < 760px) {
-  .story {
-    --slash-lean: -9deg;
-  }
-
-  .story .storyWords > * {
-    max-width: calc(100% - 66px);
-  }
+.story {
+  margin-top: 14px;
+  font-size: 18px;
 }
 
 .storyLinks {
@@ -53,160 +25,329 @@
   font-weight: 600;
 }
 
-.section {
-  padding-top: 60px;
+/* A part of the game: its name, then three lists */
+
+.board {
+  padding-top: 48px;
 }
 
-.section h2 {
-  margin-bottom: 12px;
-  font-size: clamp(34px, 4vw, 46px);
-  line-height: 1;
+.boardTop {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 10px;
 }
 
-.intro {
-  max-width: 72ch;
-  margin-bottom: 20px;
-  color: var(--muted);
+.boardTop h2 {
+  padding-bottom: 8px;
+  font-size: clamp(38px, 4.4vw, 52px);
+  line-height: 0.95;
 }
 
-/* One unit: name, leader, then the chasers */
-
-.unit {
-  display: grid;
-  gap: 8px 32px;
-  padding-block: 20px;
-  border-top: 1px solid var(--rule);
-}
-
-.unit h3 {
-  font-size: 28px;
-  line-height: 1;
-}
-
-.unit h3 a {
+.boardTop a {
   display: inline-flex;
+  flex: none;
   align-items: center;
   min-height: 44px;
-  text-decoration-color: var(--line);
-  text-decoration-skip-ink: none;
-  text-decoration-thickness: 4px;
+  color: var(--brand);
+  font-weight: 600;
 }
 
-.leader {
-  --tile-name: 28px;
-  --slash-width: 30px;
-}
-
-.leader a {
-  min-height: 84px;
-}
-
-.leaderScore {
-  font: 700 40px/0.9 var(--font-display), sans-serif;
-}
-
-.chasers {
-  --row: 44px;
-  --number: 44px;
+.board ol {
   list-style: none;
 }
 
-.chasers li {
+.lists {
   display: grid;
-  grid-template-columns: 24px 136px 1fr;
-  align-items: center;
+  gap: 16px;
 }
 
-.about {
-  color: var(--muted);
+.board .lists > *,
+.week > * {
+  padding: 16px 14px;
+}
+
+.list h3,
+.week h3 {
+  margin-bottom: 8px;
+  font-size: 22px;
+  line-height: 1.1;
+}
+
+/* First place, in two halves. The whole block opens the player's page, apart from the link to the team.
+   Everything is measured against the width of the block, and the number sets its height */
+
+.first {
+  --half: min(48cqw, 190px);
+  position: relative;
+  display: grid;
+  grid-template: auto auto 1fr / auto 1fr;
+  overflow: hidden;
+  container-type: inline-size;
+  border-radius: 14px;
+  box-shadow: var(--raised);
+  transition:
+    transform 160ms,
+    box-shadow 160ms;
+}
+
+.first:hover {
+  box-shadow: var(--high);
+  transform: translateY(-2px);
+}
+
+/* The jersey number, then a slanted stripe. A wider stripe leaves the number less room */
+.number {
+  --big-number: calc(var(--half) * (0.74 - var(--scale) * 0.1));
+  --slash-lean: -16deg;
+  --slash-right: 12px;
+  --slash-width: calc(var(--half) * 0.15);
+  position: relative;
+  width: calc(var(--half) + 10px);
+  height: calc(var(--half) / 1.2);
+  grid-area: 1 / 1 / 4 / 2;
+}
+
+.number > :first-child {
+  top: 50%;
+  left: calc(var(--half) * (0.375 - var(--scale) * 0.03));
+  transform: translate(-50%, -50%);
+}
+
+/* A long last name is set smaller, so it stays on one line */
+.firstName {
+  position: relative;
+  grid-area: 1 / 2;
+  margin: min(12px, 3.4cqw) 10px 0 13px;
+  font:
+    700 min(34px, 8.7cqw, (100cqw - var(--half) - 34px) / (var(--letters) * 0.41))/0.95
+      var(--font-display),
+    sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.firstName span {
+  display: block;
+  font-size: min(20px, 5.6cqw);
+  font-weight: 600;
+}
+
+.firstName::after {
+  content: "";
+  position: absolute;
+  inset: -20px -400px -300px;
+}
+
+.first:hover .firstName {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* 44px tall to tap, without pushing the lines of text apart */
+.firstTeam {
+  position: relative;
+  z-index: 1;
+  grid-area: 2 / 2;
+  justify-self: start;
+  margin: -11px 0 -13px 13px;
+  padding: 13px 8px 13px 0;
   font-size: 14px;
-  text-wrap: balance;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.first p {
+  grid-area: 3 / 2;
+  align-self: end;
+  margin: 0 10px min(13px, 3.4cqw) 13px;
+  font:
+    700 min(64px, 15.5cqw)/0.8 var(--font-display),
+    sans-serif;
+}
+
+/* The next four. Each bar grows out of the jersey number, and first place would fill the row */
+
+.others li {
+  position: relative;
+  display: flex;
+  height: 54px;
+  padding-top: 12px;
+  line-height: 30px;
+}
+
+/* The words sit above the bar. The link to a team is taller, which gives it room to be tapped */
+.others li > a {
+  align-items: start;
+  height: 42px;
+  min-height: 0;
+}
+
+.others li > :nth-child(2) > :first-child {
+  --patch-corners: 9px 0 0 9px;
+  --patch-height: 42px;
+  padding-bottom: 8px;
+}
+
+/* A name on one line stands beside the number. One that needs two reaches up into the gap above, and
+   stays off the bar */
+.others li > :nth-child(2) > :last-child {
+  display: flex;
+  height: 30px;
+  flex-wrap: wrap;
+  align-content: end;
+  gap: 0 4px;
+  padding-bottom: 6px;
+  line-height: 1.08;
 }
 
 .place {
+  width: 22px;
   color: var(--muted);
   font-weight: 600;
 }
 
-/* Climbers */
-
-.climbers {
-  list-style: none;
+.value {
+  margin-left: auto;
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
-.climbers li {
+.bar {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 68px;
+  height: 12px;
+}
+
+.bar span {
+  position: relative;
+  display: block;
+  height: 100%;
+  border-radius: 0 6px 6px 0;
+  outline: 1px solid var(--edge);
+  outline-offset: -1px;
+  box-shadow: 0 6px 10px -6px rgb(17 17 17 / 0.6);
+}
+
+/* Lit from above */
+.bar span::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--tube);
+  content: "";
+}
+
+.note {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* Who else has as much as the last one on a short list */
+
+.level {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 2;
+}
+
+/* 44px tall to tap, without pushing the lines of text apart */
+.level a {
+  padding-block: 14px;
+}
+
+/* The week's best games */
+
+.week {
   display: grid;
-  grid-template-columns: 64px 1fr;
+  gap: 16px;
+}
+
+.week li {
+  --patch-width: 60px;
+  --patch-height: 50px;
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
-  column-gap: 12px;
-  padding-block: 4px;
+  padding: 4px 0 10px calc(var(--patch-width) + 12px);
   border-top: 1px solid var(--rule);
 }
 
-.climb {
-  grid-row: span 2;
+/* The number stands beside all of the lines, and is still part of the link */
+.week li > :first-child > :first-child {
+  position: absolute;
+  top: 14px;
+  left: 0;
 }
 
-.climb > span {
-  gap: 6px;
-  color: var(--text);
-  font: 700 36px/1 var(--font-display), sans-serif;
+.best {
+  font:
+    700 32px/1 var(--font-display),
+    sans-serif;
+  white-space: nowrap;
 }
 
-.climb svg {
-  width: 18px;
-  height: 18px;
+.best span {
+  font-size: 18px;
 }
 
-.climbUnit {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  margin-top: -8px;
+.line {
+  grid-column: 1 / -1;
+  margin-top: -6px;
+  color: var(--muted);
+  font-size: 14px;
 }
 
-@media (width >= 760px) {
-  .unit {
-    grid-template-columns: 200px 1fr;
-  }
-
-  .chasers {
-    grid-row: 1 / span 2;
-    grid-column: 2;
-  }
-
-  .climbers {
-    display: grid;
+@media (width >= 680px) {
+  .lists,
+  .week {
     grid-template-columns: 1fr 1fr;
-    column-gap: 40px;
+  }
+
+  .list:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (width < 350px) {
+  .week li {
+    --patch-width: 46px;
+    --patch-height: 38px;
+  }
+}
+
+/* Three columns once most names fit on one line in them */
+@media (width >= 1100px) {
+  .lists {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .list:first-child {
+    grid-column: auto;
   }
 }
 
 @media (width >= 1000px) {
-  .unit {
-    grid-template-columns: 210px 300px 1fr;
-    align-items: center;
+  .board .lists > *,
+  .week > * {
+    padding: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .first {
+    transition: none;
   }
 
-  .leader {
-    grid-column: 2;
-    align-self: stretch;
-  }
-
-  .leader a {
-    height: 100%;
-  }
-
-  .chasers {
-    grid-row: 1;
-    grid-column: 3;
-  }
-
-  .leaderScore {
-    font-size: 64px;
-  }
-
-  .climbers {
-    grid-template-columns: repeat(3, 1fr);
+  .first:hover {
+    transform: none;
   }
 }

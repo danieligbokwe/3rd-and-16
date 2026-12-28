@@ -1,0 +1,215 @@
+.title {
+  padding: 8px 10px 10px;
+  font:
+    700 20px/1.1 var(--font-display),
+    sans-serif;
+}
+
+/* One link */
+.option {
+  --patch-corners: 9px;
+  --patch-height: 45px;
+  --patch-width: 54px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 58px;
+  padding: 6px 10px;
+  overflow: hidden;
+  border-radius: 12px;
+  text-decoration: none;
+}
+
+.option[aria-selected="true"] {
+  box-shadow: var(--raised);
+}
+
+/* A team is the stripe down the middle of its helmet, as big as a player's number */
+.team {
+  --slash-lean: -14deg;
+  --slash-right: 36%;
+  --slash-shadow: 5px;
+  --slash-width: 16px;
+  position: relative;
+  flex: none;
+  width: var(--patch-width);
+  height: var(--patch-height);
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: var(--patch-corners);
+  box-shadow: 0 5px 10px -5px rgb(17 17 17 / 0.5);
+}
+
+.playsFor {
+  white-space: nowrap;
+}
+
+.stripe {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin: 0 5px 0 2px;
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  vertical-align: -2px;
+}
+
+.option[aria-selected="true"] .stripe {
+  border-color: color-mix(in srgb, currentColor 60%, transparent);
+}
+
+.words {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.name {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* A marker pen, in the yellow of the first-down line */
+.name mark,
+.about mark {
+  border-radius: 2px;
+  background: linear-gradient(transparent 58%, rgb(255 194 14 / 0.72) 58%);
+  color: inherit;
+}
+
+/* On a team's color the yellow could disappear, so the line is in the color of the words */
+.option[aria-selected="true"] mark {
+  background: none;
+  text-decoration: underline 3px;
+  text-underline-offset: 2px;
+}
+
+.about,
+.line {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.line strong {
+  color: var(--text);
+}
+
+.option[aria-selected="true"] :is(.about, .line, .line strong) {
+  color: inherit;
+}
+
+/* The end of the chosen link: the key that opens it, for whoever has keys, and the helmet stripe */
+.end {
+  --slash-lean: -14deg;
+  --slash-right: 12px;
+  --slash-shadow: 5px;
+  --slash-width: 16px;
+  display: contents;
+}
+
+.end kbd {
+  display: none;
+  padding: 5px 9px;
+  border-radius: 7px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(17 17 17 / 0.4);
+  color: var(--text);
+  font:
+    600 14px/1.2 var(--font-text),
+    sans-serif;
+}
+
+/* Every link on a phone leaves room for the stripe, so no name moves once it is chosen */
+@media (width < 640px) {
+  .option {
+    padding-right: 46px;
+  }
+}
+
+@media (width >= 640px) {
+  .end {
+    --slash-right: 22px;
+    --slash-width: 24px;
+    display: block;
+    padding-right: calc(var(--slash-width) * var(--scale) + var(--slash-right));
+  }
+}
+
+@media (hover: hover) and (width >= 640px) {
+  .end kbd {
+    display: block;
+    margin-right: 8px;
+  }
+}
+
+.nothing {
+  padding: 4px 4px 8px;
+}
+
+.nothing p:not(.title) {
+  padding-inline: 10px;
+  color: var(--muted);
+}
+
+.nothing nav {
+  margin: 16px 6px 4px;
+}
+
+/* Two even rows, where one is too long */
+@media (width < 480px) {
+  .nothing nav {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+  }
+
+  .nothing nav > * {
+    justify-content: center;
+  }
+}
+
+/* The week's best games: four cards side by side, and rows like any other on a phone */
+@media (width >= 640px) {
+  .best {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+  }
+
+  .best .option {
+    --patch-corners: 12px;
+    --patch-height: auto;
+    --patch-width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 8px 8px 10px;
+  }
+
+  .best .words {
+    align-content: start;
+  }
+
+  .best .name {
+    font-size: 17px;
+  }
+
+  .best .line strong {
+    display: block;
+    font:
+      700 32px/1 var(--font-display),
+      sans-serif;
+  }
+
+  .best .option > :first-child {
+    aspect-ratio: 3 / 2;
+  }
+
+  /* The jersey on it has the stripe already */
+  .best .end {
+    display: none;
+  }
+}

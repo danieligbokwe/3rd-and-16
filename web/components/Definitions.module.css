@@ -15,12 +15,14 @@
 }
 
 .section dl > div {
-  scroll-margin-top: 16px;
+  scroll-margin-top: calc(var(--header) + 16px);
 }
 
 /* Marks the definition a link brought the visitor to */
 .section dl > div:target {
-  box-shadow: -12px 0 0 var(--bg), -16px 0 0 var(--line);
+  box-shadow:
+    -12px 0 0 var(--bg),
+    -16px 0 0 var(--line);
 }
 
 .section dt {
@@ -31,12 +33,12 @@
   color: var(--muted);
 }
 
-.section > p {
+.section p {
   max-width: 72ch;
 }
 
 .links {
-  margin-bottom: 4px;
+  margin-bottom: 12px;
   color: var(--muted);
   font-size: 14px;
 }
@@ -44,7 +46,7 @@
 .links a {
   display: inline-block;
   padding-block: 4px;
-  color: var(--leather);
+  color: var(--brand);
 }
 
 /* On a phone each row's details link to these instead */

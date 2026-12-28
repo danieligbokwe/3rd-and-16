@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Barlow, Barlow_Condensed } from "next/font/google";
 import { Logo } from "@/components/Logo";
 import { PageLink } from "@/components/PageLink";
+import { Search } from "@/components/Search";
 import { SiteTabs } from "@/components/SiteTabs";
 import { site } from "@/lib/site";
 import "./globals.css";
@@ -35,9 +36,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="wrap">
             <PageLink className="brand" href="/">
               <Logo />
-              {site.name}
             </PageLink>
             <SiteTabs />
+            <Search />
           </div>
         </header>
         <main id="main">{children}</main>
@@ -46,9 +47,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <p>
               Play data, expected points and expected completions from{" "}
               <a href="https://github.com/nflverse/nflverse-data">nflverse</a> (
-              <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY 4.0</a>). Pressure, hits
-              and yards before contact from{" "}
+              <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY 4.0</a>). Pressure, hits,
+              yards before contact and snap counts from{" "}
               <a href="https://www.pro-football-reference.com/">Pro Football Reference</a>.
+              Defenders’ positions on the field from{" "}
+              <a href="https://nextgenstats.nfl.com/">Next Gen Stats</a>. Schedule and betting lines
+              from <a href="https://github.com/nflverse/nfldata">nfldata</a>.
+            </p>
+            <p>
+              Who took each player photo, and its license, is on the page with{" "}
+              <PageLink href="/players/photos/">all photos</PageLink>.
             </p>
             <p>
               {site.name} is an independent fan site. It is not affiliated with the NFL or its

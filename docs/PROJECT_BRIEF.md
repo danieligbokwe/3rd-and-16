@@ -38,7 +38,7 @@ Tested 2026-12-26 with the free nflverse files:
 | 5 | Pass and target maps | Depth by side, colored by EPA | `pbp` (`air_yards`, `pass_location`) | Yes, as 12 zones; no exact x/y points | 2 |
 | 6 | Team pages | Offense and defense ranks, splits, roster, depth chart, injuries | `stats_team`, `pbp`, `depth_charts`, `injuries` | Yes | Scores, stats, ranks and results in 1; the rest in 2 |
 | 7 | Next Gen boards | Separation, time to throw, rush yards over expected | `nextgen_stats` | Yes, from 2016 | 2 |
-| 8 | Usage and Movers | Snap share, risers and fallers | `snap_counts` | Yes; 2012 on | 2 |
+| 8 | Usage and Movers | Snap share, risers and fallers | `snap_counts` | Yes; 2013 on (the 2012 file is empty) | 2 |
 | 9 | Week slate | Scores, lines, referee | `games.csv` | Yes | 3 |
 | 10 | Game recap | Win probability chart, drives, biggest plays | `pbp` (`wp`, `wpa`, drives) | Yes | 3 |
 | 11 | Matchup preview | Each offense's tendencies against that defense, weather, rest, line | `pbp`, `games.csv`; National Weather Service for forecasts | Yes; weather service not tested yet | 3 |
@@ -120,7 +120,7 @@ The design is our own: do not copy another site's code, wording, logo, colors or
 - Color carries meaning: one color for good, one for bad, grey for the rest.
 - Every number links to the plays behind it.
 - Light theme only (D-010), and phone first.
-- Every team's main colors, all over the site (D-011). No team logos or player photos: others own them.
+- Every team's main colors, all over the site (D-011). No team logos: others own them. Player photos only when they are free to use, credited and not from an old team (D-020).
 
 ## 8. Data rules
 

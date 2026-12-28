@@ -1,0 +1,289 @@
+.faceOff {
+  --seam: 3px;
+  /* The longer name in ems: a usual letter is 0.445em wide */
+  --ems: calc(var(--longest) * 0.445);
+  /* Room for "at" or "vs", in ems of the name */
+  --joiner: 0.65;
+  /* What the wider stripe takes beyond a usual one */
+  --extra: calc(var(--slash-width) * (var(--widest) - 1));
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: var(--height);
+  overflow: hidden;
+  isolation: isolate;
+  container-type: inline-size;
+  border-radius: 14px;
+  box-shadow: var(--raised);
+  /* Shows through at the seam, because some teams share a main color */
+  background: var(--bg);
+}
+
+.half {
+  position: relative;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.half[data-side="home"] {
+  text-align: right;
+}
+
+/* A half's color runs from the seam out past the edge of the block. It is pale for a team that lost */
+.color {
+  --slash-right: var(--gap);
+  /* The box already leans, and so does everything in it */
+  --slash-lean: 0deg;
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(var(--seam) / 2) 0 -100%;
+  overflow: hidden;
+  /* Lit at the seam, with the shade behind the words. Only the right half of the box is in sight */
+  background-image:
+    radial-gradient(34% 130% at 94% -10%, rgb(255 255 255 / 0.26), transparent 70%),
+    linear-gradient(90deg, color-mix(in srgb, var(--away) 38%, transparent) 50%, transparent 90%);
+  transform: skewX(var(--lean));
+}
+
+.color[data-lost="true"] {
+  background: linear-gradient(90deg, var(--bg) 60%, var(--chosen));
+}
+
+/* The same thing in a mirror, so both teams' stripes meet at the seam */
+.half[data-side="home"] .color {
+  inset: 0 -100% 0 calc(var(--seam) / 2);
+  transform: skewX(var(--lean)) scaleX(-1);
+}
+
+/* All of a team's colors, for a half that has lost its own */
+.stripe {
+  position: absolute;
+  inset: 0 var(--slash-right) 0 auto;
+  width: var(--slash-width);
+  box-shadow: 0 0 0 1px var(--edge);
+}
+
+/* The halves fill the block, so the focus ring goes inside them */
+.half:focus-visible {
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 5px var(--text);
+}
+
+.name,
+.record,
+.points {
+  font-family: var(--font-display), sans-serif;
+  line-height: 1;
+}
+
+.name {
+  font-size: var(--name);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.half:hover .name {
+  text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.1em;
+}
+
+.record {
+  font-size: var(--record);
+  font-weight: 600;
+}
+
+.points {
+  font-size: var(--points);
+  font-weight: 700;
+}
+
+.city {
+  font-size: max(14px, 0.65em);
+  font-weight: 600;
+}
+
+.place {
+  display: none;
+}
+
+/* In every size a name shrinks to fit between the edge of the block and the stripe. The pixels taken
+   off half the width are the padding, the stripe with its slant, and some air */
+
+/* Small: a line in a list */
+
+.faceOff[data-size="small"] {
+  --height: 56px;
+  --record: 15px;
+  --points: 24px;
+  --lean: -18deg;
+  --slash-width: 12px;
+  --gap: 7px;
+}
+
+[data-size="small"] .half {
+  /* The stripe, with a little more for its slant */
+  --stripe: calc(var(--slash-width) + var(--extra) + 2 * var(--gap) + 9px);
+  --name: min(20px, calc((50cqi - 14px - var(--stripe)) / (var(--ems) + var(--joiner))));
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 var(--stripe) 0 12px;
+}
+
+[data-size="small"] .half[data-side="home"] {
+  align-items: end;
+  padding: 0 12px 0 var(--stripe);
+}
+
+/* Two scores face each other across the seam. On the narrowest phones they stay under the names */
+@media (width >= 350px) {
+  .faceOff[data-size="small"] {
+    --points: 28px;
+  }
+
+  [data-size="small"] .half:has(.points) {
+    --name: clamp(14px, calc((50cqi - 48px - var(--stripe)) / (var(--ems) + var(--joiner))), 20px);
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  [data-size="small"] .half[data-side="home"]:has(.points) {
+    flex-direction: row-reverse;
+  }
+}
+
+/* Medium: for several games that kick off together */
+
+.faceOff[data-size="medium"] {
+  --height: 84px;
+  --record: 18px;
+  --lean: -18deg;
+  --slash-width: 14px;
+  --gap: 7px;
+}
+
+[data-size="medium"] .half {
+  --name: min(34px, calc((50cqi - 48px - var(--extra)) / (var(--ems) + var(--joiner))));
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  padding-inline: 14px;
+}
+
+/* Big: the next game, edge to edge. The names take opposite corners, where a steep seam leaves them
+   the most room. The half em added to a name is what the seam leans into it */
+
+.faceOff[data-size="big"] {
+  --height: 236px;
+  --record: 24px;
+  --points: 56px;
+  --lean: -36deg;
+  --slash-width: 24px;
+  --gap: 12px;
+  /* The part that the glass plate with the game's facts hangs over */
+  --under: 52px;
+  min-height: calc(var(--height) + var(--under));
+  border-radius: 0;
+}
+
+/* The seam crosses the middle of the part above the plate, where the words are */
+[data-size="big"] .color {
+  transform-origin: 50% calc(var(--height) / 2);
+}
+
+[data-size="big"] .half {
+  /* In line with the rest of the page */
+  --inset: max(var(--gutter), calc((100cqi - 1168px) / 2 + var(--gutter)));
+  --name: min(54px, calc((50cqi - 11px - var(--extra)) / (var(--ems) + 0.6)));
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 18px var(--inset) calc(18px + var(--under));
+}
+
+[data-size="big"] .half[data-side="home"] {
+  align-content: end;
+}
+
+/* The narrow end of a half has room for a score but not for a name */
+[data-size="big"] .half[data-side="home"] .points {
+  order: -1;
+}
+
+[data-size="big"] .name {
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+}
+
+[data-size="big"] .city {
+  display: block;
+  margin-bottom: 6px;
+  font-size: min(18px, 5cqi);
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+[data-size="big"] .place {
+  display: inline;
+}
+
+@media (width >= 760px) {
+  .faceOff[data-size="small"] {
+    --record: 18px;
+    --points: 32px;
+    --slash-width: 20px;
+    --gap: 10px;
+  }
+
+  /* There is room for a record beside the name, where the score will be */
+  [data-size="small"] .half,
+  [data-size="small"] .half:has(.points) {
+    --name: 26px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  [data-size="small"] .half[data-side="home"] {
+    flex-direction: row-reverse;
+  }
+
+  .faceOff[data-size="big"] {
+    --height: 340px;
+    --record: 36px;
+    --points: 120px;
+    --lean: -28deg;
+    --slash-width: 72px;
+    --gap: 28px;
+    --seam: 4px;
+    --under: 76px;
+  }
+
+  [data-size="big"] .half {
+    --name: min(132px, calc((50cqi - var(--inset) - 66px - var(--extra)) / (var(--ems) + 0.46)));
+    padding-block: 28px calc(28px + var(--under));
+  }
+
+  [data-size="big"] .city {
+    margin-bottom: 10px;
+    font-size: 32px;
+  }
+}
+
+/* Two of these fit side by side from 760px, but they are no wider than on a phone until here */
+@media (width >= 1000px) {
+  .faceOff[data-size="medium"] {
+    --height: 120px;
+    --record: 22px;
+    --slash-width: 28px;
+    --gap: 14px;
+  }
+
+  [data-size="medium"] .half {
+    --name: min(46px, calc((50cqi - 78px - var(--extra)) / (var(--ems) + var(--joiner))));
+    padding-inline: 20px;
+  }
+}

@@ -4,8 +4,8 @@ import duckdb
 import pandas as pd
 import pytest
 
-from pipeline.config import TEAMS
-from pipeline.tables import run_sql
+from pipeline.config import RAW_DIR, TEAMS
+from pipeline.tables import plays_path, run_sql
 
 # Published totals, 2026 through week 15. Official yards, plays and third downs count kneels and
 # spikes, so the test adds those back.
@@ -83,6 +83,27 @@ def test_turnovers_go_to_the_team_that_lost_the_ball(
 ) -> None:
     rows = games_2026[games_2026["game_id"] == game].set_index("off")
     assert rows["turnovers"].to_dict() == turnovers, why
+
+
+def test_a_second_fumble_counts_when_its_team_is_blank(games_2026: pd.DataFrame) -> None:
+    """Files up to 2023 leave the team blank when one player fumbles twice on a play.
+
+    That was so on 11 plays since 2018, and each of those lost balls was charged to nobody. In
+    these games of 2026 one team also fumbled twice on a play, so without the second name they look
+    the same.
+    """
+    games = ["2026_08_ATL_TB", "2026_09_LA_WAS", "2026_10_SF_DAL"]
+    paths = {
+        f"{kind}_path": (RAW_DIR / f"advstats_week_{kind}_2026.parquet").as_posix()
+        for kind in ("pass", "rush")
+    }
+    with duckdb.connect() as con:
+        plays = con.read_parquet(plays_path(2026).as_posix()).filter(f"game_id in {tuple(games)}")
+        plays.project("* replace (null::varchar as fumbled_2_team)").create_view("plays")
+        older = run_sql(con, "team_games", **paths)
+    now = games_2026[games_2026["game_id"].isin(games)]
+    columns = ["game_id", "off", "turnovers"]
+    assert older[columns].to_numpy().tolist() == now[columns].to_numpy().tolist()
 
 
 def test_kneels_and_spikes_count_nowhere(

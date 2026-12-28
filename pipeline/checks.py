@@ -4,6 +4,8 @@ import duckdb
 import pandas as pd
 
 from pipeline.config import CANCELLED_GAMES, ROOT, TEAMS
+from pipeline.player_pages import CAREER_STATS
+from pipeline.players import BOARDS
 from pipeline.season import SeasonState
 from pipeline.tables import run_sql
 
@@ -19,6 +21,21 @@ MOST_PLAYS_WITHOUT_EPA = 1
 # A few games a season are never charted for pressure (D-018). With this many of a week's games
 # blank, the counts are late instead. The lowest share so far is 69%, in week 12 of 2026.
 LEAST_SHARE_CHARTED = 0.5
+# Share of players or of their games that the roster or the snap counts may lack. Since 2018 it has
+# been at most 0.3%, after the first week of a season, so more means that a file is damaged.
+MISSING_SHARE = 0.01
+# How many of the totals that do not match to print
+GAPS_SHOWN = 5
+# Splits that are the whole season when put together
+WHOLE_SEASONS = (
+    ("home", "away"),
+    ("first_down", "second_down", "third_fourth_down"),
+    ("ahead", "level", "behind"),
+    ("first_half", "second_half"),
+)
+# How few and how many players there can be to compare at one position. After every week since 2018
+# there were 25 to 97, so far outside that the source must have lost positions or mixed them up.
+GROUP_SIZES = (15, 130)
 
 
 def find_problems(
@@ -141,3 +158,126 @@ def find_unusual_numbers(con: duckdb.DuckDBPyConnection) -> list[str]:
                 f"{name} is {now[name]:.3f}, outside {low - width:.3f} to {high + width:.3f}"
             )
     return problems
+
+
+def find_player_problems(con: duckdb.DuckDBPyConnection, through_week: int) -> list[str]:
+    """List games without player numbers, repeated or unknown players, and totals that differ.
+
+    A player file is often a day behind the plays, and this is what catches it.
+
+    Args:
+        con: Holds `plays` and `roster`, and `team_games` and `player_games` for the finished weeks.
+        through_week: The last finished week.
+    """
+    problems = []
+
+    for name, has_it in [
+        ("player stats", "in_box_score"),
+        ("snap counts", "snap_share is not null"),
+    ]:
+        missing = con.sql(
+            "select distinct game_id from (select game_id, off as team from team_games except "
+            f"select game_id, team from player_games where {has_it}) order by game_id"
+        ).fetchall()
+        if missing:
+            games = [row[0] for row in missing]
+            problems.append(f"Finished games with no {name} for one or both teams: {games}")
+
+    repeats = con.sql(
+        "select count(*) - count(distinct (player_id, game_id)) from player_games"
+    ).fetchall()[0][0]
+    if repeats:
+        problems.append(f"Players listed twice in a game: {repeats}")
+
+    lines, no_snaps, not_on_roster = con.sql(
+        "select count(*), count(*) filter (snap_share is null), "
+        "count(*) filter (player_id not in (select gsis_id from roster where gsis_id is not null)) "
+        "from player_games where in_box_score"
+    ).fetchall()[0]
+    for number, what in [
+        (no_snaps, "have no snap count"),
+        (not_on_roster, "are not on the roster"),
+    ]:
+        if number > MISSING_SHARE * lines:
+            problems.append(f"Player games that {what}: {number:,} of {lines:,}")
+
+    # Totals are sure to differ when players are missing, so say that only when it is news
+    gaps = [] if problems else run_sql(con, "box_score_gaps", through_week=through_week).values
+    if len(gaps):
+        shown = ", ".join(
+            f"{game} {team} {stat} {players:g} and {plays:g}"
+            for game, team, stat, players, plays in gaps[:GAPS_SHOWN]
+        )
+        problems.append(f"Totals that differ between players and plays: {len(gaps)}, first {shown}")
+    return problems
+
+
+def find_page_problems(players: dict, pages: dict) -> list[str]:
+    """List player pages that miss a part or do not agree with the player's season.
+
+    Args:
+        players: The contents of players.json.
+        pages: The contents of player_pages.json.
+    """
+    problems = []
+    everyone = [(player, pages["players"][key]) for key, player in players["players"].items()]
+
+    no_facts = sum(page["born"] is None or page["first_season"] is None for _, page in everyone)
+    if no_facts > MISSING_SHARE * len(everyone):
+        problems.append(f"Players without a birth date or first season: {no_facts}")
+
+    gaps = [gap for player, page in everyone for gap in page_gaps(player, page)]
+    if gaps:
+        first = ", ".join(gaps[:GAPS_SHOWN])
+        problems.append(f"Player pages that differ from the season: {len(gaps)}, first {first}")
+
+    # Every past season is a file of its own, so a damaged one leaves a hole in all careers
+    seasons = {
+        season["season"]
+        for _, page in everyone
+        for season in page["career"]["seasons"]
+        if BOARDS.keys() & season.keys()
+    }
+    holes = sorted(set(range(min(seasons), players["season"])) - seasons)
+    if holes:
+        problems.append(f"Seasons without numbers in any career: {holes}")
+
+    fewest, most = GROUP_SIZES
+    sizes = {name: group["size"] for name, group in pages["groups"].items()}
+    odd = {name: size for name, size in sizes.items() if not fewest <= size <= most}
+    if odd:
+        problems.append(f"Positions without {fewest} to {most} players to compare: {odd}")
+
+    percentiles = [
+        stat[share]
+        for _, page in everyone
+        if page["compare"]
+        for stat in page["compare"]["stats"]
+        for share in ("percentile", "beats", "trails")
+    ]
+    wrong = sum(value is None or not 0 <= value <= 100 for value in percentiles)
+    if wrong:
+        problems.append(f"Percentiles that are not from 0 to 100: {wrong}")
+    return problems
+
+
+def page_gaps(player: dict, page: dict) -> list[str]:
+    """Numbers on a player's page that are not the same as in players.json."""
+    latest = page["career"]["seasons"][0]
+    pairs = [
+        ("weeks", len(player["weeks"]), player["games"]),
+        ("games", latest["games"], player["games"]),
+    ]
+    for board, season in player["stats"].items():
+        splits = {row["key"]: row for row in page["splits"].get(board, [])}
+        # The board of someone's position is there without a play too, and then it is all zeros
+        nothing = dict.fromkeys(CAREER_STATS[board], 0)
+        for stat in CAREER_STATS[board]:
+            parts = [latest.get(board, nothing).get(stat)]
+            if board != "defense":
+                parts += [
+                    sum(splits[key][stat] for key in keys if key in splits)
+                    for keys in WHOLE_SEASONS
+                ]
+            pairs += [(f"{board} {stat}", part, season[stat]["value"]) for part in parts]
+    return [f"{player['name']} {what} {a} and {b}" for what, a, b in pairs if a != b]

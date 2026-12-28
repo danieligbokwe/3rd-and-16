@@ -1,0 +1,163 @@
+/* Only what differs from the team rankings. The rest of the look is in ranking.module.css, which has
+   the same breakpoints. "table.table" and "label.sort" are there to win over that file */
+
+label.sort {
+  display: none;
+}
+
+table.table {
+  --number: 52px;
+  --after-bars: 20px;
+}
+
+.table .rank {
+  font-weight: 600;
+}
+
+.table .player > div {
+  display: flex;
+  align-items: center;
+}
+
+/* The headings are close together, so the one the list is sorted by has to stand out */
+.table [aria-sort] button {
+  color: var(--brand);
+}
+
+.table td.sorted {
+  font-weight: 600;
+}
+
+/* No rank, or no number */
+.dash {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+/* Where the players with too few plays to be ranked start */
+.table .tooFew td {
+  height: auto;
+  padding: 26px 0 8px;
+  border-bottom: 1px solid var(--control);
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: normal;
+}
+
+/* The rest of a long list */
+
+.rest {
+  margin-top: 16px;
+}
+
+/* Some stats have no room here, so the list needs another way to be sorted by them */
+@media (width < 1080px) {
+  label.sort {
+    display: grid;
+  }
+
+  .table .widest {
+    display: none;
+  }
+}
+
+@media (width >= 760px) {
+  /* Each stat is as wide as the longest word above it, and the bars take all that is left */
+  table.table {
+    table-layout: auto;
+  }
+
+  .table .main {
+    width: 100%;
+    padding-right: var(--after-bars);
+  }
+
+  .table .stat {
+    width: auto;
+  }
+
+  .table .rank {
+    padding-right: 16px;
+  }
+
+  /* As much room for every row, so nothing moves while more of them come in. The longest names take
+     two lines */
+  .table .player {
+    white-space: normal;
+  }
+
+  .table .player > div {
+    width: 248px;
+    padding-right: 4px;
+  }
+
+  .table[data-full="true"] .player > div {
+    width: 226px;
+  }
+
+  /* The arrow goes in the gap beside the label, so sorting moves nothing */
+  .table .stat button {
+    position: relative;
+  }
+
+  .table .stat button svg {
+    position: absolute;
+    bottom: 1px;
+    left: 0;
+  }
+}
+
+@media (width >= 1080px) {
+  .table:not([data-full="true"]) .player > div {
+    width: 268px;
+  }
+}
+
+/* Phone: the name takes two lines if it has to, and the team is in the details */
+@media (width < 760px) {
+  /* A line of its own, as wide as the two boxes above it. "div.who" wins over the switch's own look */
+  .who {
+    flex-basis: 100%;
+  }
+
+  div.who fieldset {
+    width: 100%;
+  }
+
+  div.who label {
+    flex: 1;
+    justify-content: center;
+  }
+
+  table.table {
+    --number: 50px;
+  }
+
+  .table .rank {
+    width: 34px;
+  }
+
+  .table .player {
+    width: 164px;
+    white-space: normal;
+  }
+
+  .table .player > div {
+    padding-right: 6px;
+    font-size: 15px;
+  }
+
+  .table .player > div > :last-child {
+    display: none;
+  }
+
+  /* The button reaches into the page's margin, which leaves more room for the bars */
+  .table .more {
+    width: 32px;
+  }
+
+  .table .more button {
+    margin-right: -14px;
+  }
+}

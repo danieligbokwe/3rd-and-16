@@ -56,6 +56,7 @@ def test_pages_have_the_fields_the_site_reads(pages: dict) -> None:
             "division",
             "colors",
             "record",
+            "division_rank",
             "scores",
             "stats",
             "games",

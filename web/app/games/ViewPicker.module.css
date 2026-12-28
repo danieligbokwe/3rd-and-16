@@ -1,0 +1,55 @@
+.views {
+  padding-top: 20px;
+}
+
+.picker {
+  position: relative;
+  gap: 6px;
+}
+
+.picker select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font:
+    500 16px/1.5 var(--font-text),
+    sans-serif;
+}
+
+/* The select cannot be seen, so its focus ring goes around the words */
+.picker:has(:focus-visible) {
+  outline: 3px solid var(--line);
+  box-shadow: 0 0 0 5px var(--text);
+}
+
+.chevron {
+  flex: none;
+  width: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+/* All four fit on one line of a usual phone */
+@media (width < 560px) {
+  .views > div {
+    justify-content: space-between;
+    gap: 0;
+    width: auto;
+    margin-inline: -8px;
+    padding: 4px;
+  }
+
+  .views > div > * {
+    padding-inline: 9px;
+  }
+}
+
+/* None of it works without scripts */
+@media (scripting: none) {
+  .views {
+    display: none;
+  }
+}

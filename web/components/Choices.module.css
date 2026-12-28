@@ -1,0 +1,50 @@
+/* Slides sideways where the choices do not fit */
+.choices {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 0;
+  padding: 4px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(17 17 17 / 0.06);
+  scrollbar-width: none;
+}
+
+.choices label {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.choices label:hover {
+  background: rgb(17 17 17 / 0.06);
+}
+
+.choices label:has(:checked) {
+  background: var(--bg);
+  box-shadow:
+    0 1px 2px rgb(17 17 17 / 0.12),
+    0 6px 14px -6px rgb(17 17 17 / 0.3);
+}
+
+.choices label:has(:focus-visible) {
+  outline: 3px solid var(--text);
+  outline-offset: -3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .choices {
+    scroll-behavior: smooth;
+  }
+}

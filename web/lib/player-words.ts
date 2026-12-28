@@ -1,0 +1,181 @@
+import {
+  formatStat,
+  hasNone,
+  PLAYER_STATS,
+  splitName,
+  wholeNumber,
+  type BoardKey,
+} from "./player-stats";
+import {
+  boardByKey,
+  mainBoard,
+  type Leader,
+  type LeaderList,
+  type Minimum,
+  type Player,
+  type PlayerGame,
+} from "./players";
+import { listOf } from "./words";
+
+const POSITIONS: Record<string, string> = {
+  QB: "Quarterback",
+  RB: "Running back",
+  HB: "Running back",
+  FB: "Fullback",
+  WR: "Wide receiver",
+  TE: "Tight end",
+  T: "Offensive tackle",
+  OT: "Offensive tackle",
+  G: "Guard",
+  C: "Center",
+  OL: "Offensive lineman",
+  DE: "Defensive end",
+  DT: "Defensive tackle",
+  NT: "Nose tackle",
+  DL: "Defensive lineman",
+  OLB: "Outside linebacker",
+  ILB: "Inside linebacker",
+  MLB: "Middle linebacker",
+  LB: "Linebacker",
+  CB: "Cornerback",
+  FS: "Free safety",
+  SS: "Strong safety",
+  S: "Safety",
+  SAF: "Safety",
+  DB: "Defensive back",
+  K: "Kicker",
+  P: "Punter",
+  LS: "Long snapper",
+};
+
+/** A new code shows as it is rather than stopping the weekly update. */
+export const positionWords = (code: string) => POSITIONS[code] ?? code;
+
+/** "4,016 passing yards", "1 carry", "half a sack". For things that are counted, not averaged. */
+export function amount(value: number, many: string): string {
+  const one = many
+    .replace("passes broken", "pass broken")
+    .replace(/ies$/, "y")
+    .replace(/(?<=ch|ss)es$|s$/, "");
+  if (value === 0.5) return `half a ${one}`;
+  return `${wholeNumber(value)} ${value === 1 ? one : many}`;
+}
+
+const nameOf = (board: BoardKey, stat: string) => PLAYER_STATS[board][stat].name;
+const names = (leaders: Leader[]) => leaders.map(({ player }) => player.name);
+
+/** "196 throws", the least it takes to be ranked right now. */
+export function minimumWords(board: BoardKey, { stat, now }: Minimum): string {
+  return `${wholeNumber(now)} ${PLAYER_STATS[board][stat].label.toLowerCase()}`;
+}
+
+/**
+ * What only players with the minimum are ranked in: "Averages", and for passers "Averages,
+ * interceptions thrown and sacks taken". Someone with three throws would be first in those two.
+ */
+export function rankedWithMinimum(board: BoardKey): string {
+  const fewest = boardByKey(board).stats.filter((stat) => PLAYER_STATS[board][stat].fewestIsBest);
+  return listOf(["Averages", ...fewest.map((stat) => nameOf(board, stat))]);
+}
+
+/** Whoever is level at the top. */
+const firsts = ({ leaders }: LeaderList) => leaders.filter(({ rank }) => rank === leaders[0].rank);
+
+/** How far first place is ahead of second. Zero when players are level at the top. */
+export function lead({ leaders: [first, second] }: LeaderList): number {
+  return second ? first.value - second.value : 0;
+}
+
+/** "Joe Burrow leads the league in passing yards, 138 ahead of Kirk Cousins". */
+export function listHeadline(list: LeaderList): string {
+  const { board, stat, leaders } = list;
+  const top = firsts(list);
+  const name = nameOf(board, stat);
+  if (top.length > 1) {
+    const who = top.length === 2 ? listOf(names(top)) : "Several players";
+    return `${who} are level at the top with ${amount(leaders[0].value, name)}`;
+  }
+  const [first, second, third] = leaders;
+  const chaser = second.value === third?.value ? "anyone else" : second.player.name;
+  const margin = lead(list);
+  return `${first.player.name} leads the league in ${name}, ${margin === 0.5 ? amount(margin, name) : wholeNumber(margin)} ahead of ${chaser}`;
+}
+
+/**
+ * "Joe Burrow and Brock Purdy share the lead with 32 touchdown passes each." If the leader has just
+ * been named, "Smith-Njigba leads in touchdown catches too, with 15."
+ */
+export function leadSentence(list: LeaderList, named?: Player): string {
+  const { board, stat, leaders } = list;
+  const top = firsts(list);
+  const { format, name } = PLAYER_STATS[board][stat];
+  const { value } = leaders[0];
+  const what =
+    format === "points" ? `${formatStat(board, stat, value)} ${name}` : amount(value, name);
+  if (top.length === 1 && top[0].player === named) {
+    return `${splitName(named.name).last} leads in ${name} too, with ${formatStat(board, stat, value)}.`;
+  }
+  if (top.length === 1) return `${top[0].player.name} leads with ${what}.`;
+  // A list stops at five players, so with more than two level there may be others
+  return `${top.length === 2 ? listOf(names(top)) : "Several players"} share the lead with ${what} each.`;
+}
+
+/** "Won 27–13", from the player's side. */
+export function resultWords({ points, opponent_points: against }: PlayerGame): string {
+  const outcome = points === against ? "Tied" : points > against ? "Won" : "Lost";
+  return `${outcome} ${points}–${against}`;
+}
+
+/** The number a player's games are measured by. */
+export type GameStat = { board: BoardKey; stat: string };
+
+/** Yards on offense. On defense, whichever of these the player ranks best in, or tackles. */
+export function gameStat(player: Player): GameStat {
+  const board = mainBoard(player);
+  if (board !== "defense") return { board, stat: "yards" };
+  const { stats } = player.boards.defense!;
+  const rank = (stat: string) =>
+    hasNone(board, stat, stats[stat].value) ? Infinity : (stats[stat].rank ?? Infinity);
+  const [best] = ["tackles", "sacks", "interceptions", "passes_defended"].sort(
+    (a, b) => rank(a) - rank(b) || 0,
+  );
+  return { board, stat: best };
+}
+
+const NOTHING: Record<BoardKey, string> = {
+  passing: "No throws",
+  rushing: "No carries",
+  receiving: "No targets",
+  defense: "Nothing recorded",
+};
+
+/** One board's numbers from one game in words, without the one already `shown`. Zeros are left out. */
+function boardLine(board: BoardKey, game: PlayerGame, shown?: string): string {
+  const numbers = game[board];
+  if (!numbers) return NOTHING[board];
+  // Only expected points can be null, and they are not in a line
+  const total = (stat: string, many = stat) => amount(numbers[stat] ?? 0, many);
+  const some = (stat: string, many = stat) =>
+    numbers[stat] && stat !== shown ? total(stat, many) : "";
+  const items = {
+    passing: [`${numbers.completions} of ${numbers.attempts}`, some("yards")],
+    rushing: [total("carries"), some("yards")],
+    receiving: [`${total("catches")} on ${total("targets")}`, some("yards")],
+    defense: [some("tackles"), some("sacks"), some("passes_defended", "passes broken up")],
+  }[board];
+  return [...items, some("touchdowns"), some("interceptions")].filter(Boolean).join(", ");
+}
+
+/**
+ * A player's line in one game, leaving out the number shown beside it. The main board comes first:
+ * "28 of 41, 3 touchdowns", then "Rushing: 4 carries, 12 yards".
+ */
+export function gameLines(player: Player, game: PlayerGame, shown: GameStat): string[] {
+  const others = (Object.keys(PLAYER_STATS) as BoardKey[]).filter(
+    (board) => board !== shown.board && game[board],
+  );
+  return [
+    boardLine(shown.board, game, shown.stat),
+    ...others.map((board) => `${board[0].toUpperCase()}${board.slice(1)}: ${boardLine(board, game)}`),
+  ].filter(Boolean);
+}
